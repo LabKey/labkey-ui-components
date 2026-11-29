@@ -25,10 +25,18 @@ if (mode === 'branch' && !env.ESLINT_PLUGIN_DIFF_COMMIT) {
     }
 }
 
+// eslint-plugin-diff fully lints anything git doesn't track, including gitignored build output like resources/web/gen.
+const ignoreArgs = execFileSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'], {
+    encoding: 'utf8',
+})
+    .split('\0')
+    .filter(Boolean)
+    .flatMap(path => ['--ignore-pattern', path]);
+
 // eslint's package exports hide bin/eslint.js, but expose package.json, which names it.
 const require = createRequire(import.meta.url);
 const eslintPackageJson = require.resolve('eslint/package.json');
 const eslintBin = join(dirname(eslintPackageJson), require(eslintPackageJson).bin.eslint);
 
-const { status } = spawnSync(process.execPath, [eslintBin, ...eslintArgs], { env, stdio: 'inherit' });
+const { status } = spawnSync(process.execPath, [eslintBin, ...ignoreArgs, ...eslintArgs], { env, stdio: 'inherit' });
 process.exit(status ?? 1);

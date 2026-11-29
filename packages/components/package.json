@@ -70,7 +70,7 @@
   },
   "devDependencies": {
     "@labkey/build": "10.1.5",
-    "@labkey/eslint-config": "1.2.7-fb-eslint-plugin-diff.3",
+    "@labkey/eslint-config": "1.2.7-fb-eslint-plugin-diff.4",
     "@types/history": "4.7.11",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.6",

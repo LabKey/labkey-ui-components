@@ -3,7 +3,11 @@
   "version": "1.2.7-fb-eslint-plugin-diff.1",
   "description": "shareable eslint config for typescript",
   "main": "eslint.config.mjs",
+  "bin": {
+    "labkey-lint-diff": "bin/labkey-lint-diff.mjs"
+  },
   "files": [
+    "bin",
     "eslint.config.mjs"
   ],
   "repository": {

@@ -2,7 +2,6 @@
  * Copyright (c) 2025-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { execFileSync } from 'node:child_process';
 import diff from 'eslint-plugin-diff';
 import importPlugin from 'eslint-plugin-import';
 import perfectionist from 'eslint-plugin-perfectionist';
@@ -13,13 +12,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import typeScriptESLint from 'typescript-eslint';
 
-// Opt-in, or editors and plain `eslint` would silently hide problems on unchanged lines.
+// Set by bin/labkey-lint-diff.mjs. Opt-in, or editors and plain `eslint` would silently hide problems on unchanged lines.
 const lintDiff = process.env.LABKEY_LINT_DIFF;
-if (lintDiff === 'branch' && !process.env.ESLINT_PLUGIN_DIFF_COMMIT) {
-    process.env.ESLINT_PLUGIN_DIFF_COMMIT = execFileSync('git', ['merge-base', 'origin/develop', 'HEAD'], {
-        encoding: 'utf8',
-    }).trim();
-}
 
 export default defineConfig([
     globalIgnores([

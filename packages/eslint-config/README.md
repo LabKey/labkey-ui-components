@@ -20,14 +20,13 @@ export { default } from '@labkey/eslint-config';
 
 ## Linting only changed lines
 
-Set `LABKEY_LINT_DIFF` to limit reported problems to changed lines (via [eslint-plugin-diff](https://github.com/paleite/eslint-plugin-diff)):
+`labkey-lint-diff` runs ESLint but reports only problems on changed lines (via [eslint-plugin-diff](https://github.com/paleite/eslint-plugin-diff)). Arguments after the mode are passed to ESLint.
 
-- `local`: uncommitted changes, staged or not, compared to `HEAD`.
-- `branch`: everything since the branch forked from `origin/develop`, including uncommitted changes. Set `ESLINT_PLUGIN_DIFF_COMMIT` to use a different base (e.g. a release branch).
-
-```json
-"lint-precommit": "cross-env LABKEY_LINT_DIFF=local eslint",
-"lint-branch": "cross-env LABKEY_LINT_DIFF=branch eslint"
+```sh
+npx labkey-lint-diff local          # uncommitted changes, staged or not, compared to HEAD
+npx labkey-lint-diff branch --fix   # everything since the branch forked from origin/develop, including uncommitted changes
+npx labkey-lint-diff local src/internal/components/domainproperties
 ```
 
-`eslint --fix` in this mode only fixes changed lines; set `ESLINT_PLUGIN_DIFF_INCLUDE_FIXES=true` to fix whole changed files.
+- Set `ESLINT_PLUGIN_DIFF_COMMIT` to use a different base for `branch` (e.g. a release branch).
+- `--fix` only fixes changed lines; set `ESLINT_PLUGIN_DIFF_INCLUDE_FIXES=true` to fix whole changed files.

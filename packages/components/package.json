@@ -27,11 +27,7 @@
     "test-ci": "cross-env NODE_ENV=test jest --ci",
     "test-to-file": "cross-env NODE_ENV=test jest -i --no-color 2>jest-log.txt",
     "lint": "eslint",
-    "lint-fix": "eslint --fix",
-    "lint-precommit": "cross-env LABKEY_LINT_DIFF=local eslint",
-    "lint-precommit-fix": "cross-env LABKEY_LINT_DIFF=local eslint --fix",
-    "lint-branch": "cross-env LABKEY_LINT_DIFF=branch eslint",
-    "lint-branch-fix": "cross-env LABKEY_LINT_DIFF=branch eslint --fix"
+    "lint-fix": "eslint --fix"
   },
   "repository": {
     "type": "git",

@@ -20,6 +20,7 @@ export default defineConfig([
         '**/dist/**',
         '**/__mocks__/**',
         '**/node_modules/**',
+        '**/resources/web/gen/**',
         '**/*.config.js',
         '**/*.d.ts',
         '**/*.mjs',

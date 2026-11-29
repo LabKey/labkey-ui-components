@@ -15,6 +15,7 @@
   "dependencies": {
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-diff": "2.1.7",
     "eslint-plugin-import": "2.32.0",
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-prettier": "5.5.7",

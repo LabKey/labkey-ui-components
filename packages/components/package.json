@@ -84,7 +84,6 @@
     "blob-polyfill": "9.0.20240710",
     "bootstrap-sass": "3.4.3",
     "cross-env": "10.1.0",
-    "execa": "10.2.1",
     "jest": "30.5.2",
     "jest-cli": "30.5.2",
     "jest-environment-jsdom": "30.5.2",

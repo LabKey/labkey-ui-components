@@ -67,31 +67,32 @@ npm run lint <file path>
 # Lints, auto-formats, and fixes files matching file path glob
 npm run lint-fix <file path>
 
-# Lints files with uncommitted local changes without auto-formatting or fixing
+# Lints lines with uncommitted local changes without auto-formatting or fixing
 npm run lint-precommit
 
-# Lints, auto-formats, and fixes files with uncommitted local changes
+# Lints, auto-formats, and fixes lines with uncommitted local changes
 npm run lint-precommit-fix
 
-# Lints files that have been modified in the branch without auto-formatting or fixing
+# Lints lines that have been modified in the branch without auto-formatting or fixing
 npm run lint-branch
 
-# Lints, auto-formats, and fixes files that have been modified in the branch
+# Lints, auto-formats, and fixes lines that have been modified in the branch
 npm run lint-branch-fix
 
 ```
 
 **Using `lint-branch-fix`**:
 
-This script will automatically format, lint and attempt to fix lint errors in files that have been changed
-in your feature branch. This will only detect changed files that have been committed and pushed to GitHub in the
-feature branch your local repo is on. You can run this as many times as you want. It does not automatically commit
+This script will automatically format, lint and attempt to fix lint errors on lines that have been changed
+in your feature branch since it forked from `origin/develop`, including uncommitted changes. Problems on unchanged
+lines are not reported. To target a release branch, set `ESLINT_PLUGIN_DIFF_COMMIT` to the base commit (see the
+`@labkey/eslint-config` README). You can run this as many times as you want. It does not automatically commit
 the fixes, giving you an opportunity to review the fixes and the generated warnings before committing.
 Not all warnings are must fix, they are there for your consideration.
 
 **Using `lint-precommit-fix`**:
 
-This script is exactly the same as lint-branch-fix, except it runs only on files with uncommitted changes.
+This script is exactly the same as lint-branch-fix, except it runs only on lines with uncommitted changes.
 
 A couple of possible workflows would be either to run `lint-precommit-fix` before every commit; or to do some
 commits and pushes then run lint-branch-fix and iterate fixing the warnings and using `lint-precommit-fix` to check

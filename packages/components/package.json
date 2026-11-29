@@ -28,10 +28,10 @@
     "test-to-file": "cross-env NODE_ENV=test jest -i --no-color 2>jest-log.txt",
     "lint": "eslint",
     "lint-fix": "eslint --fix",
-    "lint-precommit": "node lint.diff.mjs",
-    "lint-precommit-fix": "node lint.diff.mjs --fix",
-    "lint-branch": "node lint.diff.mjs --currentBranch",
-    "lint-branch-fix": "node lint.diff.mjs --currentBranch --fix"
+    "lint-precommit": "cross-env LABKEY_LINT_DIFF=local eslint",
+    "lint-precommit-fix": "cross-env LABKEY_LINT_DIFF=local eslint --fix",
+    "lint-branch": "cross-env LABKEY_LINT_DIFF=branch eslint",
+    "lint-branch-fix": "cross-env LABKEY_LINT_DIFF=branch eslint --fix"
   },
   "repository": {
     "type": "git",

@@ -13,7 +13,8 @@ if (mode !== 'local' && mode !== 'branch') {
     process.exit(2);
 }
 
-const env = { ...process.env, LABKEY_LINT_DIFF: mode };
+// Also keep auto-fixable problems anywhere in a changed file, so --fix cleans up files you touch.
+const env = { ESLINT_PLUGIN_DIFF_INCLUDE_FIXES: 'true', ...process.env, LABKEY_LINT_DIFF: mode };
 if (mode === 'branch' && !env.ESLINT_PLUGIN_DIFF_COMMIT) {
     try {
         env.ESLINT_PLUGIN_DIFF_COMMIT = execFileSync('git', ['merge-base', 'origin/develop', 'HEAD'], {

@@ -67,32 +67,32 @@ npm run lint <file path>
 # Lints, auto-formats, and fixes files matching file path glob
 npm run lint-fix <file path>
 
-# Lints lines with uncommitted local changes without auto-formatting or fixing
+# Lints files with uncommitted local changes without auto-formatting or fixing
 npx labkey-lint-diff local
 
-# Lints, auto-formats, and fixes lines with uncommitted local changes
+# Lints, auto-formats, and fixes files with uncommitted local changes
 npx labkey-lint-diff local --fix
 
-# Lints lines that have been modified in the branch without auto-formatting or fixing
+# Lints files that have been modified in the branch without auto-formatting or fixing
 npx labkey-lint-diff branch
 
-# Lints, auto-formats, and fixes lines that have been modified in the branch
+# Lints, auto-formats, and fixes files that have been modified in the branch
 npx labkey-lint-diff branch --fix
 
 ```
 
 **Using `labkey-lint-diff branch --fix`**:
 
-This command will automatically format, lint and attempt to fix lint errors on lines that have been changed
-in your feature branch since it forked from `origin/develop`, including uncommitted changes. Problems on unchanged
-lines are not reported. To target a release branch, set `ESLINT_PLUGIN_DIFF_COMMIT` to the base commit (see the
+This command will automatically format, lint and attempt to fix lint errors in files that have been changed
+in your feature branch since it forked from `origin/develop`, including uncommitted changes. Auto-fixable problems
+are fixed anywhere in those files; other problems are only reported on changed lines. To target a release branch, set `ESLINT_PLUGIN_DIFF_COMMIT` to the base commit (see the
 `@labkey/eslint-config` README). You can run this as many times as you want. It does not automatically commit
 the fixes, giving you an opportunity to review the fixes and the generated warnings before committing.
 Not all warnings are must fix, they are there for your consideration.
 
 **Using `labkey-lint-diff local --fix`**:
 
-This command is exactly the same as `labkey-lint-diff branch --fix`, except it runs only on lines with uncommitted changes.
+This command is exactly the same as `labkey-lint-diff branch --fix`, except it runs only on files with uncommitted changes.
 
 A couple of possible workflows would be either to run `labkey-lint-diff local --fix` before every commit; or to do some
 commits and pushes then run `labkey-lint-diff branch --fix` and iterate fixing the warnings and using `labkey-lint-diff local --fix` to check

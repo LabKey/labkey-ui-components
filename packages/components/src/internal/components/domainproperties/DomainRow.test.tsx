@@ -22,6 +22,7 @@ import {
 import { DomainRow, DomainRowProps, shouldShowConfirmDataTypeChange } from './DomainRow';
 import {
     ATTACHMENT_RANGE_URI,
+    CALCULATED_CONCEPT_URI,
     DATETIME_RANGE_URI,
     DOMAIN_EDITABLE_DEFAULT,
     DOMAIN_FIELD_ADV,
@@ -46,6 +47,9 @@ import {
 } from './constants';
 
 import { getTextChoiceInUseValues } from './actions';
+
+import { getTestAPIWrapper } from '../../APIWrapper';
+import { getDomainPropertiesTestAPIWrapper } from './APIWrapper';
 
 import { createFormInputId } from './utils';
 
@@ -333,6 +337,48 @@ describe('DomainRow', () => {
             rerender(wrapDraggable(<DomainRow {...props} expanded />));
         });
         expect(loadInUseValues).toHaveBeenCalledTimes(1);
+    });
+
+    test('saved calculated field validates its expression while collapsed', async () => {
+        // the lazy mount must not hide the 'Field expression is invalid.' warning on a collapsed row
+        const parseCalculatedColumn = jest.fn().mockResolvedValue({ error: 'bad expression' });
+        const onChange = jest.fn();
+        const field = DomainField.create({
+            name: 'calcField',
+            conceptURI: CALCULATED_CONCEPT_URI,
+            valueExpression: 'SELECT missingColumn',
+            propertyId: 1,
+            propertyURI: 'test',
+        });
+
+        await act(async () => {
+            renderWithAppContext(
+                wrapDraggable(
+                    <DomainRow
+                        {...getDefaultProps()}
+                        domainIndex={0}
+                        expanded={false}
+                        field={field}
+                        index={0}
+                        onChange={onChange}
+                    />
+                ),
+                {
+                    appContext: {
+                        api: getTestAPIWrapper(jest.fn, {
+                            domain: getDomainPropertiesTestAPIWrapper(jest.fn, { parseCalculatedColumn }),
+                        }),
+                    },
+                }
+            );
+        });
+
+        expect(parseCalculatedColumn).toHaveBeenCalledTimes(1);
+        const warning = onChange.mock.calls
+            .flatMap(call => call[0])
+            .find(change => change?.value instanceof DomainFieldError)?.value;
+        expect(warning.message).toEqual('Field expression is invalid.');
+        expect(warning.severity).toEqual(SEVERITY_LEVEL_WARN);
     });
 
     test('Sample Field', async () => {

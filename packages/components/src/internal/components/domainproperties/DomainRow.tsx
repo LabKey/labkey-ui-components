@@ -124,9 +124,12 @@ export class DomainRow extends React.PureComponent<DomainRowProps, DomainRowStat
     }
 
     // GH Issue 1521: the expanded options load data on mount, so don't mount them until the row is first expanded.
-    // They stay mounted after that, which keeps the collapse animation and avoids re-querying on reopen.
+    // They stay mounted after that, so reopening doesn't re-query. A saved calculated field is the exception: its
+    // options validate the stored expression on mount, and that warning has to reach the collapsed row.
     static getDerivedStateFromProps(props: DomainRowProps, state: DomainRowState): Partial<DomainRowState> {
-        return props.expanded && !state.everExpanded ? { everExpanded: true } : null;
+        if (state.everExpanded) return null;
+        const mount = props.expanded || (!props.field.isNew() && props.field.isCalculatedField());
+        return mount ? { everExpanded: true } : null;
     }
 
     // Used in DomainPropertiesGrid

@@ -68,33 +68,34 @@ npm run lint <file path>
 npm run lint-fix <file path>
 
 # Lints files with uncommitted local changes without auto-formatting or fixing
-npm run lint-precommit
+npx labkey-lint-diff local
 
 # Lints, auto-formats, and fixes files with uncommitted local changes
-npm run lint-precommit-fix
+npx labkey-lint-diff local --fix
 
 # Lints files that have been modified in the branch without auto-formatting or fixing
-npm run lint-branch
+npx labkey-lint-diff branch
 
 # Lints, auto-formats, and fixes files that have been modified in the branch
-npm run lint-branch-fix
+npx labkey-lint-diff branch --fix
 
 ```
 
-**Using `lint-branch-fix`**:
+**Using `labkey-lint-diff branch --fix`**:
 
-This script will automatically format, lint and attempt to fix lint errors in files that have been changed
-in your feature branch. This will only detect changed files that have been committed and pushed to GitHub in the
-feature branch your local repo is on. You can run this as many times as you want. It does not automatically commit
+This command will automatically format, lint and attempt to fix lint errors in files that have been changed
+in your feature branch since it forked from `origin/develop`, including uncommitted changes. Auto-fixable problems
+are fixed anywhere in those files; other problems are only reported on changed lines. To target a release branch, set `ESLINT_PLUGIN_DIFF_COMMIT` to the base commit (see the
+`@labkey/eslint-config` README). You can run this as many times as you want. It does not automatically commit
 the fixes, giving you an opportunity to review the fixes and the generated warnings before committing.
 Not all warnings are must fix, they are there for your consideration.
 
-**Using `lint-precommit-fix`**:
+**Using `labkey-lint-diff local --fix`**:
 
-This script is exactly the same as lint-branch-fix, except it runs only on files with uncommitted changes.
+This command is exactly the same as `labkey-lint-diff branch --fix`, except it runs only on files with uncommitted changes.
 
-A couple of possible workflows would be either to run `lint-precommit-fix` before every commit; or to do some
-commits and pushes then run lint-branch-fix and iterate fixing the warnings and using `lint-precommit-fix` to check
+A couple of possible workflows would be either to run `labkey-lint-diff local --fix` before every commit; or to do some
+commits and pushes then run `labkey-lint-diff branch --fix` and iterate fixing the warnings and using `labkey-lint-diff local --fix` to check
 if they are cleared before committing the fixes.
 
 **Working with file paths**
@@ -193,7 +194,7 @@ alpha versions of that package for this feature branch.
 ### labkey-ui-components
 
 1. Do one final merge of the `develop` branch into your feature branch for `labkey-ui-components`.
-1. Run one final lint of your changes, `npm run lint-branch-fix`, and review the changes applied.
+1. Run one final lint of your changes, `npx labkey-lint-diff branch --fix`, and review the changes applied.
 1. Run the commands to build and test: `npm run build`, `npm test`.
 1. Push your final set of commits from `labkey-ui-components` to GitHub so that TeamCity can do a final run of the jest tests.
 1. Message the Frontend dev room chat about starting the pull request merge. This is to make sure two people aren't

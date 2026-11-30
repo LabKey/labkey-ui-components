@@ -15,6 +15,7 @@ import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
 import { FilterFacetedSelector } from './FilterFacetedSelector';
 import { QueryColumn } from '../../../public/QueryColumn';
 import { MULTI_CHOICE_TYPE } from '../domainproperties/PropDescType';
+import { TEXT_CHOICE_CONCEPT_URI } from '../domainproperties/constants';
 import { naturalSort } from '../../../public/sort';
 
 const valuesListShort = ['ed', 'ned', '', 'ted', 'red', 'bed'];
@@ -71,6 +72,20 @@ const largeValuesWithoutBlankResp = {
     queryName: 'sampleType1',
 };
 
+// Text Choice fields allow up to 500 values, so the Choose Values tab shows all of them
+const tcLargeValuesResp = {
+    values: largeValues,
+    schemaName: 'samples',
+    queryName: 'sampleType1',
+};
+
+const tcTooManyValues = Array(501).fill('x');
+const tcTooManyValuesResp = {
+    values: tcTooManyValues,
+    schemaName: 'samples',
+    queryName: 'sampleType1',
+};
+
 const DEFAULT_PROPS = {
     api: getTestAPIWrapper(jest.fn, {
         query: getQueryTestAPIWrapper(jest.fn, {
@@ -99,6 +114,13 @@ const DEFAULT_PROPS_LONG = {
     showSearchLength: 10,
     canBeBlank: true,
 };
+
+const textChoiceField = new QueryColumn({
+    caption: 'Text Choice Field',
+    fieldKey: 'stringField',
+    jsonType: 'string',
+    conceptURI: TEXT_CHOICE_CONCEPT_URI,
+});
 
 const mvtcField = new QueryColumn({
     caption: 'Multi Value String Field',
@@ -216,6 +238,73 @@ describe('FilterFacetedSelector', () => {
         expect(document.querySelector('.fa-spinner')).toBeNull();
 
         validate([], [], largeValuesDisplay, true);
+    });
+
+    test('text choice field, many values, under the text choice limit', async () => {
+        const selectDistinctRows = jest.fn().mockResolvedValue(tcLargeValuesResp);
+        await act(async () => {
+            render(
+                <FilterFacetedSelector
+                    {...{
+                        ...DEFAULT_PROPS,
+                        api: getTestAPIWrapper(jest.fn, {
+                            query: getQueryTestAPIWrapper(jest.fn, { selectDistinctRows }),
+                        }),
+                    }}
+                    field={textChoiceField}
+                />
+            );
+        });
+
+        expect(document.querySelector('.fa-spinner')).toBeNull();
+        expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 501 }));
+
+        // all 251 values are listed and checked, with [All] since nothing was truncated
+        validate(['[All]', ...largeValues], [], ['[All]', ...largeValues], true);
+        expect(document.body.textContent).not.toContain('distinct values');
+    });
+
+    test('text choice field, over the text choice limit', async () => {
+        const selectDistinctRows = jest.fn().mockResolvedValue(tcTooManyValuesResp);
+        await act(async () => {
+            render(
+                <FilterFacetedSelector
+                    {...{
+                        ...DEFAULT_PROPS,
+                        api: getTestAPIWrapper(jest.fn, {
+                            query: getQueryTestAPIWrapper(jest.fn, { selectDistinctRows }),
+                        }),
+                    }}
+                    field={textChoiceField}
+                />
+            );
+        });
+
+        expect(document.querySelector('.fa-spinner')).toBeNull();
+
+        // truncated to 500, so no [All] and the 'use the filter box' message names the text choice limit
+        validate([], [], ['[blank]', ...tcTooManyValues.slice(1)], true);
+        expect(document.body.textContent).toContain('There are more than 500 distinct values');
+    });
+
+    test('non text choice field keeps the 250 limit', async () => {
+        const selectDistinctRows = jest.fn().mockResolvedValue(largeValuesWithoutBlankResp);
+        await act(async () => {
+            render(
+                <FilterFacetedSelector
+                    {...{
+                        ...DEFAULT_PROPS,
+                        api: getTestAPIWrapper(jest.fn, {
+                            query: getQueryTestAPIWrapper(jest.fn, { selectDistinctRows }),
+                        }),
+                    }}
+                />
+            );
+        });
+
+        expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 251 }));
+        validate([], [], largeValuesDisplay, true);
+        expect(document.body.textContent).toContain('There are more than 250 distinct values');
     });
 
     test('with eq filter', async () => {

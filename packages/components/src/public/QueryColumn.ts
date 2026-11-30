@@ -439,6 +439,10 @@ export class QueryColumn implements IQueryColumn {
         return PropDescType.isMultiChoice(this.rangeURI);
     }
 
+    get isTextChoice(): boolean {
+        return PropDescType.isTextChoice(this.conceptURI);
+    }
+
     allowFaceting(): boolean {
         switch (this.facetingBehaviorType) {
             case 'ALWAYS_OFF':

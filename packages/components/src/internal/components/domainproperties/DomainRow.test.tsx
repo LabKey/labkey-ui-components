@@ -45,11 +45,14 @@ import {
     TEXT_CHOICE_CONCEPT_URI,
 } from './constants';
 
+import { getTextChoiceInUseValues } from './actions';
+
 import { createFormInputId } from './utils';
 
 jest.mock('./actions', () => ({
     ...jest.requireActual('./actions'),
     fetchQueries: jest.fn().mockResolvedValue([]),
+    getTextChoiceInUseValues: jest.fn().mockResolvedValue({ hasMultiValue: false, useCount: {} }),
 }));
 
 const wrapDraggable = element => {
@@ -232,8 +235,9 @@ describe('DomainRow', () => {
         const advButton = document.querySelectorAll('#' + createFormInputId(DOMAIN_FIELD_ADV, _domainIndex, _index));
         expect(advButton.length).toEqual(0);
 
+        // the expanded options are not mounted until the row is first expanded
         const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
-        expect(sectionLabel.length).toEqual(2);
+        expect(sectionLabel.length).toEqual(0);
     });
 
     test('attachment field', async () => {
@@ -288,6 +292,47 @@ describe('DomainRow', () => {
 
         const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
         expect(sectionLabel.length).toEqual(3);
+    });
+
+    test('text choice field does not query until first expanded', async () => {
+        const loadInUseValues = getTextChoiceInUseValues as jest.Mock;
+        loadInUseValues.mockClear();
+
+        const field = DomainField.create({
+            name: 'textChoiceField',
+            rangeURI: STRING_RANGE_URI,
+            conceptURI: TEXT_CHOICE_CONCEPT_URI,
+            propertyId: 1,
+            propertyURI: 'test',
+        });
+        const props = {
+            ...getDefaultProps(),
+            domainIndex: 0,
+            field,
+            index: 0,
+            queryName: 'TestSampleType',
+            schemaName: 'samples',
+        };
+
+        let rerender;
+        await act(async () => {
+            ({ rerender } = renderWithAppContext(wrapDraggable(<DomainRow {...props} expanded={false} />)));
+        });
+        expect(loadInUseValues).not.toHaveBeenCalled();
+
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded />));
+        });
+        expect(loadInUseValues).toHaveBeenCalledTimes(1);
+
+        // the options stay mounted once loaded, so collapsing and reopening doesn't query again
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded={false} />));
+        });
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded />));
+        });
+        expect(loadInUseValues).toHaveBeenCalledTimes(1);
     });
 
     test('Sample Field', async () => {

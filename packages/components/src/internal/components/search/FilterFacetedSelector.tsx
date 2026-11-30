@@ -30,7 +30,8 @@ import { SelectInput } from '../forms/input/SelectInput';
 import { QueryColumn } from '../../../public/QueryColumn';
 import { resolveFilterType } from '../../../public/QueryModel/grid/actions/Filter';
 
-export const MAX_DISTINCT_FILTER_OPTIONS = 250;
+const MAX_DISTINCT_FILTER_OPTIONS = 250;
+const MAX_DISTINCT_TC_FILTER_OPTIONS = 500; // GH Issue 1822
 
 interface Props {
     api?: ComponentsAPIWrapper;
@@ -75,6 +76,8 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
     // A multi-choice field declares its allowed choices, so no selectDistinct is needed
     const multiChoices = field?.isMultiChoice ? field.validValues : null;
 
+    const maxOptions = field?.isTextChoice ? MAX_DISTINCT_TC_FILTER_OPTIONS : MAX_DISTINCT_FILTER_OPTIONS;
+
     useEffect(() => {
         setDistinctValues(true);
         const fieldKeyLc = fieldKey.toLowerCase();
@@ -111,7 +114,7 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
                     const result = await api.query.selectDistinctRows({
                         ...selectDistinctOptions,
                         filterArray,
-                        maxRows: MAX_DISTINCT_FILTER_OPTIONS + 1,
+                        maxRows: maxOptions + 1,
                         requestHandler,
                     });
                     resetRequestHandler();
@@ -129,7 +132,7 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
                     }
                 }
 
-                const toShow = allValues.slice(0, MAX_DISTINCT_FILTER_OPTIONS);
+                const toShow = allValues.slice(0, maxOptions);
                 const distinctValues = toShow.sort(naturalSort).map(val => {
                     if (val === '' || val === null || val === undefined) return EMPTY_VALUE_DISPLAY;
                     return val;
@@ -142,12 +145,12 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
                     distinctValues.splice(distinctValues.indexOf(EMPTY_VALUE_DISPLAY), 1);
                 }
                 // Issue 47544: don't show 'blank' if we have all the values and none are blank
-                if (toShow.length > 0 && (hasBlank || (canBeBlank && allValues.length > MAX_DISTINCT_FILTER_OPTIONS))) {
+                if (toShow.length > 0 && (hasBlank || (canBeBlank && allValues.length > maxOptions))) {
                     distinctValues.unshift(EMPTY_VALUE_DISPLAY);
                 }
 
-                // add [All] to first if the total distinct values is < 250
-                const hasAllValues = !searchStr && allValues.length <= MAX_DISTINCT_FILTER_OPTIONS;
+                // add [All] to first if we have the complete set of distinct values
+                const hasAllValues = !searchStr && allValues.length <= maxOptions;
                 if (hasAllValues) distinctValues.unshift(ALL_VALUE_DISPLAY);
                 if (checkForAll) {
                     setAllShown(hasAllValues);
@@ -186,6 +189,7 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
             selectDistinctOptions,
             timer,
             multiChoices,
+            maxOptions,
         ]
     );
 
@@ -328,8 +332,8 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
                     <div className="row">
                         <div className="col-xs-12 bottom-padding">
                             <div>
-                                There are more than {MAX_DISTINCT_FILTER_OPTIONS} distinct values. Use the filter box
-                                above to find additional values.
+                                There are more than {maxOptions} distinct values. Use the filter box above to find
+                                additional values.
                             </div>
                         </div>
                     </div>

@@ -31,7 +31,8 @@ import { QueryColumn } from '../../../public/QueryColumn';
 import { resolveFilterType } from '../../../public/QueryModel/grid/actions/Filter';
 
 const MAX_DISTINCT_FILTER_OPTIONS = 250;
-const MAX_DISTINCT_TC_FILTER_OPTIONS = 500; // GH Issue 1822
+// GH Issue 1822: a Text Choice field declares its values and is capped at MAX_VALID_TEXT_CHOICES, so list them all
+const MAX_DISTINCT_CHOICE_FILTER_OPTIONS = 500;
 
 interface Props {
     api?: ComponentsAPIWrapper;
@@ -76,7 +77,8 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
     // A multi-choice field declares its allowed choices, so no selectDistinct is needed
     const multiChoices = field?.isMultiChoice ? field.validValues : null;
 
-    const maxOptions = field?.isTextChoice ? MAX_DISTINCT_TC_FILTER_OPTIONS : MAX_DISTINCT_FILTER_OPTIONS;
+    const maxOptions =
+        field?.isTextChoice || field?.isMultiChoice ? MAX_DISTINCT_CHOICE_FILTER_OPTIONS : MAX_DISTINCT_FILTER_OPTIONS;
 
     useEffect(() => {
         setDistinctValues(true);
@@ -339,7 +341,7 @@ export const FilterFacetedSelector: FC<Props> = memo(props => {
                     </div>
                 )}
                 {/* Carries the state of the list below, which swaps as the user types. The list itself stays out of
-                    the live region: announcing 250 options on every keystroke would bury the status it reports. */}
+                    the live region: announcing hundreds of options on every keystroke would bury the status it reports. */}
                 <div aria-live="polite" className="sr-only" role="status">
                     {statusMessage}
                 </div>

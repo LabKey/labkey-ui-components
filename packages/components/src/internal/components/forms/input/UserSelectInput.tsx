@@ -12,8 +12,6 @@ import { useAppContext } from '../../../AppContext';
 
 import { resolveErrorMessage } from '../../../util/messaging';
 
-import { getProjectPath } from '../../../app/utils';
-
 import { FetchedGroup } from '../../security/APIWrapper';
 
 import { SelectInput, SelectInputOption, SelectInputProps } from './SelectInput';
@@ -117,23 +115,24 @@ export const UserSelectInput: FC<UserSelectInputProps> = memo(props => {
             try {
                 const users = await api.security.getUsersWithPermissions(permissions, containerPath, includeInactive);
                 let groups: FetchedGroup[];
-                if (includeGroups)
+                if (includeGroups) {
                     groups = await api.security.fetchGroups(containerPath, permissions, true);
+                }
 
                 return getUserGroupOptions(users, groups, input, notifyList, useEmail);
             } catch (e) {
                 setError(resolveErrorMessage(e) ?? 'Failed to load users');
             }
         },
-        [api, containerPath, includeInactive, notifyList, permissions, useEmail]
+        [api.security, containerPath, includeGroups, includeInactive, notifyList, permissions, useEmail]
     );
 
     return (
         <SelectInput
             {...selectInputProps}
             clearCacheOnChange={clearCacheOnChange}
-            disabled={error ? true : selectInputProps.disabled}
             delimiter={notifyList ? ';' : ','}
+            disabled={error ? true : selectInputProps.disabled}
             key={key}
             loadOptions={loadOptions}
             placeholder={error ?? selectInputProps.placeholder}

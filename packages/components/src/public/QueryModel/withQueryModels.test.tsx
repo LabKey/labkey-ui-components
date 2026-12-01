@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, ReactNode, useCallback } from 'react';
+import React, { FC, ReactNode, useCallback, useState } from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Filter } from '@labkey/api';
@@ -21,7 +21,7 @@ import aminoAcidsQuery from '../../test/data/assayAminoAcidsData-getQuery.json';
 
 import { DEFAULT_MAX_ROWS, QueryModel } from './QueryModel';
 import { QueryModelLoader, RowsResponse } from './QueryModelLoader';
-import { Actions, InjectedQueryModels, QueryModelMap, RequestManager, withQueryModels } from './withQueryModels';
+import { Actions, ChangeType, InjectedQueryModels, QueryModelMap, RequestManager, withQueryModels } from './withQueryModels';
 
 // require() returns the same __mocks__/react-router.ts instance withQueryModels uses; jest.requireMock does not
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -275,6 +275,27 @@ describe('withQueryModels request failures', () => {
         // The request that replaced it already settled the state, so the cancellation must not report an error
         expect(textOf('.rows-error')).toBe('');
         expect(textOf('.rows-state')).toBe(LoadingState.LOADED);
+    });
+
+    it('keeps the saved grid settings when another source aborted the rows request', async () => {
+        const removeItem = jest.spyOn(Storage.prototype, 'removeItem');
+        const aborted = { aborted: true, exception: 'Request aborted', status: 0 };
+        renderModel(testLoader({ loadRows: jest.fn().mockRejectedValue(aborted) }));
+
+        await waitFor(() => {
+            expect(textOf('.rows-state')).toBe(LoadingState.LOADED);
+        });
+        expect(removeItem).not.toHaveBeenCalled();
+    });
+
+    it('clears the saved grid settings when the rows request failed', async () => {
+        const removeItem = jest.spyOn(Storage.prototype, 'removeItem');
+        renderModel(testLoader({ loadRows: jest.fn().mockRejectedValue(TRANSPORT_FAILURE) }));
+
+        await waitFor(() => {
+            expect(textOf('.rows-state')).toBe(LoadingState.LOADED);
+        });
+        expect(removeItem).toHaveBeenCalled();
     });
 
     it('surfaces a selections failure that was not a cancellation', async () => {
@@ -906,5 +927,65 @@ describe('withQueryModels actions and URL binding', () => {
 
         // Assert - unselecting a report removes only that id
         await expectURLUpdate(expectedQuery);
+    });
+});
+
+describe('withQueryModels onModelChange', () => {
+    const SCHEMA_QUERY = new SchemaQuery('schema', 'query');
+    const MODEL_ID = 'model';
+
+    it('never renders the stale rows after an update', async () => {
+        const loader: QueryModelLoader = {
+            clearSelections: jest.fn().mockResolvedValue({ count: 0 }),
+            loadCharts: jest.fn().mockResolvedValue([]),
+            loadQueryInfo: jest.fn().mockResolvedValue(new QueryInfo({ schemaQuery: SCHEMA_QUERY })),
+            loadRows: jest.fn().mockResolvedValue({ messages: [], orderedRows: [], rowCount: 0, rows: {} }),
+            loadSelections: jest.fn().mockResolvedValue(new Set<string>()),
+            replaceSelections: jest.fn().mockResolvedValue({ count: 0 }),
+            selectAllRows: jest.fn().mockResolvedValue(new Set<string>()),
+            setSelections: jest.fn().mockResolvedValue({ count: 0 }),
+        };
+        const statesAfterSave: LoadingState[] = [];
+
+        const EditablePage: FC<InjectedQueryModels> = ({ actions, queryModels }) => {
+            const model = queryModels[MODEL_ID];
+            const [editing, setEditing] = useState(true);
+            const onSave = useCallback(() => {
+                setEditing(false);
+                actions.onModelChange(MODEL_ID, { changeType: ChangeType.update });
+            }, [actions]);
+
+            if (!editing) statesAfterSave.push(model.rowsLoadingState);
+
+            return (
+                <div>
+                    <div className="rows-state">{model.rowsLoadingState}</div>
+                    <button className="save" onClick={onSave} type="button" />
+                </div>
+            );
+        };
+        const EditablePageWithQueryModels = withQueryModels(EditablePage);
+
+        render(
+            <EditablePageWithQueryModels
+                autoLoad
+                modelLoader={loader}
+                queryConfigs={{ [MODEL_ID]: { id: MODEL_ID, schemaQuery: SCHEMA_QUERY } }}
+            />
+        );
+        await waitFor(() => {
+            expect(document.querySelector('.rows-state').textContent).toBe(LoadingState.LOADED);
+        });
+
+        await userEvent.click(document.querySelector('.save'));
+        await waitFor(() => {
+            expect(loader.loadRows).toHaveBeenCalledTimes(2);
+        });
+        await waitFor(() => {
+            expect(document.querySelector('.rows-state').textContent).toBe(LoadingState.LOADED);
+        });
+
+        // The first render without the edit form must already show the reload
+        expect(statesAfterSave[0]).toBe(LoadingState.LOADING);
     });
 });

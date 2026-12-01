@@ -2,7 +2,7 @@
  * Copyright (c) 2020-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { ActionURL, PermissionTypes, UserWithPermissions } from '@labkey/api';
+import { ActionURL, getServerContext, LabKey, PermissionTypes, UserWithPermissions } from '@labkey/api';
 
 interface IUserProps extends UserWithPermissions {
     groups?: number[];
@@ -116,6 +116,21 @@ export class User implements IUserProps {
     hasWorkflowDeletePermission(): boolean {
         return hasAllPermissions(this, [PermissionTypes.SampleWorkflowDelete]);
     }
+}
+
+let appUser: User;
+let appUserSource: Partial<UserWithPermissions>;
+
+/**
+ * The server context's user with the container's effective permissions. Apps copy their store's user into the server
+ * context on mount, so both must start from this one instance or every effect keyed on the user runs twice.
+ */
+export function getAppUser(ctx: LabKey = getServerContext()): User {
+    if (appUserSource !== ctx.user) {
+        appUserSource = ctx.user;
+        appUser = new User({ ...ctx.user, permissionsList: ctx.container?.effectivePermissions ?? [] });
+    }
+    return appUser;
 }
 
 export function checkPermissions(

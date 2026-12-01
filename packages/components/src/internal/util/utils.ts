@@ -31,6 +31,24 @@ export function caseInsensitive(obj: Record<string, any>, prop: string): any {
     return undefined;
 }
 
+const normalizeContainerPath = (path: string): string => '/' + path.replace(/^\/+|\/+$/g, '').toLowerCase();
+
+/**
+ * Key for caching a request by container: undefined for no container or the current container by path or id, since
+ * all three request the same container; otherwise the lowercased path with one leading slash and no trailing slash.
+ */
+export function getContainerCacheKey(containerIdOrPath?: string): string | undefined {
+    if (!containerIdOrPath) return undefined;
+
+    const { container } = getServerContext();
+    if (containerIdOrPath === container?.id) return undefined;
+
+    const key = normalizeContainerPath(containerIdOrPath);
+    if (container?.path && key === normalizeContainerPath(container.path)) return undefined;
+
+    return key;
+}
+
 /**
  * Returns a new string in which the first character of the given string is capitalized.  If
  * the value is, empty, undefined, or not a string returns the value.

@@ -18,7 +18,7 @@ import {
     isProjectContainer,
 } from '../app/utils';
 
-import { caseInsensitive } from '../util/utils';
+import { caseInsensitive, getContainerCacheKey } from '../util/utils';
 import { QueryInfo, QueryInfoStatus } from '../../public/QueryInfo';
 import { QueryColumn, QueryLookup } from '../../public/QueryColumn';
 import { ViewInfo, ViewInfoJson } from '../ViewInfo';
@@ -44,7 +44,8 @@ function getQueryDetailsCacheKey(
 ): string {
     const parts = [schemaQuery.getKey(false) + QUERY_CACHE_KEY_SEPARATOR];
     if (fk) parts.push(fk);
-    if (containerPath) parts.push(containerPath);
+    const containerKey = getContainerCacheKey(containerPath);
+    if (containerKey) parts.push(containerKey);
     if (fields) {
         let fields_: string[];
         if (Array.isArray(fields)) {

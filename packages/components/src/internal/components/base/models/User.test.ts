@@ -9,11 +9,11 @@ import {
     TEST_USER_ASSAY_DESIGNER,
     TEST_USER_AUTHOR,
     TEST_USER_EDITOR,
-    TEST_USER_FOLDER_ADMIN,
-    TEST_USER_PROJECT_ADMIN,
-    TEST_USER_GUEST,
-    TEST_USER_READER,
     TEST_USER_EDITOR_WITHOUT_DELETE,
+    TEST_USER_FOLDER_ADMIN,
+    TEST_USER_GUEST,
+    TEST_USER_PROJECT_ADMIN,
+    TEST_USER_READER,
     TEST_USER_WORKFLOW_EDITOR,
 } from '../../../userFixtures';
 
@@ -217,7 +217,10 @@ describe('getAppUser', () => {
 
     test('the same user in a container with different permissions gets a new instance', () => {
         const ctx = getServerContext();
-        const other = { ...ctx, container: { ...ctx.container, effectivePermissions: [PermissionTypes.Read] } } as LabKey;
+        const other = {
+            ...ctx,
+            container: { ...ctx.container, effectivePermissions: [PermissionTypes.Read] },
+        } as LabKey;
         expect(getAppUser(other)).not.toBe(getAppUser(ctx));
         expect(getAppUser(other).permissionsList).toEqual([PermissionTypes.Read]);
     });

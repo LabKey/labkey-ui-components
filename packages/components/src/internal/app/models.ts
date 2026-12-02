@@ -64,7 +64,7 @@ export type WorkflowNotificationSettings = ComponentType;
 
 interface FolderStorageSelectionProps extends InjectedRouteLeaveProps {
     container?: Container;
-    disabledTypesMap?: { [key: string]: number[] };
+    disabledTypesMap?: Record<string, number[]>;
     onSuccess?: () => void;
     updateDataTypeExclusions?: (dataType: any, exclusions: number[]) => void;
 }

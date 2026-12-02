@@ -18,7 +18,8 @@ export interface AssistanceResponse {
     text?: string;
 }
 
-interface LabKeyAssistantOptions {
+export interface LabKeyAssistantOptions {
+    additionalContext?: Record<string, string>;
     containerPath?: string;
     conversationId?: string;
     prompt: string;

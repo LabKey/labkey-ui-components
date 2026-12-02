@@ -214,4 +214,11 @@ describe('getAppUser', () => {
         expect(getAppUser(other)).not.toBe(getAppUser(ctx));
         expect(getAppUser(other).id).toBe(2001);
     });
+
+    test('the same user in a container with different permissions gets a new instance', () => {
+        const ctx = getServerContext();
+        const other = { ...ctx, container: { ...ctx.container, effectivePermissions: [PermissionTypes.Read] } } as LabKey;
+        expect(getAppUser(other)).not.toBe(getAppUser(ctx));
+        expect(getAppUser(other).permissionsList).toEqual([PermissionTypes.Read]);
+    });
 });

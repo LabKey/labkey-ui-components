@@ -31,7 +31,7 @@ export function caseInsensitive(obj: Record<string, any>, prop: string): any {
     return undefined;
 }
 
-const normalizeContainerPath = (path: string): string => '/' + path.replace(/^\/+|\/+$/g, '').toLowerCase();
+const normalizeContainerPath = (path: string): string => '/' + path.split('/').filter(Boolean).join('/').toLowerCase();
 
 /**
  * Key for caching a request by container: undefined for no container or the current container by path or id, since

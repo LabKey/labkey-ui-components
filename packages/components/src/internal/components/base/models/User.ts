@@ -120,15 +120,18 @@ export class User implements IUserProps {
 
 let appUser: User;
 let appUserSource: Partial<UserWithPermissions>;
+let appUserPermissions: string[];
 
 /**
  * The server context's user with the container's effective permissions. Apps copy their store's user into the server
  * context on mount, so both must start from this one instance or every effect keyed on the user runs twice.
  */
 export function getAppUser(ctx: LabKey = getServerContext()): User {
-    if (appUserSource !== ctx.user) {
+    const permissions = ctx.container?.effectivePermissions;
+    if (appUserSource !== ctx.user || appUserPermissions !== permissions) {
         appUserSource = ctx.user;
-        appUser = new User({ ...ctx.user, permissionsList: ctx.container?.effectivePermissions ?? [] });
+        appUserPermissions = permissions;
+        appUser = new User({ ...ctx.user, permissionsList: permissions ?? [] });
     }
     return appUser;
 }

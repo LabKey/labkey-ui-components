@@ -93,6 +93,7 @@ export interface DomainRowProps {
 
 interface DomainRowState {
     dataTypeChangeToConfirm: string;
+    everExpanded: boolean;
     isDragDisabled: boolean;
     showAdv: boolean;
     showingModal: boolean;
@@ -116,9 +117,19 @@ export class DomainRow extends React.PureComponent<DomainRowProps, DomainRowStat
             showingModal: false,
             dataTypeChangeToConfirm: undefined,
             isDragDisabled: props.isDragDisabled,
+            everExpanded: props.expanded,
         };
 
         this.ref = React.createRef();
+    }
+
+    // GH Issue 1521: the expanded options load data on mount, so don't mount them until the row is first expanded.
+    // They stay mounted after that, so reopening doesn't re-query. A saved calculated field is the exception: its
+    // options validate the stored expression on mount, and that warning has to reach the collapsed row.
+    static getDerivedStateFromProps(props: DomainRowProps, state: DomainRowState): Partial<DomainRowState> {
+        if (state.everExpanded) return null;
+        const mount = props.expanded || (!props.field.isNew() && props.field.isCalculatedField());
+        return mount ? { everExpanded: true } : null;
     }
 
     // Used in DomainPropertiesGrid
@@ -352,7 +363,7 @@ export class DomainRow extends React.PureComponent<DomainRowProps, DomainRowStat
     };
 
     render() {
-        const { isDragDisabled, showAdv, showingModal, dataTypeChangeToConfirm } = this.state;
+        const { everExpanded, isDragDisabled, showAdv, showingModal, dataTypeChangeToConfirm } = this.state;
         const {
             availableTypes,
             index,
@@ -556,25 +567,27 @@ export class DomainRow extends React.PureComponent<DomainRowProps, DomainRowStat
                             </div>
                         </div>
                         <Collapsible expanded={expanded}>
-                            <div>
-                                <DomainRowExpandedOptions
-                                    allowMultiChoiceField={allowMultiChoiceField}
-                                    allowTextChoiceValueRenames={allowTextChoiceValueRenames}
-                                    appPropertiesOnly={appPropertiesOnly}
-                                    domainContainerPath={domainContainerPath}
-                                    domainFormDisplayOptions={domainFormDisplayOptions}
-                                    domainIndex={domainIndex}
-                                    field={field}
-                                    getDomainFields={getDomainFields}
-                                    handleDataTypeChange={this.handleDataTypeChange}
-                                    index={index}
-                                    onChange={this.onSingleFieldChange}
-                                    onMultiChange={this.onMultiFieldChange}
-                                    queryName={queryName}
-                                    schemaName={schemaName}
-                                    showingModal={this.showingModal}
-                                />
-                            </div>
+                            {everExpanded && (
+                                <div>
+                                    <DomainRowExpandedOptions
+                                        allowMultiChoiceField={allowMultiChoiceField}
+                                        allowTextChoiceValueRenames={allowTextChoiceValueRenames}
+                                        appPropertiesOnly={appPropertiesOnly}
+                                        domainContainerPath={domainContainerPath}
+                                        domainFormDisplayOptions={domainFormDisplayOptions}
+                                        domainIndex={domainIndex}
+                                        field={field}
+                                        getDomainFields={getDomainFields}
+                                        handleDataTypeChange={this.handleDataTypeChange}
+                                        index={index}
+                                        onChange={this.onSingleFieldChange}
+                                        onMultiChange={this.onMultiFieldChange}
+                                        queryName={queryName}
+                                        schemaName={schemaName}
+                                        showingModal={this.showingModal}
+                                    />
+                                </div>
+                            )}
                         </Collapsible>
                         {dataTypeChangeToConfirm && (
                             <ConfirmDataTypeChangeModal

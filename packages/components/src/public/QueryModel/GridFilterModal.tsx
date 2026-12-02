@@ -230,7 +230,6 @@ export const GridFilterModal: FC<GridFilterModalProps> = memo(props => {
         >
             <Alert>{filterError}</Alert>
             <QueryFilterPanel
-                api={api}
                 asRow
                 fieldKey={fieldKey}
                 fields={fields}

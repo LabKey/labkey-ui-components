@@ -1,3 +1,12 @@
+  // Icon items drop their link's left padding, so a fixed-width icon in that space aligns their text with icon-less items
+@mixin lk-dropdown-icon {
+  display: inline-block;
+  box-sizing: border-box;
+  width: nth($lk-dropdown-link-padding, 2);
+  padding: 0;
+  text-align: center;
+}
+
 .dropdown-menu {
   margin: 1px 0 0;
 }
@@ -12,7 +21,7 @@
   }
 
   & > i.fa {
-    padding: 0 8px;
+    @include lk-dropdown-icon;
   }
 }
 
@@ -63,7 +72,7 @@
     }
 
     & > i.fa {
-      padding: 0 8px;
+      @include lk-dropdown-icon;
     }
 
     & > i.fa-chevron-left {

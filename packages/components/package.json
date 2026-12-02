@@ -1,6 +1,6 @@
 {
   "name": "@labkey/components",
-  "version": "7.74.10",
+  "version": "7.74.11-fb-duplicate-requests-2240.0",
   "description": "Components, models, actions, and utility functions for LabKey applications and pages",
   "sideEffects": false,
   "files": [

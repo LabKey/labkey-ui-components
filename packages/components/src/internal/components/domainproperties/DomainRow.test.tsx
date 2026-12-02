@@ -22,6 +22,7 @@ import {
 import { DomainRow, DomainRowProps, shouldShowConfirmDataTypeChange } from './DomainRow';
 import {
     ATTACHMENT_RANGE_URI,
+    CALCULATED_CONCEPT_URI,
     DATETIME_RANGE_URI,
     DOMAIN_EDITABLE_DEFAULT,
     DOMAIN_FIELD_ADV,
@@ -45,11 +46,17 @@ import {
     TEXT_CHOICE_CONCEPT_URI,
 } from './constants';
 
+import { getTextChoiceInUseValues } from './actions';
+
+import { getTestAPIWrapper } from '../../APIWrapper';
+import { getDomainPropertiesTestAPIWrapper } from './APIWrapper';
+
 import { createFormInputId } from './utils';
 
 jest.mock('./actions', () => ({
     ...jest.requireActual('./actions'),
     fetchQueries: jest.fn().mockResolvedValue([]),
+    getTextChoiceInUseValues: jest.fn().mockResolvedValue({ hasMultiValue: false, useCount: {} }),
 }));
 
 const wrapDraggable = element => {
@@ -232,8 +239,9 @@ describe('DomainRow', () => {
         const advButton = document.querySelectorAll('#' + createFormInputId(DOMAIN_FIELD_ADV, _domainIndex, _index));
         expect(advButton.length).toEqual(0);
 
+        // the expanded options are not mounted until the row is first expanded
         const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
-        expect(sectionLabel.length).toEqual(2);
+        expect(sectionLabel.length).toEqual(0);
     });
 
     test('attachment field', async () => {
@@ -288,6 +296,89 @@ describe('DomainRow', () => {
 
         const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
         expect(sectionLabel.length).toEqual(3);
+    });
+
+    test('text choice field does not query until first expanded', async () => {
+        const loadInUseValues = getTextChoiceInUseValues as jest.Mock;
+        loadInUseValues.mockClear();
+
+        const field = DomainField.create({
+            name: 'textChoiceField',
+            rangeURI: STRING_RANGE_URI,
+            conceptURI: TEXT_CHOICE_CONCEPT_URI,
+            propertyId: 1,
+            propertyURI: 'test',
+        });
+        const props = {
+            ...getDefaultProps(),
+            domainIndex: 0,
+            field,
+            index: 0,
+            queryName: 'TestSampleType',
+            schemaName: 'samples',
+        };
+
+        let rerender;
+        await act(async () => {
+            ({ rerender } = renderWithAppContext(wrapDraggable(<DomainRow {...props} expanded={false} />)));
+        });
+        expect(loadInUseValues).not.toHaveBeenCalled();
+
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded />));
+        });
+        expect(loadInUseValues).toHaveBeenCalledTimes(1);
+
+        // the options stay mounted once loaded, so collapsing and reopening doesn't query again
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded={false} />));
+        });
+        await act(async () => {
+            rerender(wrapDraggable(<DomainRow {...props} expanded />));
+        });
+        expect(loadInUseValues).toHaveBeenCalledTimes(1);
+    });
+
+    test('saved calculated field validates its expression while collapsed', async () => {
+        // the lazy mount must not hide the 'Field expression is invalid.' warning on a collapsed row
+        const parseCalculatedColumn = jest.fn().mockResolvedValue({ error: 'bad expression' });
+        const onChange = jest.fn();
+        const field = DomainField.create({
+            name: 'calcField',
+            conceptURI: CALCULATED_CONCEPT_URI,
+            valueExpression: 'SELECT missingColumn',
+            propertyId: 1,
+            propertyURI: 'test',
+        });
+
+        await act(async () => {
+            renderWithAppContext(
+                wrapDraggable(
+                    <DomainRow
+                        {...getDefaultProps()}
+                        domainIndex={0}
+                        expanded={false}
+                        field={field}
+                        index={0}
+                        onChange={onChange}
+                    />
+                ),
+                {
+                    appContext: {
+                        api: getTestAPIWrapper(jest.fn, {
+                            domain: getDomainPropertiesTestAPIWrapper(jest.fn, { parseCalculatedColumn }),
+                        }),
+                    },
+                }
+            );
+        });
+
+        expect(parseCalculatedColumn).toHaveBeenCalledTimes(1);
+        const warning = onChange.mock.calls
+            .flatMap(call => call[0])
+            .find(change => change?.value instanceof DomainFieldError)?.value;
+        expect(warning.message).toEqual('Field expression is invalid.');
+        expect(warning.severity).toEqual(SEVERITY_LEVEL_WARN);
     });
 
     test('Sample Field', async () => {

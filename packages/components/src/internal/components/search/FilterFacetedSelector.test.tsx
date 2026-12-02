@@ -15,6 +15,7 @@ import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
 import { FilterFacetedSelector } from './FilterFacetedSelector';
 import { QueryColumn } from '../../../public/QueryColumn';
 import { MULTI_CHOICE_TYPE } from '../domainproperties/PropDescType';
+import { TEXT_CHOICE_CONCEPT_URI } from '../domainproperties/constants';
 import { naturalSort } from '../../../public/sort';
 
 const valuesListShort = ['ed', 'ned', '', 'ted', 'red', 'bed'];
@@ -62,14 +63,12 @@ const distinctValuesWithoutBlankResp = {
     queryName: 'sampleType1',
 };
 
-const largeValues = Array(251).fill('x');
-const largeValuesDisplay = ['[blank]', ...largeValues.slice(1)];
+// distinct and ordered, so the expectations below pin down which values survived the truncation
+const choiceValues = (count: number): string[] =>
+    Array.from({ length: count }, (_, i) => 'v' + String(i).padStart(3, '0'));
 
-const largeValuesWithoutBlankResp = {
-    values: largeValues, // not distinct, but not required to be for the usage
-    schemaName: 'samples',
-    queryName: 'sampleType1',
-};
+const largeValues = choiceValues(251);
+const largeValuesDisplay = ['[blank]', ...largeValues.slice(0, 250)];
 
 const DEFAULT_PROPS = {
     api: getTestAPIWrapper(jest.fn, {
@@ -100,12 +99,27 @@ const DEFAULT_PROPS_LONG = {
     canBeBlank: true,
 };
 
+const textChoiceField = new QueryColumn({
+    caption: 'Text Choice Field',
+    fieldKey: 'stringField',
+    jsonType: 'string',
+    conceptURI: TEXT_CHOICE_CONCEPT_URI,
+});
+
 const mvtcField = new QueryColumn({
     caption: 'Multi Value String Field',
     fieldKey: 'stringField',
     jsonType: 'ARRAY',
     rangeURI: MULTI_CHOICE_TYPE.rangeURI,
     validValues: ['a', 'ab', 'cc', 'cD', 'A,B', 'de'],
+});
+
+const mvtcLargeField = new QueryColumn({
+    caption: 'Multi Value String Field',
+    fieldKey: 'stringField',
+    jsonType: 'ARRAY',
+    rangeURI: MULTI_CHOICE_TYPE.rangeURI,
+    validValues: largeValues,
 });
 
 describe('FilterFacetedSelector', () => {
@@ -144,6 +158,28 @@ describe('FilterFacetedSelector', () => {
                 expect(tagDiv.textContent).toEqual(valueTags[ind]);
             }
         }
+    }
+
+    // returns the selectDistinctRows mock so a test can assert the maxRows probe, or that nothing was queried
+    async function renderSelector(values: string[], field?: QueryColumn): Promise<jest.Mock> {
+        const selectDistinctRows = jest
+            .fn()
+            .mockResolvedValue({ values, schemaName: 'samples', queryName: 'sampleType1' });
+
+        await act(async () => {
+            render(
+                <FilterFacetedSelector
+                    {...DEFAULT_PROPS}
+                    api={getTestAPIWrapper(jest.fn, {
+                        query: getQueryTestAPIWrapper(jest.fn, { selectDistinctRows }),
+                    })}
+                    field={field}
+                />
+            );
+        });
+
+        expect(document.querySelector('.fa-spinner')).toBeNull();
+        return selectDistinctRows;
     }
 
     test('with no initial filter', async () => {
@@ -198,24 +234,38 @@ describe('FilterFacetedSelector', () => {
     });
 
     test('with no initial filter, many values, can be blank', async () => {
-        await act(async () => {
-            render(
-                <FilterFacetedSelector
-                    {...{
-                        ...DEFAULT_PROPS,
-                        api: getTestAPIWrapper(jest.fn, {
-                            query: getQueryTestAPIWrapper(jest.fn, {
-                                selectDistinctRows: jest.fn().mockResolvedValue(largeValuesWithoutBlankResp),
-                            }),
-                        }),
-                    }}
-                />
-            );
-        });
+        const selectDistinctRows = await renderSelector(largeValues);
 
-        expect(document.querySelector('.fa-spinner')).toBeNull();
-
+        expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 251 }));
         validate([], [], largeValuesDisplay, true);
+        expect(document.body.textContent).toContain('There are more than 250 distinct values');
+    });
+
+    test('text choice field, many values, under the choice limit', async () => {
+        const selectDistinctRows = await renderSelector(largeValues, textChoiceField);
+
+        expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 501 }));
+        // all 251 values are listed and checked, with [All] since nothing was truncated
+        validate(['[All]', ...largeValues], [], ['[All]', ...largeValues], true);
+        expect(document.body.textContent).not.toContain('distinct values');
+    });
+
+    test('text choice field, over the choice limit', async () => {
+        const tooMany = choiceValues(501);
+        await renderSelector(tooMany, textChoiceField);
+
+        // truncated to the first 500, so no [All] and the message names the raised limit
+        validate([], [], ['[blank]', ...tooMany.slice(0, 500)], true);
+        expect(document.body.textContent).toContain('There are more than 500 distinct values');
+    });
+
+    test('multi choice field, many values, under the choice limit', async () => {
+        const selectDistinctRows = await renderSelector([], mvtcLargeField);
+
+        // the declared choices are used as-is, so nothing is queried and nothing is truncated at 250
+        expect(selectDistinctRows).not.toHaveBeenCalled();
+        validate([], [], ['[All]', ...largeValues], true);
+        expect(document.body.textContent).not.toContain('distinct values');
     });
 
     test('with eq filter', async () => {

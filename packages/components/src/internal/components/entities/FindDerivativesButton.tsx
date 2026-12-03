@@ -97,6 +97,7 @@ export const getSessionSearchFilterProps = async (
             parameters: model.queryParameters,
             schemaQuery: model.schemaQuery,
             selections: model.selections,
+            sort: pkCol.fieldKey,
             viewName: model.viewName,
         });
         const selectedValues = selectedData.rows.map(row => caseInsensitive(row, titleCol_.name).value);

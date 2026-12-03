@@ -172,14 +172,12 @@ export class BulkUpdateForm extends PureComponent<BulkUpdateFormProps, State> {
         const { onCancel, nounPlural, queryInfo, viewName, requiredColumns } = this.props;
 
         try {
+            const pkFieldKeys = queryInfo.getPkCols().map(c => c.fieldKey);
             const { rows } = await getSelectedRows({
-                columns: queryInfo
-                    .getPkCols()
-                    .concat(queryInfo.getUpdateColumns())
-                    .map(c => c.fieldKey)
-                    .concat(requiredColumns),
+                columns: pkFieldKeys.concat(queryInfo.getUpdateColumns().map(c => c.fieldKey)).concat(requiredColumns),
                 schemaQuery: queryInfo.schemaQuery,
                 selections: this.getValidSelectedIds(),
+                sort: pkFieldKeys.join(','),
                 viewName,
             });
 

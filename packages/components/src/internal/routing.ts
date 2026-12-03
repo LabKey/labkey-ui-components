@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { RouteObject, useMatches } from 'react-router';
+import { RouteObject, useMatches, UIMatch } from 'react-router';
 import { ActionURL } from '@labkey/api';
 
 /**
@@ -33,15 +33,27 @@ export function addAppPathContextKeys(routes: RouteObject[], parentSegments = []
 /**
  * Grabs the appPath from the current route's handle (see addAppPaths above)
  */
-export function useAppPathContextKey() {
-    const matches = useMatches();
-    return useMemo(() => {
-        const currentMatch = matches[matches.length - 1];
-        const appPath = (currentMatch.handle as Record<string, string>).appPath;
-        const controller = ActionURL.getController();
-        let action = ActionURL.getAction();
-        if (action.toLowerCase() === 'appdev') action = 'app';
+export function usePageContextKey() {
+    let matches: UIMatch[] = undefined;
 
-        return `page-${controller}-${action}-${appPath}`.toLowerCase();
+    try {
+        matches = useMatches(); // eslint-disable-line react-hooks/rules-of-hooks
+    } catch {
+        // Ignore, this happens when useMatches is used outside a React Router context, which is all of LKS
+    }
+
+    return useMemo(() => {
+        const parts = ['page', ActionURL.getController()];
+        const action = ActionURL.getAction();
+        parts.push(action.toLowerCase() === 'appdev' ? 'app' : action);
+
+        // If we're in one of our apps grab the appPath added to the handle by addAppPathContextKeys above
+        if (matches?.length > 0) {
+            const currentMatch = matches[matches.length - 1];
+            const appPath = (currentMatch.handle as Record<string, string>).appPath;
+            if (appPath) parts.push(appPath);
+        }
+
+        return parts.join('-').toLowerCase();
     }, [matches]);
 }

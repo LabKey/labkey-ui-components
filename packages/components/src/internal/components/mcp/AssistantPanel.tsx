@@ -13,7 +13,7 @@ import { LabKeyAssistantAPIWrapper, LabKeyAssistantOptions, LabKeyAssistantServe
 import { getSavedConversationId, saveConversationId, useAssistantService } from './AssistantService';
 import { useLoadableState } from '../../useLoadableState';
 import { isLoading } from '../../../public/LoadingState';
-import { useAppPathContextKey } from '../../routing';
+import { usePageContextKey } from '../../routing';
 
 // Note: this was taken from ai_stars_icon.svg, but the fill values were stripped so we can apply styles via CSS.
 // We may no longer need ai_stars_icon.svg or ai_starts_icon_white.svg
@@ -73,7 +73,7 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
     const [conversationId, setConversationId] = useState<string>();
     const [messages, setMessages] = useState<ChatMessage[]>(() => []);
     const [isPending, setIsPending] = useState(false);
-    const appPathContextKey = useAppPathContextKey();
+    const appPathContextKey = usePageContextKey();
     const { abortRequest, requestHandler, resetRequestHandler } = useRequestHandler();
     const resetState = useCallback(() => {
         abortRequest();

@@ -925,7 +925,7 @@ import { useLoadableState } from './internal/useLoadableState';
 import { UnidentifiedPill } from './internal/UnidentifiedPill';
 import { AssistantButton, AssistantPanel } from './internal/components/mcp/AssistantPanel';
 import { AssistantService, useAssistantService } from './internal/components/mcp/AssistantService';
-import { addAppPathContextKeys, useAppPathContextKey } from './internal/routing';
+import { addAppPathContextKeys, usePageContextKey } from './internal/routing';
 
 // See Immer docs for why we do this: https://immerjs.github.io/immer/docs/installation#pick-your-immer-version
 enableMapSet();
@@ -1810,7 +1810,7 @@ export {
     useAdministrationSubNav,
     useAppContext,
     useAppNavigate,
-    useAppPathContextKey,
+    usePageContextKey,
     useAssistantService,
     useContainerPath,
     useContainerUser,

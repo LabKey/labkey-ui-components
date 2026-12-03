@@ -10,7 +10,7 @@ function pathSegmentsToContextKey(segments: string[]): string {
     if (segments.length === 0) return 'home';
     if (segments.length === 1 && segments[0] === '/*') return 'not-found';
     return segments
-        .map(segment => segment.replace(':', '?'))
+        .map(segment => segment.replace(':', '$'))
         .join('.')
         .toLowerCase();
 }

@@ -3,15 +3,13 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { Filter, Query, Utils } from '@labkey/api';
-import { List, Map } from 'immutable';
+import { fromJS, List, Map } from 'immutable';
 import React, { FC, PureComponent } from 'react';
 
 import { Operation, QueryColumn } from '../../../public/QueryColumn';
 
 import { QueryInfo } from '../../../public/QueryInfo';
 import { SchemaQuery } from '../../../public/SchemaQuery';
-
-import { getSelectedDataDeprecated } from '../../actions';
 
 import {
     capitalizeFirstChar,
@@ -30,6 +28,7 @@ import { SampleOperation } from '../samples/constants';
 import { getOperationNotAllowedMessage, getOperationNotPermittedMessage } from '../samples/utils';
 import { Alert } from '../base/Alert';
 import { Modal } from '../../Modal';
+import { getSelectedRows } from '../../query/selectRows';
 
 type UpdateRows = (schemaQuery: SchemaQuery, rows: any[], comment?: string) => Promise<any>;
 type UpdateModel = (changes: any) => Promise<void>;
@@ -144,11 +143,10 @@ export interface BulkUpdateFormProps {
 
 interface State {
     containerPaths: string[];
-    dataForSelection: Map<string, any>;
-    dataIdsForSelection: List<any>;
+    dataForSelection: List<Map<string, any>>;
     formData: Map<string, any>;
     isLoadingDataForSelection: boolean;
-    originalDataForSelection: Map<string, any>;
+    originalDataForSelection: List<Map<string, any>>;
 }
 
 export class BulkUpdateForm extends PureComponent<BulkUpdateFormProps, State> {
@@ -158,13 +156,12 @@ export class BulkUpdateForm extends PureComponent<BulkUpdateFormProps, State> {
         includeCommentField: true,
     };
 
-    constructor(props) {
+    constructor(props: BulkUpdateFormProps) {
         super(props);
 
         this.state = {
             containerPaths: undefined,
             dataForSelection: undefined,
-            dataIdsForSelection: undefined,
             formData: undefined,
             isLoadingDataForSelection: true,
             originalDataForSelection: undefined,
@@ -173,30 +170,31 @@ export class BulkUpdateForm extends PureComponent<BulkUpdateFormProps, State> {
 
     componentDidMount = async (): Promise<void> => {
         const { onCancel, nounPlural, queryInfo, viewName, requiredColumns } = this.props;
-        const { schemaName, name } = queryInfo;
-
-        const columns = queryInfo
-            .getPkCols()
-            .concat(queryInfo.getUpdateColumns())
-            .map(c => c.fieldKey)
-            .concat(requiredColumns);
 
         try {
-            const { data, dataIds } = await getSelectedDataDeprecated(
-                schemaName,
-                name,
-                this.getValidSelectedIds(),
-                columns,
-                undefined,
-                undefined,
-                viewName
-            );
+            const { rows } = await getSelectedRows({
+                columns: queryInfo
+                    .getPkCols()
+                    .concat(queryInfo.getUpdateColumns())
+                    .map(c => c.fieldKey)
+                    .concat(requiredColumns),
+                schemaQuery: queryInfo.schemaQuery,
+                selections: this.getValidSelectedIds(),
+                viewName,
+            });
+
+            const containerPaths = new Set<string>();
+            rows.forEach(row => {
+                const containerPath = caseInsensitive(row, 'Folder') ?? caseInsensitive(row, 'Container');
+                if (containerPath?.value) containerPaths.add(containerPath.value);
+            });
+
+            const dataForSelection = fromJS(rows);
             this.setState({
-                containerPaths: this.getContainerPaths(data),
-                originalDataForSelection: data,
-                dataForSelection: data,
-                dataIdsForSelection: dataIds,
+                containerPaths: Array.from(containerPaths),
+                dataForSelection,
                 isLoadingDataForSelection: false,
+                originalDataForSelection: dataForSelection,
             });
         } catch (reason) {
             console.error(reason);
@@ -218,19 +216,6 @@ export class BulkUpdateForm extends PureComponent<BulkUpdateFormProps, State> {
         }
         return selectedIds;
     };
-
-    getContainerPaths(data: Map<string, any>): string[] {
-        const containerPaths = new Set<string>();
-
-        data.forEach((rowData, id) => {
-            if (rowData) {
-                const containerPath =
-                    caseInsensitive(rowData.toJS(), 'Folder') ?? caseInsensitive(rowData.toJS(), 'Container');
-                if (containerPath?.value) containerPaths.add(containerPath.value);
-            }
-        });
-        return Array.from(containerPaths);
-    }
 
     getSelectionCount(): number {
         const { editStatusData, selectedIds } = this.props;

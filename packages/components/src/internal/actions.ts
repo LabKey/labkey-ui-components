@@ -2,22 +2,14 @@
  * Copyright (c) 2019-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { fromJS, List } from 'immutable';
+import { List } from 'immutable';
 import { ActionURL, Ajax, Filter, getServerContext, Query, Utils } from '@labkey/api';
 
 import { SchemaQuery } from '../public/SchemaQuery';
 
 import { Actions } from '../public/QueryModel/withQueryModels';
 
-import { GridResponse } from './components/editable/models';
-
-import {
-    getContainerFilter,
-    getContainerFilterForFolder,
-    invalidateQueryDetailsCache,
-    selectDistinctRows,
-    selectRowsDeprecated,
-} from './query/api';
+import { getContainerFilter, invalidateQueryDetailsCache } from './query/api';
 import {
     BARTENDER_EXPORT_CONTROLLER,
     EXPORT_TYPES,
@@ -372,36 +364,6 @@ export function getSelected(
         errorLogMsg: 'Failed to get selected.',
         requestHandler,
     });
-}
-
-/**
- * @deprecated use getSelectedRows instead
- */
-export async function getSelectedDataDeprecated(
-    schemaName?: string,
-    queryName?: string,
-    selections?: string[],
-    columns?: string | string[],
-    sorts?: string,
-    queryParameters?: Record<string, any>,
-    viewName?: string,
-    keyColumn = 'RowId'
-): Promise<GridResponse> {
-    const { key, models, orderedModels } = await selectRowsDeprecated({
-        schemaName,
-        queryName,
-        viewName,
-        filterArray: [Filter.create(keyColumn, selections, Filter.Types.IN)],
-        parameters: queryParameters,
-        sort: sorts,
-        columns,
-        offset: 0,
-    });
-
-    return {
-        data: fromJS(models[key]),
-        dataIds: orderedModels[key],
-    };
 }
 
 export interface SelectResponse {

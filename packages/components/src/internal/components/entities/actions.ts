@@ -15,12 +15,7 @@ import {
 } from '@labkey/api';
 import { List, Map, OrderedMap } from 'immutable';
 
-import {
-    DataTypeRowIdsFromTransactionIds,
-    getGridIdsFromTransactionId,
-    getSelected,
-    getSelectedDataDeprecated,
-} from '../../actions';
+import { DataTypeRowIdsFromTransactionIds, getGridIdsFromTransactionId, getSelected } from '../../actions';
 
 import { SampleOperation } from '../samples/constants';
 import { SchemaQuery } from '../../../public/SchemaQuery';
@@ -40,7 +35,7 @@ import { naturalSortByProperty } from '../../../public/sort';
 import { QueryInfo } from '../../../public/QueryInfo';
 import { SCHEMAS } from '../../schemas';
 
-import { Row, selectRows, SelectRowsResponse } from '../../query/selectRows';
+import { getSelectedRows, Row, selectRows, SelectRowsResponse } from '../../query/selectRows';
 
 import { getAppHomeFolderPath, getFolderDataExclusion, hasModule } from '../../app/utils';
 
@@ -1193,60 +1188,33 @@ export const getExcludedDataTypeNames = (
     });
 };
 
-export function getOrderedSelectedMappedKeys(
+export async function getOrderedSelectedMappedKeys(
     fromColumn: string,
     toColumn: string,
     schemaName: string,
     queryName: string,
-    selections: string[],
-    sortString?: string,
+    selections: Iterable<string>,
+    sort?: string,
     queryParameters?: Record<string, any>,
     viewName?: string
 ): Promise<RemappedKeyValues> {
-    return new Promise((resolve, reject) => {
-        getSelectedDataDeprecated(
-            schemaName,
-            queryName,
-            Array.from(selections),
-            toColumn ? [fromColumn, toColumn].join(',') : fromColumn,
-            sortString,
-            queryParameters,
-            viewName,
-            fromColumn
-        )
-            .then(response => {
-                const { data, dataIds } = response;
-                const values = [];
-                data.forEach(row => {
-                    const rowData = row.toJS();
-                    const from = caseInsensitive(rowData, fromColumn)?.value;
-                    const to = toColumn ? caseInsensitive(rowData, toColumn)?.value : null;
-                    const orderNum = dataIds.indexOf(from + '');
-                    values.push({
-                        from,
-                        to,
-                        orderNum,
-                    });
-                });
-
-                const mapFromValues = [];
-                const mapToValues = [];
-                values.sort((a, b) => a.orderNum - b.orderNum);
-                values.forEach(value => {
-                    mapToValues.push(value.to);
-                    mapFromValues.push(value.from);
-                });
-
-                resolve({
-                    mapToValues,
-                    mapFromValues,
-                });
-            })
-            .catch(reason => {
-                console.error(reason);
-                reject(reason);
-            });
+    const response = await getSelectedRows({
+        columns: toColumn ? [fromColumn, toColumn] : [fromColumn],
+        keyColumn: fromColumn,
+        parameters: queryParameters,
+        schemaQuery: new SchemaQuery(schemaName, queryName, viewName),
+        selections,
+        sort,
     });
+
+    const mapFromValues = [];
+    const mapToValues = [];
+    response.rows.forEach(row => {
+        mapFromValues.push(caseInsensitive(row, fromColumn)?.value);
+        mapToValues.push(toColumn ? caseInsensitive(row, toColumn)?.value : null);
+    });
+
+    return { mapFromValues, mapToValues };
 }
 
 /**
@@ -1271,7 +1239,7 @@ export function getOrderedSelectedMappedKeysFromQueryModel(
         undefined,
         schemaName,
         queryName,
-        selectedIds ?? Array.from(selections),
+        selectedIds ?? selections,
         sortString,
         queryParameters,
         viewName

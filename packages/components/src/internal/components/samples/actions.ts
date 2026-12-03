@@ -563,7 +563,7 @@ export async function getLookupRowIdsFromSelection(
         columns: [keyColumn, rowIdFieldKey],
         keyColumn,
         schemaQuery,
-        selections: new Set(selections),
+        selections,
     });
 
     const sampleIds = new Set<number>();

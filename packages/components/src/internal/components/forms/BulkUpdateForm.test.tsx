@@ -4,12 +4,11 @@
  */
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
-import { fromJS, List } from 'immutable';
 
 import { QueryColumn } from '../../../public/QueryColumn';
 import { QueryInfo } from '../../../public/QueryInfo';
 
-import { GridResponse } from '../editable/models';
+import { Row } from '../../query/selectRows';
 
 import { getTestAPIWrapper } from '../../APIWrapper';
 
@@ -66,35 +65,32 @@ const DEFAULT_PROPS: BulkUpdateFormProps = {
     updateRows: jest.fn(),
 };
 
-const mockGridResponse: GridResponse = {
-    data: fromJS({
-        '127796': {
-            update: {
-                value: 'abc',
-            },
-            fileInput: {
-                value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
-                url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
-                displayValue: 'sampletype/test.txt',
-            },
+const mockRows: Row[] = [
+    {
+        update: {
+            value: 'abc',
         },
-        '127797': {
-            update: {
-                value: 'abc',
-            },
-            fileInput: {
-                value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
-                url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
-                displayValue: 'sampletype/test.txt',
-            },
+        fileInput: {
+            value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
+            url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
+            displayValue: 'sampletype/test.txt',
         },
-    }),
-    dataIds: List(['127796', '127797']),
-};
+    },
+    {
+        update: {
+            value: 'abc',
+        },
+        fileInput: {
+            value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
+            url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
+            displayValue: 'sampletype/test.txt',
+        },
+    },
+];
 
-jest.mock('../../actions', () => ({
-    ...jest.requireActual('../../actions'),
-    getSelectedDataDeprecated: jest.fn().mockImplementation(() => mockGridResponse),
+jest.mock('../../query/selectRows', () => ({
+    ...jest.requireActual('../../query/selectRows'),
+    getSelectedRows: jest.fn().mockImplementation(() => Promise.resolve({ rows: mockRows })),
 }));
 
 describe('BulkUpdateForm', () => {

@@ -53,7 +53,7 @@ export interface SamplesAPIWrapper {
 
     getLookupRowIdsFromSelection: (
         schemaQuery: SchemaQuery,
-        selection: number[] | Set<number | string> | string[],
+        selection: Iterable<number | string>,
         fieldKey: string,
         keyColumn?: string
     ) => Promise<number[]>;

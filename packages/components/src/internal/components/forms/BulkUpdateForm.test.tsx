@@ -65,28 +65,17 @@ const DEFAULT_PROPS: BulkUpdateFormProps = {
     updateRows: jest.fn(),
 };
 
-const mockRows: Row[] = [
-    {
-        update: {
-            value: 'abc',
-        },
-        fileInput: {
-            value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
-            url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
-            displayValue: 'sampletype/test.txt',
-        },
+const mockRow: Row = {
+    update: {
+        value: 'abc',
     },
-    {
-        update: {
-            value: 'abc',
-        },
-        fileInput: {
-            value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
-            url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
-            displayValue: 'sampletype/test.txt',
-        },
+    fileInput: {
+        value: '/trunk/build/deploy/files/LKSM/@files/sampletype/test.txt',
+        url: '/LKSM-dan/core-downloadFileLink.view?propertyId=82852',
+        displayValue: 'sampletype/test.txt',
     },
-];
+};
+const mockRows: Row[] = [mockRow, mockRow];
 
 jest.mock('../../query/selectRows', () => ({
     ...jest.requireActual('../../query/selectRows'),

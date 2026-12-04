@@ -552,7 +552,7 @@ export async function getDefaultDiscardStatus(containerPath?: string): Promise<n
  */
 export async function getLookupRowIdsFromSelection(
     schemaQuery: SchemaQuery,
-    selections: number[] | Set<number | string> | string[],
+    selections: Iterable<number | string>,
     fieldKey: string,
     keyColumn = 'RowId'
 ): Promise<number[]> {

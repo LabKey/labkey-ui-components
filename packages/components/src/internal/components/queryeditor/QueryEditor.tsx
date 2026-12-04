@@ -406,10 +406,12 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                         </button>
                     )}
                     <DropdownButton pullRight title="Help">
-                        <MenuItem href={getHelpLink('labkeySql')} target="_blank">
+                        {/* rel is required with target="_blank": without it the opened page keeps a window.opener
+                            handle back to this one, and Crawler fails any link that omits it. */}
+                        <MenuItem href={getHelpLink('labkeySql')} rel="noopener noreferrer" target="_blank">
                             LabKey SQL Reference
                         </MenuItem>
-                        <MenuItem href={getHelpLink('metadataSql')} target="_blank">
+                        <MenuItem href={getHelpLink('metadataSql')} rel="noopener noreferrer" target="_blank">
                             XML Metadata Reference
                         </MenuItem>
                     </DropdownButton>

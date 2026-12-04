@@ -783,6 +783,23 @@ describe('QueryEditor chrome', () => {
         expect(container.querySelector('.form-buttons')).toHaveClass('form-buttons--sticky');
     });
 
+    // Crawler fails any target="_blank" without rel="noopener noreferrer"; without it the opened page keeps a
+    // window.opener handle back to this one.
+    test('opens the help references safely in a new tab', async () => {
+        const { container } = renderChrome();
+        await ready();
+
+        await userEvent.click(screen.getByRole('button', { name: /Help/ }));
+
+        const external = Array.from(container.querySelectorAll('a[target="_blank"]'));
+        expect(external.length).toBe(2);
+        external.forEach(a => {
+            const rel = (a.getAttribute('rel') ?? '').split(/\s+/);
+            expect(rel).toContain('noopener');
+            expect(rel).toContain('noreferrer');
+        });
+    });
+
     // Shortcuts belong on the controls they run, where someone about to click finds them, not in a list only a user
     // who already went looking would open.
     test('does not list the shortcuts in the Help menu', async () => {

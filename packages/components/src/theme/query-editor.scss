@@ -1,0 +1,85 @@
+.query-editor {
+    .query-editor__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .query-editor__title {
+        margin: 0;
+    }
+
+    .query-editor__header-buttons {
+        display: flex;
+        gap: 8px;
+        flex: 0 0 auto;
+        // Stays right even when the host supplies the title and the header has no other child.
+        margin-left: auto;
+    }
+
+    .query-properties-panel {
+        margin-bottom: 20px;
+    }
+
+    // Bootstrap right-aligns labels in a horizontal form; the spec's mockup has them left-aligned.
+    .query-properties-panel .control-label {
+        text-align: left;
+    }
+
+    .query-editor__panel .nav-tabs {
+        margin-bottom: 15px;
+    }
+
+    // XML Metadata sits apart from the two editing tabs.
+    .query-editor__panel .nav-tabs > li:last-child {
+        float: right;
+    }
+
+    .query-editor__toolbar {
+        display: flex;
+        margin-bottom: 8px;
+    }
+
+    // margin-left rather than space-between, so the group stays right when Execute isn't there, as on Preview Data.
+    .query-editor__toolbar-right {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .code-editor .cm-editor {
+        // Matches the 25-row textarea the ExtJS editor used.
+        height: 420px;
+    }
+
+    // The mockup separates the error block from the code it refers to.
+    .query-editor__errors-alert {
+        margin-top: 15px;
+    }
+
+    .query-editor__errors {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    // Go-to-error has to be a button for the keyboard and for screen readers, but the mockup shows plain red
+    // bulleted text. Strip the button chrome: .btn adds padding, centring and nowrap -- which would stop a long
+    // message wrapping -- and .btn-link recolours it blue over the alert's red.
+    .query-editor__error {
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        color: inherit;
+        font-size: inherit;
+        font-weight: normal;
+        text-align: left;
+        white-space: normal;
+
+        &:hover,
+        &:focus {
+            color: inherit;
+            text-decoration: underline;
+        }
+    }
+}

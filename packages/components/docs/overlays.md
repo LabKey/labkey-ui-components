@@ -16,6 +16,8 @@ an additional className via the `className` prop
 use a native browser tag like `div` or `span`, however if you want to use a React Component you can wrap your
 component with [forwardRef](https://react.dev/reference/react/forwardRef).
 - `OverlayTrigger` does not have a `placement` prop, that prop is on `Tooltip` and `Popover`
+- Pass `showOnFocus` to also show a hover overlay while a child has keyboard focus, and close it on Escape. The child
+must be focusable (a native control, or `tabIndex={0}`).
 
 
 ## useOverlayTriggerState
@@ -54,6 +56,9 @@ const TooltipButton: FC<Props> = ({ children, onClick, tooltipPlacement = 'top',
     );
 };
 ```
+
+The hook also returns `onFocus`, `onBlur` and `onKeyDown`. Wire them to the same element so keyboard users get the
+overlay on focus and can close it with Escape; `onFocus` and `onBlur` follow the hover setting.
 
 
 ## Tooltip & Popover

@@ -7,6 +7,7 @@ import React, {
     cloneElement,
     CSSProperties,
     FC,
+    KeyboardEvent,
     MutableRefObject,
     PropsWithChildren,
     ReactElement,
@@ -24,7 +25,10 @@ import { usePortalRef } from './hooks';
 import { generateId } from './util/utils';
 
 interface OverlayTriggerState<T extends Element = HTMLDivElement> {
+    onBlur: () => void;
     onClick: (event) => void;
+    onFocus: () => void;
+    onKeyDown: (event: KeyboardEvent) => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
     portalEl: HTMLElement;
@@ -39,7 +43,7 @@ interface OverlayTriggerState<T extends Element = HTMLDivElement> {
  * See additional docs at components/docs/overlays.md
  *
  * @param id the id to use for the portal
- * @param hoverEventsEnabled whether onMouseEnter/Leave will trigger the show state
+ * @param hoverEventsEnabled whether onMouseEnter/Leave and onFocus/Blur will trigger the show state
  * @param clickEventEnabled whether onClick with trigger the showState
  * @param delay the amount, in ms, to delay before showing the overlay
  */
@@ -63,16 +67,30 @@ export function useOverlayTriggerState<T extends Element = HTMLDivElement>(
 
         setShow(true);
     }, [delay, hoverEventsEnabled]);
-    const onMouseOut = useCallback(() => {
-        if (!hoverEventsEnabled) return;
-
+    const hide = useCallback(() => {
         setTimeoutId(currentId => {
             if (currentId) window.clearTimeout(currentId);
             return undefined;
         });
 
         setShow(false);
+    }, []);
+    const onMouseOut = useCallback(() => {
+        if (hoverEventsEnabled) hide();
+    }, [hide, hoverEventsEnabled]);
+    const onFocus = useCallback(() => {
+        if (hoverEventsEnabled) setShow(true);
     }, [hoverEventsEnabled]);
+
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || !show) return;
+            // close only the overlay, not an enclosing modal
+            event.stopPropagation();
+            hide();
+        },
+        [hide, show]
+    );
 
     const onClick = useCallback(
         event => {
@@ -111,7 +129,10 @@ export function useOverlayTriggerState<T extends Element = HTMLDivElement>(
     }, [onDocumentClick, show, clickEventEnabled]);
 
     return {
+        onBlur: onMouseOut,
         onClick,
+        onFocus,
+        onKeyDown,
         onMouseEnter,
         onMouseLeave: onMouseOut,
         portalEl,
@@ -132,6 +153,8 @@ interface Props extends PropsWithChildren {
     id?: string;
     noShow?: boolean;
     overlay: ReactElement<OverlayComponent>; // See note in doc string below
+    /** For hover triggers: also show while a child has focus, and close on Escape. */
+    showOnFocus?: boolean;
     style?: CSSProperties;
     triggerType?: TriggerType;
 }
@@ -158,17 +181,14 @@ export const OverlayTrigger: FC<Props> = ({
     delay = undefined,
     id,
     overlay,
+    showOnFocus,
     triggerType = 'hover',
     style,
     noShow,
 }) => {
     const id_ = useMemo(() => id ?? generateId(), [id]);
-    const { onMouseEnter, onMouseLeave, onClick, portalEl, show, targetRef } = useOverlayTriggerState(
-        id_,
-        triggerType === 'hover',
-        triggerType === 'click',
-        delay
-    );
+    const { onBlur, onFocus, onKeyDown, onMouseEnter, onMouseLeave, onClick, portalEl, show, targetRef } =
+        useOverlayTriggerState(id_, triggerType === 'hover', triggerType === 'click', delay);
     const clonedChild = cloneElement(Children.only(children) as ReactElement, { ref: targetRef });
     const className_ = classNames('overlay-trigger', className);
     const clonedContent = cloneElement(overlay, { targetRef });
@@ -178,7 +198,10 @@ export const OverlayTrigger: FC<Props> = ({
     return (
         <div
             className={className_}
+            onBlur={showOnFocus ? onBlur : undefined}
             onClick={onClick}
+            onFocus={showOnFocus ? onFocus : undefined}
+            onKeyDown={showOnFocus ? onKeyDown : undefined}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             style={style}

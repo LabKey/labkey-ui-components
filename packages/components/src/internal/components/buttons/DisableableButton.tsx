@@ -2,13 +2,12 @@
  * Copyright (c) 2021-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, KeyboardEvent, memo, PropsWithChildren, useCallback, useMemo } from 'react';
+import React, { FC, memo, PropsWithChildren, useCallback, useId, useMemo } from 'react';
 
 import { createPortal } from 'react-dom';
 
 import { Popover } from '../../Popover';
 import { useOverlayTriggerState } from '../../OverlayTrigger';
-import { generateId } from '../../util/utils';
 
 interface Props extends PropsWithChildren {
     bsStyle?: string;
@@ -33,12 +32,9 @@ export const DisableableButton: FC<Props> = memo(props => {
         title,
     } = props;
     const disabled = disabledMsg !== undefined;
-    const reasonId = useMemo(() => generateId('disabled-button-reason-'), []);
-    const { onMouseEnter, onMouseLeave, portalEl, show, targetRef } = useOverlayTriggerState<HTMLButtonElement>(
-        'disabled-button-overlay',
-        disabled,
-        false
-    );
+    const reasonId = useId();
+    const { onBlur, onFocus, onKeyDown, onMouseEnter, onMouseLeave, portalEl, show, targetRef } =
+        useOverlayTriggerState<HTMLButtonElement>('disabled-button-overlay', disabled, false);
     const popover = useMemo(
         () => (
             <Popover id="disabled-button-popover" placement={placement} targetRef={targetRef} title={title}>
@@ -52,16 +48,6 @@ export const DisableableButton: FC<Props> = memo(props => {
         if (!disabled) onClick?.();
     }, [disabled, onClick]);
 
-    const onKeyDown = useCallback(
-        (evt: KeyboardEvent<HTMLButtonElement>) => {
-            if (evt.key !== 'Escape' || !show) return;
-            // close only the popover, not an enclosing modal
-            evt.stopPropagation();
-            onMouseLeave();
-        },
-        [onMouseLeave, show]
-    );
-
     if (focusableWhenDisabled) {
         // the reason is hidden inside the button: hidden content is left out of its name but still describes it
         return (
@@ -69,9 +55,9 @@ export const DisableableButton: FC<Props> = memo(props => {
                 aria-describedby={disabled ? reasonId : undefined}
                 aria-disabled={disabled || undefined}
                 className={`${className} btn btn-${bsStyle}${disabled ? ' disabled' : ''}`}
-                onBlur={onMouseLeave}
+                onBlur={onBlur}
                 onClick={onFocusableClick}
-                onFocus={onMouseEnter}
+                onFocus={onFocus}
                 onKeyDown={onKeyDown}
                 onPointerEnter={onMouseEnter}
                 onPointerLeave={onMouseLeave}

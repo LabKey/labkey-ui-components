@@ -19,7 +19,7 @@ export interface AssistanceResponse {
 }
 
 export interface LabKeyAssistantOptions {
-    additionalContext?: Record<string, string>;
+    additionalContext?: Record<string, Record<string, string> | null>;
     containerPath?: string;
     conversationId?: string;
     prompt: string;

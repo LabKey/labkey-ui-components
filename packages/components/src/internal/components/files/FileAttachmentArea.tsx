@@ -9,6 +9,7 @@ import { cancelEvent } from '../../events';
 
 interface SimpleFileAttachmentContainerProps {
     compact?: boolean;
+    disabledMessage?: string; // Shown in place of the drop zone label when disabled
     onAttach: (files: File[]) => void;
 }
 
@@ -17,7 +18,9 @@ interface SimpleFileAttachmentContainerProps {
  * area/input, it does not render attached files. This is useful if you render attached files separately from your
  * attachment area, such as in cases where files are automatically uploaded.
  */
-export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo(({ onAttach, compact }) => {
+export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo(props => {
+    const { compact, disabledMessage, onAttach } = props;
+    const disabled = !!disabledMessage;
     const [highlight, setHighlight] = useState<boolean>(false);
     const onChange = useCallback(
         (evt: ChangeEvent<HTMLInputElement>) => {
@@ -26,10 +29,13 @@ export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo((
         },
         [onAttach]
     );
-    const onDrag = useCallback((evt: DragEvent) => {
-        cancelEvent(evt);
-        setHighlight(true);
-    }, []);
+    const onDrag = useCallback(
+        (evt: DragEvent) => {
+            cancelEvent(evt);
+            if (!disabled) setHighlight(true);
+        },
+        [disabled]
+    );
     const onDragLeave = useCallback((evt: DragEvent) => {
         cancelEvent(evt);
         setHighlight(false);
@@ -38,16 +44,16 @@ export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo((
         (evt: DragEvent) => {
             cancelEvent(evt);
             setHighlight(false);
-            if (evt.dataTransfer?.files) {
+            if (!disabled && evt.dataTransfer?.files) {
                 onAttach(Array.from(evt.dataTransfer.files));
             }
         },
-        [onAttach]
+        [disabled, onAttach]
     );
 
     return (
         <div className="file-attachment-area" onDrop={onDrop}>
-            <div className="file-upload__container">
+            <div className={classNames('file-upload__container', { 'file-upload__container--disabled': disabled })}>
                 <label
                     className={classNames({
                         'file-upload__label': !compact,
@@ -61,10 +67,11 @@ export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo((
                     onDrop={onDrop}
                 >
                     <span className={classNames('fa fa-cloud-upload', { 'fa-2x': !compact })} aria-hidden="true" />{' '}
-                    Select file or drag and drop here
+                    {disabledMessage ?? 'Select file or drag and drop here'}
                 </label>
                 <input
                     className="file-upload__input"
+                    disabled={disabled}
                     id="simple-file-attachment-container"
                     multiple
                     onChange={onChange}

@@ -66,6 +66,13 @@
   outline: 2px dashed $brand-success !important;
 }
 
+.file-upload__container--disabled,
+.file-upload__container--disabled .file-upload__label,
+.file-upload__container--disabled .file-upload__label--compact {
+  cursor: not-allowed;
+  color: $text-muted;
+}
+
 .file-upload--compact-label {
   cursor: pointer;
   color: #116596;

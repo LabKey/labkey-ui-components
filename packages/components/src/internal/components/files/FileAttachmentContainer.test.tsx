@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import { render } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
 import {
     FileAttachmentContainer,
@@ -45,6 +46,84 @@ describe('FileAttachmentContainer', () => {
 
         expect(document.querySelectorAll('.file-upload__file-entry-listing')).toHaveLength(1);
         expect(document.querySelectorAll('.file-upload__scroll-footer')).toHaveLength(0);
+    });
+
+    describe('maxFiles', () => {
+        const file = (name: string): File => new File(['x'], name);
+
+        test('at the max', () => {
+            render(
+                <FileAttachmentContainer
+                    allowDirectories={false}
+                    allowMultiple
+                    initialFiles={{ 'a.txt': file('a.txt'), 'b.txt': file('b.txt') }}
+                    labelLong="Select files"
+                    maxFiles={2}
+                />
+            );
+            const container = document.querySelector('.file-upload__container');
+            expect(container).toHaveClass('file-upload__container--disabled');
+            expect(container.querySelector('label')).toHaveTextContent('At most 2 files can be attached');
+            expect(container.querySelector('input')).toBeDisabled();
+        });
+
+        test('custom message', () => {
+            render(
+                <FileAttachmentContainer
+                    allowDirectories={false}
+                    allowMultiple
+                    initialFileNames={['a.txt']}
+                    maxFiles={1}
+                    maxFilesMessage="No more files"
+                />
+            );
+            expect(document.querySelector('.file-upload__container label')).toHaveTextContent('No more files');
+        });
+
+        test('rejects a selection past the max', async () => {
+            const handleChange = jest.fn();
+            render(
+                <FileAttachmentContainer
+                    allowDirectories={false}
+                    allowMultiple
+                    handleChange={handleChange}
+                    initialFiles={{ 'a.txt': file('a.txt') }}
+                    labelLong="Select files"
+                    maxFiles={2}
+                />
+            );
+            const container = document.querySelector('.file-upload__container');
+            expect(container).not.toHaveClass('file-upload__container--disabled');
+            expect(container.querySelector('label')).toHaveTextContent('Select files');
+
+            await userEvent.upload(container.querySelector('input'), [file('b.txt'), file('c.txt')]);
+
+            expect(handleChange).not.toHaveBeenCalled();
+            expect(document.querySelectorAll('.attached-file__container')).toHaveLength(1);
+            expect(document.querySelector('.alert-danger')).toHaveTextContent('At most 2 files can be attached');
+        });
+
+        test('a same-named file replaces rather than adds', async () => {
+            const handleChange = jest.fn();
+            render(
+                <FileAttachmentContainer
+                    allowDirectories={false}
+                    allowMultiple
+                    handleChange={handleChange}
+                    initialFiles={{ 'a.txt': file('a.txt') }}
+                    maxFiles={2}
+                />
+            );
+
+            await userEvent.upload(document.querySelector('.file-upload__container input'), [
+                file('a.txt'),
+                file('b.txt'),
+            ]);
+
+            expect(handleChange).toHaveBeenCalledTimes(1);
+            expect(Object.keys(handleChange.mock.calls[0][0]).sort()).toEqual(['a.txt', 'b.txt']);
+            expect(document.querySelector('.file-upload__container')).toHaveClass('file-upload__container--disabled');
+        });
     });
 
     test('with initial file names', () => {

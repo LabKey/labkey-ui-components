@@ -5,12 +5,16 @@ import { ActionURL } from '@labkey/api';
 /**
  * Converts a list of React Router path segments to a context key (used by our LabKeyAssistant).
  */
-function pathSegmentsToContextKey(segments: string[]): string {
+export function pathSegmentsToContextKey(segments: string[]): string {
     if (segments[0] === '/') segments = segments.slice(1);
     if (segments.length === 0) return 'home';
     if (segments.length === 1 && segments[0] === '/*') return 'not-found';
+    // A route path can span several URL segments, so split on '/' and drop splats:
+    // ['plates', ':plateSetRowId/:plateRowId'] -> 'plates.$platesetrowid.$platerowid', ['rd/*'] -> 'rd'
     return segments
-        .map(segment => segment.replace(':', '$'))
+        .flatMap(segment => segment.split('/'))
+        .filter(part => part && part !== '*')
+        .map(part => part.replace(/^:/, '$'))
         .join('.')
         .toLowerCase();
 }

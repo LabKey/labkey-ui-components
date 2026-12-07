@@ -84,6 +84,45 @@ describe('QueryEditor', () => {
     });
 
     // A query the server marks un-editable gets a different message: the limit is the query, not the user.
+    // The ExtJS editor explained a read-only pane in that pane. The top banner only fires when nothing is
+    // saveable, so a built-in table -- metadata editable, SQL not -- would otherwise show no reason at all.
+    test('explains a read-only SQL pane on a query whose metadata is still editable', async () => {
+        renderEditor({ canEdit: false, canEditMetadata: true, canEditSql: false, sqlEditable: false });
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        expect(screen.getByText('This query is not editable')).toBeInTheDocument();
+        // Still saveable, so the page-level no-permission banner must not fire.
+        expect(screen.queryByText('You do not have permission to edit this query')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    });
+
+    test('hands the host the server execute URL on Save & Finish', async () => {
+        const onFinish = jest.fn();
+        const saveSourceQuery = jest.fn().mockResolvedValue({ name: 'MyQuery', success: true });
+        const api = getQueryEditorTestAPIWrapper(jest.fn, {
+            getQueryEditorDefinition: jest
+                .fn()
+                .mockResolvedValue(definition({ executeUrl: '/labkey/experiment-showSampleType.view?rowId=7' })),
+            saveSourceQuery,
+        });
+        render(
+            <QueryEditor
+                api={api}
+                onCancel={jest.fn()}
+                onFinish={onFinish}
+                queryName="MyQuery"
+                schemaName="samples"
+            />
+        );
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save & Finish' }));
+
+        await waitFor(() =>
+            expect(onFinish).toHaveBeenCalledWith('MyQuery', '/labkey/experiment-showSampleType.view?rowId=7')
+        );
+    });
+
     test('distinguishes a non-editable query from a permission problem', async () => {
         renderEditor({ canEdit: false, canEditMetadata: false, canEditSql: false, sqlEditable: false });
         await waitFor(() => expect(screen.getByText('This query is not editable')).toBeInTheDocument());

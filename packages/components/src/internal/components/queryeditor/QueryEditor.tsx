@@ -75,7 +75,7 @@ interface QueryEditorProps {
      */
     onDirtyChange?: (dirty: boolean) => void;
     /** Called after Save & Finish; the host decides where "finished" goes. */
-    onFinish?: (queryName: string) => void;
+    onFinish?: (queryName: string, executeUrl?: string) => void;
     previewRenderer?: FC<PreviewRendererProps>;
     queryName: string;
     schemaName: string;
@@ -292,7 +292,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                 setParseWarnings(response.parseWarnings ?? []);
                 setSaved(true);
                 markDirty(false);
-                if (finish) onFinish?.(name);
+                if (finish) onFinish?.(name, definition.executeUrl);
             } catch (e) {
                 setSaveError(resolveErrorMessage(e) ?? 'The query could not be saved.');
             } finally {
@@ -427,6 +427,11 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                             eventKey={SQL_SOURCE_TAB}
                             title={<TabTitle keys="Control+E" label="SQL Source" shortcut="Ctrl+E" />}
                         >
+                            {canSave && sqlReadOnly && (
+                                <Alert bsStyle="warning" className="query-editor__pane-message">
+                                    This query is not editable
+                                </Alert>
+                            )}
                             <EditorToolbar metadataEditUrl={metadataEditUrl} onExecute={onExecute} />
                             <CodeEditor
                                 aria-label="SQL source"
@@ -456,6 +461,11 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                             )}
                         </Tab>
                         <Tab eventKey={XML_METADATA_TAB} title="XML Metadata">
+                            {canSave && !canEditMetadata && (
+                                <Alert bsStyle="warning" className="query-editor__pane-message">
+                                    This query metadata is not editable
+                                </Alert>
+                            )}
                             <EditorToolbar metadataEditUrl={metadataEditUrl} onExecute={onExecute} />
                             <CodeEditor
                                 aria-label="XML metadata"

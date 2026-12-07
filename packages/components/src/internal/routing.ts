@@ -31,7 +31,7 @@ export function addAppPathContextKeys(routes: RouteObject[], parentSegments = []
 }
 
 /**
- * Grabs the appPath from the current route's handle (see addAppPaths above)
+ * Grabs the appPath from the current route's handle (see addAppPathContextKeys above)
  */
 export function usePageContextKey() {
     let matches: UIMatch[] = undefined;

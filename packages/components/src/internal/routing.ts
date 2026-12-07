@@ -23,7 +23,7 @@ export function pathSegmentsToContextKey(segments: string[]): string {
  * Given a list of RouteObjects it appends appPath to the handle, allowing us to get the app path pattern used for the
  * current page.
  */
-export function addAppPathContextKeys(routes: RouteObject[], parentSegments = []): RouteObject[] {
+export function addAppPathContextKeys(routes: RouteObject[], parentSegments: string[] = []): RouteObject[] {
     return routes.map(route => {
         const segments = route.path ? [...parentSegments, route.path] : parentSegments;
         return {
@@ -37,7 +37,7 @@ export function addAppPathContextKeys(routes: RouteObject[], parentSegments = []
 /**
  * Grabs the appPath from the current route's handle (see addAppPathContextKeys above)
  */
-export function usePageContextKey() {
+export function usePageContextKey(): string {
     let matches: UIMatch[] = undefined;
 
     try {

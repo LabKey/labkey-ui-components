@@ -1,6 +1,6 @@
 {
   "name": "@labkey/build",
-  "version": "10.1.5",
+  "version": "10.1.6-fb-package-updates-12-8.1",
   "description": "LabKey client-side build assets",
   "files": [
     "configs/"
@@ -12,10 +12,10 @@
   "author": "LabKey",
   "license": "SEE LICENSE IN LICENSE.txt",
   "dependencies": {
-    "@rspack/cli": "~2.3.3",
-    "@rspack/core": "~2.3.3",
-    "@rspack/dev-server": "~2.2.2",
-    "@rspack/plugin-react-refresh": "~2.0.3",
+    "@rspack/cli": "2.3.7",
+    "@rspack/core": "2.3.7",
+    "@rspack/dev-server": "2.2.3",
+    "@rspack/plugin-react-refresh": "2.0.4",
     "bootstrap-sass": "~3.4.3",
     "cross-env": "~10.1.0",
     "css-loader": "~7.1.5",
@@ -28,7 +28,7 @@
     "sass-loader": "~17.1.1",
     "source-map-loader": "~5.0.0",
     "style-loader": "~4.0.0",
-    "ts-checker-rspack-plugin": "~1.8.0",
+    "ts-checker-rspack-plugin": "~1.9.1",
     "typescript": "~6.0.3",
     "webpack-bundle-analyzer": "~5.4.3"
   },

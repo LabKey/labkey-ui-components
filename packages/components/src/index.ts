@@ -184,6 +184,7 @@ import {
 } from './internal/components/editable/actions';
 import {
     clearSelected,
+    exportRows,
     getGridIdsFromTransactionId,
     getSelected,
     incrementClientSideMetricCount,
@@ -542,6 +543,7 @@ import {
     createSnapshotSelectionKey,
     createSnapshotSelectionKeyStr,
     filterArrayToString,
+    getQueryModelExportParams,
     runDetailsColumnsForQueryModel,
 } from './public/QueryModel/utils';
 import { CONFIRM_MESSAGE, useRouteLeave } from './internal/util/RouteLeave';
@@ -1320,6 +1322,7 @@ export {
     ExpirationDateColumnRenderer,
     EXPORT_TYPES,
     ExportHeaderTypes,
+    exportRows,
     ExtendedMap,
     fetchDataClass,
     fetchDatasetDesign,
@@ -1431,6 +1434,7 @@ export {
     getProtocol,
     getQueryDetails,
     getQueryFormLabelFieldName,
+    getQueryModelExportParams,
     getQueryParams,
     getRequestAuditDetail,
     getRolesByUniqueName,

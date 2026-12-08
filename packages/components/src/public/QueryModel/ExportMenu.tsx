@@ -51,6 +51,7 @@ const HEADER_TYPE_TEXT: Record<ExportHeaderTypes, ExportMenuTypeData> = {
 };
 
 const exportOptions = [
+    { type: EXPORT_TYPES.FASTA, icon: 'fa-file-code-o', label: 'FASTA', hidden: true },
     { type: EXPORT_TYPES.CSV, icon: 'fa-file-o', label: 'CSV', headerType: ExportHeaderTypes.Caption },
     { type: EXPORT_TYPES.EXCEL, icon: 'fa-file-excel-o', label: 'Excel', headerType: ExportHeaderTypes.Caption },
     { type: EXPORT_TYPES.TSV, icon: 'fa-file-text-o', label: 'TSV', headerType: ExportHeaderTypes.Caption },
@@ -60,9 +61,7 @@ const exportOptions = [
     { type: EXPORT_TYPES.LABEL, icon: 'fa-print', label: 'Print Label', hidden: true },
     { type: EXPORT_TYPES.LABEL_TEMPLATE, icon: 'fa-file-o', label: 'Download Template', hidden: true },
     { type: EXPORT_TYPES.STORAGE_MAP, icon: 'fa-file-excel-o', label: 'Storage Map (Excel)', hidden: true },
-    // Note: EXPORT_TYPES and exportRows (used in export function below) also include support for FASTA and GENBANK,
-    // but they were never used in the QueryGridPanel version of export. We're explicitly not supporting them in
-    // this implementation until we need them.
+    // EXPORT_TYPES and exportRows also support GENBANK, but no grid offers it yet.
 ] as ExportOption[];
 
 const isOptionVisible = (
@@ -80,6 +79,7 @@ interface ExportMenuTypeData {
 }
 interface HeaderTypeSection extends ExportMenuTypeData {
     showDivider: boolean;
+    showHeader: boolean;
 }
 
 interface ExportMenuItemProps {
@@ -142,6 +142,18 @@ const ExportMenuItem: FC<ExportMenuItemProps> = ({
         );
     }
 
+    if (option.type === EXPORT_TYPES.FASTA) {
+        return (
+            <React.Fragment key={option.type}>
+                <MenuHeader text="Sequence" />
+                <MenuItem onClick={onClick}>
+                    <span className={`fa ${option.icon} export-menu-icon`} />
+                    {option.label}
+                </MenuItem>
+            </React.Fragment>
+        );
+    }
+
     if (option.type === EXPORT_TYPES.STORAGE_MAP) {
         return (
             <React.Fragment key={option.type}>
@@ -158,7 +170,7 @@ const ExportMenuItem: FC<ExportMenuItemProps> = ({
     return (
         <>
             {headerTypeSection?.showDivider && <MenuDivider />}
-            {headerTypeSection && (
+            {headerTypeSection?.showHeader && (
                 <MenuHeader
                     text={
                         <React.Fragment>
@@ -215,8 +227,12 @@ const ExportMenuImpl: FC<ExportMenuImplProps> = memo(props => {
         for (const option of exportOptions) {
             let section: HeaderTypeSection;
             if (isOptionVisible(option, supportedTypes, _supportedHeaderTypes)) {
-                if (showSections && option.headerType && option.headerType !== prevHeaderType) {
-                    section = { showDivider: hasPriorOption, ...HEADER_TYPE_TEXT[option.headerType] };
+                if (option.headerType && option.headerType !== prevHeaderType) {
+                    section = {
+                        showDivider: hasPriorOption,
+                        showHeader: showSections,
+                        ...HEADER_TYPE_TEXT[option.headerType],
+                    };
                     prevHeaderType = option.headerType;
                 }
                 hasPriorOption = true;

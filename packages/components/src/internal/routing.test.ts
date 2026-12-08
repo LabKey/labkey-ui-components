@@ -1,6 +1,8 @@
-import { RouteObject } from 'react-router';
+import { renderHook } from '@testing-library/react';
+import { RouteObject, UIMatch, useMatches } from 'react-router';
+import { __setAction, __setController } from '@labkey/api';
 
-import { addAppPathContextKeys, pathSegmentsToContextKey } from './routing';
+import { addAppPathContextKeys, pathSegmentsToContextKey, usePageContextKey } from './routing';
 
 describe('pathSegmentsToContextKey', () => {
     test('root', () => {
@@ -84,5 +86,41 @@ describe('addAppPathContextKeys', () => {
         addAppPathContextKeys(routes);
         expect(routes[0].handle).toBeUndefined();
         expect(routes[0].children[0].handle).toBeUndefined();
+    });
+});
+
+describe('usePageContextKey', () => {
+    const matchWithAppPath = (appPath: string): UIMatch => ({ handle: { appPath } }) as UIMatch;
+
+    afterEach(() => {
+        __setController('samplemanager');
+        __setAction('app');
+        jest.mocked(useMatches).mockReset();
+    });
+
+    test('outside a router', () => {
+        jest.mocked(useMatches).mockImplementation(() => {
+            throw new Error('useMatches must be used within a data router');
+        });
+        __setController('core');
+        __setAction('projectBegin');
+        expect(renderHook(() => usePageContextKey()).result.current).toBe('page-core-projectbegin');
+    });
+
+    test('appdev is treated as app', () => {
+        __setAction('appDev');
+        expect(renderHook(() => usePageContextKey()).result.current).toBe('page-samplemanager-app');
+    });
+
+    test('appends the appPath of the deepest match', () => {
+        jest.mocked(useMatches).mockReturnValue([matchWithAppPath('home'), matchWithAppPath('samples.$sampletype')]);
+        expect(renderHook(() => usePageContextKey()).result.current).toBe('page-samplemanager-app-samples.$sampletype');
+    });
+
+    test('lowercases the controller and action', () => {
+        __setController('sampleManager');
+        __setAction('App');
+        jest.mocked(useMatches).mockReturnValue([matchWithAppPath('home')]);
+        expect(renderHook(() => usePageContextKey()).result.current).toBe('page-samplemanager-app-home');
     });
 });

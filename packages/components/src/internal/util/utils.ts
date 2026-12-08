@@ -210,10 +210,11 @@ export function valueIsEmpty(value: any): boolean {
  * may be empty or null.  If the field sets are different, the results returned will
  * be as if the values were present and the same as in one of the other rows.
  *
- * @param data Map between ids and a map of data for the ids (i.e, a row of data for that id)
+ * @param data the rows, each a Map of field keys to values
+ * @param fileFields file fields to return with url, displayValue and value instead of only the value
  */
 export function getCommonDataValues(
-    data: Map<any, any>,
+    data: Iterable<any, Map<string, any>>,
     fileFields?: string[]
 ): {
     fieldsInConflict: string[];

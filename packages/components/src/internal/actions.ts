@@ -234,7 +234,18 @@ export function exportTabsXlsx(filename: string, queryForms: SchemaQuery[]): Pro
     });
 }
 
-export function exportRows(type: EXPORT_TYPES, exportParams: Record<string, any>, containerPath?: string): void {
+export interface ExportRowsCallbacks {
+    // Receives the parsed error response, suitable for resolveErrorMessage()
+    failure?: (error: unknown) => void;
+    success?: (xhr: XMLHttpRequest) => void;
+}
+
+export function exportRows(
+    type: EXPORT_TYPES,
+    exportParams: Record<string, any>,
+    containerPath?: string,
+    callbacks?: ExportRowsCallbacks
+): void {
     const form = new FormData();
     Object.keys(exportParams).forEach(key => {
         const value = exportParams[key];
@@ -262,7 +273,7 @@ export function exportRows(type: EXPORT_TYPES, exportParams: Record<string, any>
     } else if (type === EXPORT_TYPES.GENBANK) {
         controller = GENBANK_EXPORT_CONTROLLER;
         action = 'export.post';
-        form.append('format', 'GENEBANK');
+        form.append('format', 'GENBANK');
     } else if (type === EXPORT_TYPES.LABEL) {
         controller = BARTENDER_EXPORT_CONTROLLER;
         action = 'printBarTenderLabels.post';
@@ -275,6 +286,8 @@ export function exportRows(type: EXPORT_TYPES, exportParams: Record<string, any>
         method: 'POST',
         form,
         downloadFile: true,
+        success: callbacks?.success,
+        failure: callbacks?.failure ? Utils.getCallbackWrapper(callbacks.failure, undefined, true) : undefined,
     });
 }
 

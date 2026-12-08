@@ -42,6 +42,13 @@ describe('ExportMenu', () => {
             heading => heading.querySelector('span:not(.sr-only)').textContent
         );
 
+    const getMenuLayout = (): string[] =>
+        Array.from(document.querySelectorAll('.dropdown-menu > li')).map(item => {
+            if (item.classList.contains('divider')) return '---';
+            // Header type headings also hold sr-only tooltip text
+            return (item.querySelector('[role="heading"] span:not(.sr-only)') ?? item).textContent;
+        });
+
     test('default', async () => {
         const exportFn = jest.fn();
         const onExport = { [EXPORT_TYPES.CSV]: exportFn };
@@ -160,6 +167,49 @@ describe('ExportMenu', () => {
         expect(document.querySelectorAll('.export-menu-icon').length).toBe(7);
         await userEvent.click(document.querySelectorAll('[role="menuitem"]')[6]);
         expect(exportFn).toHaveBeenCalledTimes(1);
+    });
+
+    test('supported types: fasta', async () => {
+        const exportRows = jest.fn();
+        const supportedTypes = new Set([EXPORT_TYPES.FASTA]);
+
+        render(<ExportMenu actions={ACTIONS} exportRows={exportRows} model={MODEL} supportedTypes={supportedTypes} />);
+
+        expect(getMenuLayout()).toEqual([
+            'Sequence',
+            'FASTA',
+            '---',
+            'Grid View Labels',
+            'CSV',
+            'Excel',
+            'TSV',
+            '---',
+            'Field Names',
+            'CSV',
+            'Excel',
+            'TSV',
+        ]);
+        const firstItem = document.querySelector('[role="menuitem"]');
+        expect(firstItem.textContent).toBe('FASTA');
+        await userEvent.click(firstItem);
+        expect(exportRows).toHaveBeenLastCalledWith(EXPORT_TYPES.FASTA, expect.any(Object), undefined);
+    });
+
+    test('supported types: fasta, single supported header type', () => {
+        const supportedTypes = new Set([EXPORT_TYPES.FASTA]);
+        const supportedHeaderTypes = new Set([ExportHeaderTypes.ImportField]);
+
+        render(
+            <ExportMenu
+                actions={ACTIONS}
+                exportRows={jest.fn()}
+                model={MODEL}
+                supportedHeaderTypes={supportedHeaderTypes}
+                supportedTypes={supportedTypes}
+            />
+        );
+
+        expect(getMenuLayout()).toEqual(['Sequence', 'FASTA', '---', 'CSV', 'Excel', 'TSV']);
     });
 
     test('supported types, can print template, but not label', () => {

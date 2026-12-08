@@ -16,23 +16,23 @@ import { QueryModel } from '../../../public/QueryModel/QueryModel';
 import { SchemaQuery } from '../../../public/SchemaQuery';
 
 import {
+    getCrossFolderSelectionResult,
     getDataOperationConfirmationData,
-    GetDeleteConfirmationDataOptions,
+    getDataTypesWithRequiredLineage,
     getDeleteConfirmationData,
+    GetDeleteConfirmationDataOptions,
+    getEntityTypeData,
     getMoveConfirmationData,
     getOperationConfirmationData,
     getOperationConfirmationDataForModel,
-    getEntityTypeData,
     getOriginalParentsFromLineage,
     getParentTypeDataForLineage,
-    handleEntityFileImport,
-    moveEntities,
-    initParentOptionsSelects,
-    MoveEntitiesOptions,
-    getCrossFolderSelectionResult,
     GetParentTypeDataForLineage,
-    getDataTypesWithRequiredLineage,
+    handleEntityFileImport,
+    initParentOptionsSelects,
     isDataTypeEmpty,
+    moveEntities,
+    MoveEntitiesOptions,
 } from './actions';
 import { DataOperation } from './constants';
 import {
@@ -40,23 +40,24 @@ import {
     EntityChoice,
     EntityDataType,
     EntityIdCreationModel,
+    FolderConfigurableDataType,
     IEntityTypeOption,
     IImportAlias,
     IParentAlias,
     IParentOption,
     OperationConfirmationData,
-    FolderConfigurableDataType,
 } from './models';
+import { Row } from '../../query/selectRows';
 
 export interface EntityAPIWrapper {
     getCrossFolderSelectionResult: (
         dataType: string, // 'samples' | 'exp.data' | 'assay',
-        rowIds?: string[] | number[],
+        rowIds?: number[] | string[],
         picklistName?: string
     ) => Promise<CrossFolderSelectionResult>;
     getDataOperationConfirmationData: (
         operation: DataOperation,
-        rowIds: string[] | number[],
+        rowIds: number[] | string[],
         selectionKey?: string,
         useSnapshotSelection?: boolean
     ) => Promise<OperationConfirmationData>;
@@ -76,13 +77,13 @@ export interface EntityAPIWrapper {
     ) => Promise<Partial<EntityIdCreationModel>>;
     getMoveConfirmationData: (
         dataType: EntityDataType,
-        rowIds: string[] | number[],
+        rowIds: number[] | string[],
         selectionKey?: string,
         useSnapshotSelection?: boolean
     ) => Promise<OperationConfirmationData>;
     getOperationConfirmationData: (
         dataType: EntityDataType,
-        rowIds: string[] | number[],
+        rowIds: number[] | string[],
         selectionKey?: string,
         useSnapshotSelection?: boolean,
         extraParams?: Record<string, any>,
@@ -94,7 +95,7 @@ export interface EntityAPIWrapper {
         extraParams?: Record<string, any>
     ) => Promise<OperationConfirmationData>;
     getOriginalParentsFromLineage: (
-        lineage: Record<string, any>,
+        lineageRows: Row[],
         parentDataTypes: EntityDataType[],
         additionalParentTypes?: SchemaQuery[],
         containerPath?: string

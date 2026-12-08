@@ -2,22 +2,25 @@
  * Copyright (c) 2020-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { PermissionTypes } from '@labkey/api';
+import { getServerContext, LabKey, PermissionTypes } from '@labkey/api';
 
 import {
     TEST_USER_APP_ADMIN,
     TEST_USER_ASSAY_DESIGNER,
     TEST_USER_AUTHOR,
     TEST_USER_EDITOR,
-    TEST_USER_FOLDER_ADMIN,
-    TEST_USER_PROJECT_ADMIN,
-    TEST_USER_GUEST,
-    TEST_USER_READER,
     TEST_USER_EDITOR_WITHOUT_DELETE,
+    TEST_USER_FOLDER_ADMIN,
+    TEST_USER_GUEST,
+    TEST_USER_PROJECT_ADMIN,
+    TEST_USER_READER,
     TEST_USER_WORKFLOW_EDITOR,
 } from '../../../userFixtures';
 
-import { hasAllPermissions, hasAnyPermissions } from './User';
+import { AppModel } from '../../../app/models';
+import { withAppUser } from '../ServerContext';
+
+import { getAppUser, hasAllPermissions, hasAnyPermissions } from './User';
 
 describe('hasAllPermissions', () => {
     test('empty permissions', () => {
@@ -193,5 +196,32 @@ describe('User permissions', () => {
         expect(TEST_USER_FOLDER_ADMIN.hasWorkflowDeletePermission()).toBeTruthy();
         expect(TEST_USER_PROJECT_ADMIN.hasWorkflowDeletePermission()).toBeTruthy();
         expect(TEST_USER_APP_ADMIN.hasWorkflowDeletePermission()).toBeTruthy();
+    });
+});
+
+describe('getAppUser', () => {
+    test('the app store and the server context start from the same user', () => {
+        const user = getAppUser();
+        expect(new AppModel().user).toBe(user);
+        expect(withAppUser(getServerContext()).user).toBe(user);
+        expect(user.id).toBe(getServerContext().user.id);
+        expect(user.permissionsList).toEqual(getServerContext().container.effectivePermissions ?? []);
+    });
+
+    test('a different server context user gets a new instance', () => {
+        const ctx = getServerContext();
+        const other = { ...ctx, user: { ...ctx.user, id: 2001 } } as LabKey;
+        expect(getAppUser(other)).not.toBe(getAppUser(ctx));
+        expect(getAppUser(other).id).toBe(2001);
+    });
+
+    test('the same user in a container with different permissions gets a new instance', () => {
+        const ctx = getServerContext();
+        const other = {
+            ...ctx,
+            container: { ...ctx.container, effectivePermissions: [PermissionTypes.Read] },
+        } as LabKey;
+        expect(getAppUser(other)).not.toBe(getAppUser(ctx));
+        expect(getAppUser(other).permissionsList).toEqual([PermissionTypes.Read]);
     });
 });

@@ -14,12 +14,11 @@ import { OnFilterUpdate, QueryFilterPanel } from '../../internal/components/sear
 import { NOT_ANY_FILTER_TYPE } from '../../internal/url/NotAnyFilterType';
 import { getFieldFiltersValidationResult, isValidFilterField } from '../../internal/components/search/utils';
 
-import { ComponentsAPIWrapper, getDefaultAPIWrapper } from '../../internal/APIWrapper';
-
 import { QueryModel } from './QueryModel';
 import { filtersEqual } from './utils';
 import { composeFieldToFilter } from './search/utils';
 import { isLargeDataset, useQuerySize } from './search/useQuerySize';
+import { useAppContext } from '../../internal/AppContext';
 
 /** A filter to pre-fill on whichever field is active, until it is applied. Ops are keyed by display fieldKey. */
 export interface FilterDraft {
@@ -83,8 +82,7 @@ function placeDraft(
     return placed;
 }
 
-interface Props {
-    api?: ComponentsAPIWrapper;
+export interface GridFilterModalProps {
     fieldKey?: string;
     // Limits the field list, e.g. to the columns a search suggestion picked
     fields?: QueryColumn[];
@@ -97,9 +95,8 @@ interface Props {
     skipDefaultViewCheck?: boolean; // for jest tests only due to lack of views from QueryInfo.fromJSON. check all fields, instead of only columns from default view
 }
 
-export const GridFilterModal: FC<Props> = memo(props => {
+export const GridFilterModal: FC<GridFilterModalProps> = memo(props => {
     const {
-        api = getDefaultAPIWrapper(),
         onCancel,
         initFilters,
         model,
@@ -110,6 +107,7 @@ export const GridFilterModal: FC<Props> = memo(props => {
         selectDistinctOptions,
         skipDefaultViewCheck,
     } = props;
+    const { api } = useAppContext();
     const { queryInfo } = model;
     const sizeRequest = useMemo(
         () => ({ containerPath: model.containerPath, queryName: model.queryName, schemaName: model.schemaName }),
@@ -232,7 +230,6 @@ export const GridFilterModal: FC<Props> = memo(props => {
         >
             <Alert>{filterError}</Alert>
             <QueryFilterPanel
-                api={api}
                 asRow
                 fieldKey={fieldKey}
                 fields={fields}
@@ -253,5 +250,4 @@ export const GridFilterModal: FC<Props> = memo(props => {
         </Modal>
     );
 });
-
 GridFilterModal.displayName = 'GridFilterModal';

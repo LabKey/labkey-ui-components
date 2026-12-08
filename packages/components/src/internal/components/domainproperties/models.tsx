@@ -2249,6 +2249,8 @@ export interface IDomainFormDisplayOptions {
     hideTextOptions?: boolean;
     hideValidators?: boolean;
     isDragDisabled?: boolean;
+    maxFields?: number; // the most fields the domain may have; adding fields beyond it is disabled with maxFieldsMessage
+    maxFieldsMessage?: string;
     phiLevelDisabled?: boolean;
     retainReservedFields?: boolean;
     showAdvancedSettingsForApp?: boolean;

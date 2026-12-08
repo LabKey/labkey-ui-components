@@ -6,7 +6,7 @@ import React, { ComponentType, createContext, FC, PropsWithChildren, useContext,
 import { getServerContext, LabKey } from '@labkey/api';
 
 import { Container } from './models/Container';
-import { User } from './models/User';
+import { getAppUser, User } from './models/User';
 
 export type ModuleContext = Record<string, any>;
 
@@ -65,7 +65,7 @@ const ServerContextConsumer = Context.Consumer;
 export const withAppUser = (ctx: LabKey): ServerContext => {
     return Object.assign({}, ctx, {
         container: new Container(ctx.container),
-        user: new User(ctx.user),
+        user: getAppUser(ctx),
     });
 };
 

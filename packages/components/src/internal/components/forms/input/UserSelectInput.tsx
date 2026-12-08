@@ -12,8 +12,6 @@ import { useAppContext } from '../../../AppContext';
 
 import { resolveErrorMessage } from '../../../util/messaging';
 
-import { getProjectPath } from '../../../app/utils';
-
 import { FetchedGroup } from '../../security/APIWrapper';
 
 import { SelectInput, SelectInputOption, SelectInputProps } from './SelectInput';
@@ -50,47 +48,25 @@ export const getUserGroupOptions = (
     notifyList?: boolean,
     useEmail?: boolean
 ): SelectInputOption[] => {
-    let userOptions: SelectInputOption[];
     const sanitizedInput = input?.trim().toLowerCase();
-    userOptions = users
-        ?.filter(v => {
-            if (sanitizedInput) {
-                return v.displayName?.toLowerCase().indexOf(sanitizedInput) > -1;
-            }
-
-            return true;
-        })
-        .map(v => ({
+    const userOptions = users
+        ?.filter(v => !sanitizedInput || v.displayName?.toLowerCase().includes(sanitizedInput))
+        .map<SelectInputOption>(v => ({
             label: v.displayName,
             value: notifyList ? v.displayName : useEmail ? v.email : v.userId,
         }));
-    if (groups?.length > 0) {
-        const groupedUserOptions = {
-            label: 'Users',
-            options: userOptions,
-        };
-        const groupOptions = groups
-            .filter(group => {
-                if (sanitizedInput && group.name?.toLowerCase().indexOf(sanitizedInput) === -1) {
-                    return false;
-                }
 
-                return group.isProjectGroup;
-            })
-            .map(v => ({
-                label: v.name,
-                value: v.id,
-            }));
+    if (groups?.length > 0) {
+        const groupOptions = groups
+            .filter(g => g.isProjectGroup && (!sanitizedInput || g.name?.toLowerCase().includes(sanitizedInput)))
+            .map<SelectInputOption>(v => ({ label: v.name, value: v.id }));
         if (groupOptions?.length > 0) {
-            const groupedGroupOptions = {
-                label: 'Project Groups',
-                options: groupOptions,
-            };
+            const options: SelectInputOption[] = [{ label: 'Project Groups', options: groupOptions }];
             if (userOptions?.length > 0) {
-                return [groupedGroupOptions, groupedUserOptions];
-            } else {
-                return [groupedGroupOptions];
+                options.push({ label: 'Users', options: userOptions });
             }
+
+            return options;
         }
     }
 
@@ -112,28 +88,36 @@ export const UserSelectInput: FC<UserSelectInputProps> = memo(props => {
     const [error, setError] = useState<string>();
     const { api } = useAppContext();
 
+    // SelectInput calls loadOptions on every keystroke, so load once and filter the typed input locally
+    const loadUsersAndGroups = useMemo(() => {
+        let request: Promise<[User[], FetchedGroup[]]>;
+        return () => {
+            request ??= Promise.all([
+                api.security.getUsersWithPermissions(permissions, containerPath, includeInactive),
+                includeGroups ? api.security.fetchGroups(containerPath, permissions, true) : undefined,
+            ]);
+            return request;
+        };
+    }, [api.security, containerPath, includeGroups, includeInactive, permissions]);
+
     const loadOptions = useCallback(
         async (input: string) => {
             try {
-                const users = await api.security.getUsersWithPermissions(permissions, containerPath, includeInactive);
-                let groups: FetchedGroup[];
-                if (includeGroups)
-                    groups = await api.security.fetchGroups(containerPath, permissions, true);
-
+                const [users, groups] = await loadUsersAndGroups();
                 return getUserGroupOptions(users, groups, input, notifyList, useEmail);
             } catch (e) {
                 setError(resolveErrorMessage(e) ?? 'Failed to load users');
             }
         },
-        [api, containerPath, includeInactive, notifyList, permissions, useEmail]
+        [loadUsersAndGroups, notifyList, useEmail]
     );
 
     return (
         <SelectInput
             {...selectInputProps}
             clearCacheOnChange={clearCacheOnChange}
-            disabled={error ? true : selectInputProps.disabled}
             delimiter={notifyList ? ';' : ','}
+            disabled={error ? true : selectInputProps.disabled}
             key={key}
             loadOptions={loadOptions}
             placeholder={error ?? selectInputProps.placeholder}

@@ -58,7 +58,7 @@ type GetTransactionRowIdsResponse = {
 export async function getGridIdsFromTransactionId(
     transactionAuditId: number | string,
     dataType: string,
-    insertOnly  = false,
+    insertOnly = false,
     containerPath?: string
 ): Promise<DataTypeRowIdsFromTransactionIds> {
     if (!transactionAuditId) return { rowIds: [], dataTypeRowCounts: {} };

@@ -66,7 +66,7 @@ export interface SamplesAPIWrapper {
         includeArchive?: boolean,
         checkInUse?: boolean,
         containerPath?: string,
-        includeSharedColors?: boolean,
+        includeSharedColors?: boolean
     ) => Promise<SampleColorModel[]>;
 
     getSampleCounter: (seqType: 'rootSampleCount' | 'sampleCount', containerPath?: string) => Promise<number>;

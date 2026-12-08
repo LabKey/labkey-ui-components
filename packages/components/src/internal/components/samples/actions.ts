@@ -175,7 +175,7 @@ export async function getSampleColors(
     includeArchive = false,
     checkInUse = false,
     containerPath?: string,
-    includeSharedColors = true,
+    includeSharedColors = true
 ): Promise<SampleColorModel[]> {
     const response = await selectRows({
         columns: 'RowId,Label,Color,Archived,Container/Path',

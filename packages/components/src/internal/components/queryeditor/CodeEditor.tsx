@@ -3,7 +3,7 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React, { FC, memo, useEffect, useRef } from 'react';
-import { Compartment, EditorSelection, EditorState, Extension } from '@codemirror/state';
+import { Compartment, EditorSelection, EditorState, Extension, Prec } from '@codemirror/state';
 import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { syntaxHighlighting } from '@codemirror/language';
@@ -94,20 +94,10 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
     const viewRef = useRef<EditorView>(undefined);
     const readOnlyRef = useRef(new Compartment());
     const contentAttributesRef = useRef(new Compartment());
-    // Latest props read from inside CodeMirror callbacks and from the mount effect. Kept in refs so neither a new
-    // onChange identity nor a value change tears down and rebuilds the EditorView.
+    // Read from inside CodeMirror's updateListener, which outlives the render that built it, so a new onChange
+    // identity must not tear down and rebuild the EditorView.
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
-    const ariaLabelRef = useRef(ariaLabel);
-    ariaLabelRef.current = ariaLabel;
-    const invalidRef = useRef(invalid);
-    invalidRef.current = invalid;
-    const ariaErrorMessageRef = useRef(ariaErrorMessage);
-    ariaErrorMessageRef.current = ariaErrorMessage;
-    const valueRef = useRef(value);
-    valueRef.current = value;
-    const readOnlyPropRef = useRef(readOnly);
-    readOnlyPropRef.current = readOnly;
     // Set while pushing the value prop into the editor, so that round trip doesn't call back out through onChange.
     const syncingRef = useRef(false);
 
@@ -116,11 +106,14 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
         const view = new EditorView({
             parent: hostRef.current,
             state: EditorState.create({
-                doc: valueRef.current,
+                doc: value,
                 extensions: [
                     lineNumbers(),
                     highlightActiveLineGutter(),
                     history(),
+                    // Mod-Enter is the editor's Execute shortcut, handled by the container's onKeyDown.
+                    // defaultKeymap binds it to insertBlankLine
+                    Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => true }])),
                     keymap.of([...defaultKeymap, ...historyKeymap]),
                     languageExtension(mode),
                     // The language extension only parses. Without this nothing is decorated and every token stays a
@@ -129,15 +122,9 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
                     syntaxHighlighting(classHighlighter),
                     // CodeMirror renders its own role="textbox" element inside the host div, and that is what
                     // assistive technology lands on; a label on the wrapper is not exposed as its name.
-                    contentAttributesRef.current.of(
-                        contentAttributesExtension(
-                            ariaLabelRef.current,
-                            invalidRef.current,
-                            ariaErrorMessageRef.current
-                        )
-                    ),
+                    contentAttributesRef.current.of(contentAttributesExtension(ariaLabel, invalid, ariaErrorMessage)),
                     EditorView.lineWrapping,
-                    compartment.of(readOnlyExtension(readOnlyPropRef.current)),
+                    compartment.of(readOnlyExtension(readOnly)),
                     EditorView.updateListener.of(update => {
                         if (update.docChanged && !syncingRef.current) {
                             onChangeRef.current?.(update.state.doc.toString());
@@ -162,6 +149,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
             view.destroy();
             viewRef.current = undefined;
         };
+        // Everything but editorId is read for its initial value only; the effects below push later changes in.
         // mode is baked into the initial state; changing it would need a reconfigure, and no caller does.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [editorId]);

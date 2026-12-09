@@ -119,12 +119,28 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     const dirtyRef = useRef(false);
     const sqlEditorRef = useRef<CodeEditorHandle>(undefined);
     const metadataEditorRef = useRef<CodeEditorHandle>(undefined);
-    // The name the query is saved under, which a rename changes out from under the queryName prop.
+    // The name the query is saved under, which a rename changes out from under the queryName prop. The load
+    // effect sets it; until then definition is undefined and the editor renders a spinner, so nothing can save.
     const [savedName, setSavedName] = useState<string>(queryName);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     // An error the user clicked, handled by an effect rather than inline: the jump has to switch tabs first, and a
     // select() into a pane that is still hidden can neither focus nor scroll.
     const [requestedError, setRequestedError] = useState<QueryParseError>(undefined);
+    const [previewRun, setPreviewRun] = useState<PreviewRun>(undefined);
+    const previewPaneRef = useRef<HTMLDivElement>(null);
+    const [pendingPreviewFocus, setPendingPreviewFocus] = useState(false);
+    const [errorSource, setErrorSource] = useState<'load' | 'preview' | 'save'>('load');
+    const runIdRef = useRef(0);
+    const jumpedToError = useRef<QueryParseError>(undefined);
+
+    const onDirtyChangeRef = useRef(onDirtyChange);
+    onDirtyChangeRef.current = onDirtyChange;
+
+    const markDirty = useCallback((value: boolean) => {
+        if (dirtyRef.current === value) return;
+        dirtyRef.current = value;
+        onDirtyChangeRef.current?.(value);
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -132,10 +148,23 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         (async () => {
             setLoadError(undefined);
             setDefinition(undefined);
+            // This effect re-runs when queryName or schemaName changes, so everything below belongs to the query
+            // being replaced. Leaving savedName behind would post the newly loaded text under the old name.
+            setSavedName(queryName);
+            setSaveError(undefined);
+            setSaved(false);
+            setParseWarnings([]);
+            setPreviewRun(undefined);
+            setConfirmingDelete(false);
+            setRequestedError(undefined);
+            jumpedToError.current = undefined;
+            markDirty(false);
             try {
                 const loaded = await api.getQueryEditorDefinition({ containerPath, queryName, schemaName });
                 if (cancelled) return;
                 setDefinition(loaded);
+                // The server's spelling, which a case-insensitive lookup can differ from.
+                setSavedName(loaded.name ?? queryName);
                 setQueryText(loaded.queryText ?? '');
                 setMetadataText(loaded.metadataText ?? '');
                 setProperties({
@@ -154,47 +183,40 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         return () => {
             cancelled = true;
         };
-    }, [api, containerPath, queryName, schemaName]);
+    }, [api, containerPath, markDirty, queryName, schemaName]);
 
-    const [previewRun, setPreviewRun] = useState<PreviewRun>(undefined);
-    // Where the current parse errors came from decides which pane shows them: a failed preview reports on the
-    // Preview Data tab, while load and save errors belong under the code they refer to.
-    const [errorSource, setErrorSource] = useState<'load' | 'preview' | 'save'>('load');
-    const runIdRef = useRef(0);
-
-    // Notify synchronously rather than from an effect: onFinish and onDeleted navigate in the same tick, and a
-    // state update would not have flushed before the host's unload guard reads the flag.
-    const markDirty = useCallback(
-        (value: boolean) => {
-            if (dirtyRef.current === value) return;
-            dirtyRef.current = value;
-            onDirtyChange?.(value);
+    // Selecting in a hidden pane cannot scroll it into view, so with takeTab this switches instead and returns
+    // false, leaving the caller's effect to run again on the new tab.
+    const selectError = useCallback(
+        (error: QueryParseError, focus: boolean, takeTab: boolean): boolean => {
+            const tab = error.type === 'xml' ? XML_METADATA_TAB : SQL_SOURCE_TAB;
+            if (takeTab && activeTab !== tab) {
+                setActiveTab(tab);
+                return false;
+            }
+            const editorRef = error.type === 'xml' ? metadataEditorRef : sqlEditorRef;
+            editorRef.current?.select(error.line, error.col ?? 0, error.errorStr?.length ?? 0, focus);
+            return true;
         },
-        [onDirtyChange]
+        [activeTab]
     );
 
     // The ExtJS editor's showErrors() called gotoError(errors[0]) whenever it displayed any, switching to the
     // offending editor and selecting the text. Preview errors are the exception: the spec keeps those on the
     // Preview Data tab rather than jumping away from the grid the user just asked for.
-    const jumpedToError = useRef<QueryParseError>(undefined);
     useEffect(() => {
         if (errorSource === 'preview') return;
 
         const error = parseErrors.find(e => e.line);
         if (!error || jumpedToError.current === error) return;
 
-        const tab = error.type === 'xml' ? XML_METADATA_TAB : SQL_SOURCE_TAB;
-        // Selecting in a hidden pane cannot scroll it into view, so switch first and let this run again.
-        if (activeTab !== tab) {
-            setActiveTab(tab);
-            return;
-        }
-
-        jumpedToError.current = error;
-        const editorRef = error.type === 'xml' ? metadataEditorRef : sqlEditorRef;
-        // Taking focus is right after a save, which the user asked for; on load it would drop them mid-page.
-        editorRef.current?.select(error.line, error.col ?? 0, error.errorStr?.length ?? 0, errorSource !== 'load');
-    }, [activeTab, errorSource, parseErrors]);
+        // A save is the user asking for the jump, so it takes both the tab and the focus. On load the host's
+        // choice wins instead: arriving on #metadata or #data means the user said where to land, and only the
+        // default tab means they expressed no preference. Either way the error is still selected underneath, so
+        // it is marked when they do visit, and focus stays where they left it.
+        const fromSave = errorSource !== 'load';
+        if (selectError(error, fromSave, fromSave || initialTab === SQL_SOURCE_TAB)) jumpedToError.current = error;
+    }, [errorSource, initialTab, parseErrors, selectError]);
 
     // Only the banner goes; the parse-error list under the code is driven by parseErrors and stays, as it did.
     useEffect(() => {
@@ -241,8 +263,18 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
 
     const onExecute = useCallback(() => {
         runPreview();
+        setPendingPreviewFocus(true);
         setActiveTab(PREVIEW_DATA_TAB);
     }, [runPreview]);
+
+    // Executing hides the pane holding the Execute button (or the editor Ctrl+Enter came from), and a focused
+    // element that becomes display:none is blurred, dropping focus to the body. Move it to the results instead,
+    // once the pane they live in is the active one. Self-clearing, so a later manual tab click doesn't steal it.
+    useEffect(() => {
+        if (!pendingPreviewFocus || activeTab !== PREVIEW_DATA_TAB) return;
+        setPendingPreviewFocus(false);
+        previewPaneRef.current?.focus();
+    }, [activeTab, pendingPreviewFocus]);
 
     // Opening straight onto Preview Data has to run the query itself: nothing switched to the tab, so onSelectTab
     // never fired, and the pane would sit empty.
@@ -309,10 +341,21 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                 } else if (renamed) {
                     // A rename rewrites <table tableName=...> server-side. Keeping the old XML here would fail the
                     // next save against a name the user never typed, with no way out but a reload.
-                    const reloaded = await api.getQueryEditorDefinition({ containerPath, queryName: name, schemaName });
-                    setMetadataText(reloaded.metadataText ?? '');
-                    setDefinition(reloaded);
-                    setProperties(current => ({ ...current, name: reloaded.name }));
+                    // Its own catch: the save already succeeded, so a failure here must not read as a failed save.
+                    try {
+                        const reloaded = await api.getQueryEditorDefinition({
+                            containerPath,
+                            queryName: name,
+                            schemaName,
+                        });
+                        setMetadataText(reloaded.metadataText ?? '');
+                        setDefinition(reloaded);
+                        setProperties(current => ({ ...current, name: reloaded.name }));
+                    } catch {
+                        setSaveError(
+                            'The query was saved under its new name, but the editor could not be refreshed. Reload the page before saving again.'
+                        );
+                    }
                 }
             } catch (e) {
                 setSaveError(resolveErrorMessage(e) ?? 'The query could not be saved.');
@@ -377,19 +420,8 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     }, [markDirty, onDeleted]);
 
     useEffect(() => {
-        if (!requestedError) return;
-
-        const tab = requestedError.type === 'xml' ? XML_METADATA_TAB : SQL_SOURCE_TAB;
-        // Selecting in a hidden pane cannot scroll it into view, so switch first and let this run again.
-        if (activeTab !== tab) {
-            setActiveTab(tab);
-            return;
-        }
-
-        const editorRef = requestedError.type === 'xml' ? metadataEditorRef : sqlEditorRef;
-        editorRef.current?.select(requestedError.line, requestedError.col ?? 0, requestedError.errorStr?.length ?? 0);
-        setRequestedError(undefined);
-    }, [activeTab, requestedError]);
+        if (requestedError && selectError(requestedError, true, true)) setRequestedError(undefined);
+    }, [requestedError, selectError]);
 
     const previewErrors = useMemo(
         () => (errorSource === 'preview' ? parseErrors : EMPTY_ERRORS),
@@ -406,6 +438,8 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     if (!definition) return <LoadingSpinner />;
 
     const { canEdit, canEditMetadata, canEditSql, moduleName, moduleSqlDirectory, sqlEditable } = definition;
+    // Built from the saved name, so a rename flows through to every tab's link.
+    const editMetadataUrl = metadataEditUrl?.(savedName);
     // isSqlEditable is a property of the query, canEdit of the user; the spec's banner distinguishes them.
     const sqlReadOnly = !canEditSql;
 
@@ -473,7 +507,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                                     This query is not editable
                                 </Alert>
                             )}
-                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
+                            <EditorToolbar metadataEditUrl={editMetadataUrl} onExecute={onExecute} />
                             <CodeEditor
                                 aria-errormessage={SQL_ERRORS_ID}
                                 aria-label="SQL source"
@@ -491,17 +525,24 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                             eventKey={PREVIEW_DATA_TAB}
                             title={<TabTitle keys="Control+Enter" label="Preview Data" shortcut="Ctrl+Enter" />}
                         >
-                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} />
-                            <QueryEditorErrors errors={previewErrors} onSelect={setRequestedError} />
-                            {DataPreviewRenderer && previewRun && (
-                                <DataPreviewRenderer
-                                    definition={definition}
-                                    metadataText={previewRun.metadataText}
-                                    onErrors={onPreviewErrors}
-                                    queryText={previewRun.queryText}
-                                    runId={previewRun.runId}
-                                />
-                            )}
+                            <EditorToolbar metadataEditUrl={editMetadataUrl} />
+                            <div
+                                aria-label="Query results"
+                                className="query-editor__results"
+                                ref={previewPaneRef}
+                                tabIndex={-1}
+                            >
+                                <QueryEditorErrors errors={previewErrors} onSelect={setRequestedError} />
+                                {DataPreviewRenderer && previewRun && (
+                                    <DataPreviewRenderer
+                                        definition={definition}
+                                        metadataText={previewRun.metadataText}
+                                        onErrors={onPreviewErrors}
+                                        queryText={previewRun.queryText}
+                                        runId={previewRun.runId}
+                                    />
+                                )}
+                            </div>
                         </Tab>
                         <Tab eventKey={XML_METADATA_TAB} title="XML Metadata">
                             {canSave && !canEditMetadata && (
@@ -509,7 +550,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                                     This query metadata is not editable
                                 </Alert>
                             )}
-                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
+                            <EditorToolbar metadataEditUrl={editMetadataUrl} onExecute={onExecute} />
                             <CodeEditor
                                 aria-errormessage={XML_ERRORS_ID}
                                 aria-label="XML metadata"

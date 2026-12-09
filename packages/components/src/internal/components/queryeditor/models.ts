@@ -24,9 +24,6 @@ export interface QueryEditorDefinition {
     executeUrl?: string;
     hidden: boolean;
     inheritable: boolean;
-    metadataEditable: boolean;
-    /** Not currently sent by the server; the Help menu resolves its links client-side. */
-    metadataHelpUrl?: string;
     metadataText: string;
     /** Set only for a module-defined query the user can edit; the editor warns that edits are server-wide. */
     moduleName?: string;
@@ -36,6 +33,5 @@ export interface QueryEditorDefinition {
     queryText: string;
     schemaName: string;
     sqlEditable: boolean;
-    sqlHelpUrl?: string;
     userDefined: boolean;
 }

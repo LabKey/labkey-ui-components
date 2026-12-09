@@ -18,6 +18,14 @@
         outline: none;
     }
 
+    // forced-colors drops box-shadow and overrides border-color, so the ring above leaves no indicator at all.
+    @media (forced-colors: active) {
+        &:focus-within {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+        }
+    }
+
     .cm-gutters {
         background-color: $gray-lighter;
         border-right: 1px solid $border-color;

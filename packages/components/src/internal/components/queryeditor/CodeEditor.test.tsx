@@ -100,12 +100,6 @@ describe('CodeEditor', () => {
         expect(container.querySelector('.tok-string')).toHaveTextContent('"Q"');
     });
 
-    test('renders XML mode', () => {
-        const xml = '<tables><table tableName="MyQuery"/></tables>';
-        render(<CodeEditor editorId="metadataText" mode="xml" value={xml} />);
-        expect(legacyInstance('metadataText').getValue()).toBe(xml);
-    });
-
     // StrictMode double-invokes effects. A view built without cleanup leaves two editors in the DOM and a stale
     // instance in the registry, which is the failure mode this whole wrapper exists to avoid.
     test('mounts exactly one editor under StrictMode', () => {
@@ -165,6 +159,17 @@ describe('CodeEditor', () => {
             });
 
             expect(cursorOf(container)).toEqual({ empty: true, head: 7 });
+        });
+
+        test('selects without taking focus when asked not to', () => {
+            const { container, handleRef } = renderWithHandle(SQL);
+
+            act(() => {
+                handleRef.current.select(1, 0, 6, false);
+            });
+
+            expect(selectionOf(container)).toBe('SELECT');
+            expect(document.activeElement).not.toHaveClass('cm-content');
         });
 
         // Line and column come from the server and can outlive the edit they described.

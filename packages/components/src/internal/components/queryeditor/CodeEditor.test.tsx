@@ -72,13 +72,12 @@ describe('CodeEditor', () => {
         expect(legacyInstance()).toBe(first);
     });
 
-    test('readOnly drops contenteditable and reverts when cleared', () => {
+    test('readOnly marks the content read-only and reverts when cleared', () => {
         const { container, rerender } = render(<CodeEditor editorId={EDITOR_ID} mode="sql" readOnly value={SQL} />);
-        const content = container.querySelector('.cm-content');
-        expect(content.getAttribute('contenteditable')).toBe('false');
+        expect(container.querySelector('.cm-content').getAttribute('aria-readonly')).toBe('true');
 
         rerender(<CodeEditor editorId={EDITOR_ID} mode="sql" readOnly={false} value={SQL} />);
-        expect(container.querySelector('.cm-content').getAttribute('contenteditable')).toBe('true');
+        expect(container.querySelector('.cm-content').getAttribute('aria-readonly')).toBeNull();
     });
 
     // A language extension parses but does not decorate; without syntaxHighlighting every token stays a bare
@@ -200,14 +199,12 @@ describe('CodeEditor', () => {
     });
 
     test('associates the error list with the content while invalid', () => {
-        const { rerender } = render(
-            <CodeEditor aria-label="SQL source" editorId={EDITOR_ID} mode="sql" value={SQL} />
-        );
+        const { rerender } = render(<CodeEditor aria-label="SQL source" editorId={EDITOR_ID} mode="sql" value={SQL} />);
         expect(screen.getByLabelText('SQL source')).not.toHaveAttribute('aria-invalid');
 
         rerender(
             <CodeEditor
-                ariaErrorMessageId="sql-errors"
+                aria-errormessage="sql-errors"
                 aria-label="SQL source"
                 editorId={EDITOR_ID}
                 invalid

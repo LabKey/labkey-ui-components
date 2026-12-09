@@ -192,7 +192,8 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
 
         jumpedToError.current = error;
         const editorRef = error.type === 'xml' ? metadataEditorRef : sqlEditorRef;
-        editorRef.current?.select(error.line, error.col ?? 0, error.errorStr?.length ?? 0);
+        // Taking focus is right after a save, which the user asked for; on load it would drop them mid-page.
+        editorRef.current?.select(error.line, error.col ?? 0, error.errorStr?.length ?? 0, errorSource !== 'load');
     }, [activeTab, errorSource, parseErrors]);
 
     // Only the banner goes; the parse-error list under the code is driven by parseErrors and stays, as it did.
@@ -349,6 +350,9 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         (event: KeyboardEvent<HTMLDivElement>) => {
             if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
             const key = event.key.toLowerCase();
+            // CodeMirror's default keymap binds Ctrl+E to cursorLineEnd and preventDefaults it, but lets it bubble,
+            // so without this a caret move inside either editor would also switch tabs.
+            const inCodeEditor = !!(event.target as HTMLElement).closest?.('.cm-content');
 
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -356,7 +360,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
             } else if (key === SAVE_KEY) {
                 event.preventDefault();
                 if (canSave && !saving) onSave();
-            } else if (key === SOURCE_TAB_KEY) {
+            } else if (key === SOURCE_TAB_KEY && !inCodeEditor) {
                 event.preventDefault();
                 setActiveTab(SQL_SOURCE_TAB);
             }
@@ -383,11 +387,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         }
 
         const editorRef = requestedError.type === 'xml' ? metadataEditorRef : sqlEditorRef;
-        editorRef.current?.select(
-            requestedError.line,
-            requestedError.col ?? 0,
-            requestedError.errorStr?.length ?? 0
-        );
+        editorRef.current?.select(requestedError.line, requestedError.col ?? 0, requestedError.errorStr?.length ?? 0);
         setRequestedError(undefined);
     }, [activeTab, requestedError]);
 
@@ -475,7 +475,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                             )}
                             <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
                             <CodeEditor
-                                ariaErrorMessageId={SQL_ERRORS_ID}
+                                aria-errormessage={SQL_ERRORS_ID}
                                 aria-label="SQL source"
                                 editorId={SQL_EDITOR_ID}
                                 handleRef={sqlEditorRef}
@@ -511,7 +511,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                             )}
                             <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
                             <CodeEditor
-                                ariaErrorMessageId={XML_ERRORS_ID}
+                                aria-errormessage={XML_ERRORS_ID}
                                 aria-label="XML metadata"
                                 editorId={METADATA_EDITOR_ID}
                                 handleRef={metadataEditorRef}

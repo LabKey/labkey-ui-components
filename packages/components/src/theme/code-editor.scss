@@ -7,10 +7,15 @@
         height: 100%;
     }
 
-    .cm-editor.cm-focused {
-        // The default outline sits inside the border and reads as a doubled frame.
-        outline: none;
+    &:focus-within {
+        // The default outline sits inside the border and reads as a doubled frame. A ring rather than a thicker
+        // border, which would shift the editor's layout by the extra pixel.
         border-color: $brand-primary;
+        box-shadow: 0 0 0 2px $brand-primary;
+    }
+
+    .cm-editor.cm-focused {
+        outline: none;
     }
 
     .cm-gutters {

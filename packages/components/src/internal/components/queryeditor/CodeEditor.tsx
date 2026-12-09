@@ -58,19 +58,20 @@ export interface CodeEditorHandle {
      * Select `length` characters from a 1-based line and 0-based column and scroll them into view, for jumping to a
      * parse error. Out-of-range input is clamped rather than rejected: the line and column come from the server's
      * parse errors, which can refer to source the editor no longer holds after an edit.
+     * Pass focus false for a jump the user did not ask for, which must not move focus out from under them.
      */
-    select: (line: number, col: number, length: number) => void;
+    select: (line: number, col: number, length: number, focus?: boolean) => void;
 }
 
 interface CodeEditorProps {
     /** The id of the element listing this editor's parse errors; announced only while invalid is set. */
-    ariaErrorMessageId?: string;
+    'aria-errormessage'?: string;
     'aria-label'?: string;
     editorId: string;
-    /** Marks the content aria-invalid, for the parse errors listed under the editor. */
-    invalid?: boolean;
     /** Receives the imperative handle; the owner calls select() on it to jump to a parse error. */
     handleRef?: React.MutableRefObject<CodeEditorHandle>;
+    /** Marks the content aria-invalid, for the parse errors listed under the editor. */
+    invalid?: boolean;
     mode: CodeEditorMode;
     onChange?: (value: string) => void;
     readOnly?: boolean;
@@ -79,7 +80,7 @@ interface CodeEditorProps {
 
 export const CodeEditor: FC<CodeEditorProps> = memo(props => {
     const {
-        ariaErrorMessageId,
+        'aria-errormessage': ariaErrorMessage,
         'aria-label': ariaLabel,
         editorId,
         handleRef,
@@ -101,8 +102,8 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
     ariaLabelRef.current = ariaLabel;
     const invalidRef = useRef(invalid);
     invalidRef.current = invalid;
-    const ariaErrorMessageIdRef = useRef(ariaErrorMessageId);
-    ariaErrorMessageIdRef.current = ariaErrorMessageId;
+    const ariaErrorMessageRef = useRef(ariaErrorMessage);
+    ariaErrorMessageRef.current = ariaErrorMessage;
     const valueRef = useRef(value);
     valueRef.current = value;
     const readOnlyPropRef = useRef(readOnly);
@@ -132,7 +133,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
                         contentAttributesExtension(
                             ariaLabelRef.current,
                             invalidRef.current,
-                            ariaErrorMessageIdRef.current
+                            ariaErrorMessageRef.current
                         )
                     ),
                     EditorView.lineWrapping,
@@ -186,15 +187,15 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
     useEffect(() => {
         viewRef.current?.dispatch({
             effects: contentAttributesRef.current.reconfigure(
-                contentAttributesExtension(ariaLabel, invalid, ariaErrorMessageId)
+                contentAttributesExtension(ariaLabel, invalid, ariaErrorMessage)
             ),
         });
-    }, [ariaErrorMessageId, ariaLabel, invalid]);
+    }, [ariaErrorMessage, ariaLabel, invalid]);
 
     useEffect(() => {
         if (!handleRef) return;
         handleRef.current = {
-            select: (line: number, col: number, length: number) => {
+            select: (line: number, col: number, length: number, focus = true) => {
                 const view = viewRef.current;
                 if (!view) return;
                 const doc = view.state.doc;
@@ -202,7 +203,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
                 const from = Math.min(lineInfo.from + Math.max(Math.trunc(col) || 0, 0), lineInfo.to);
                 // The error text is one source line, so a run past its end is stale rather than multi-line.
                 const to = Math.min(from + Math.max(Math.trunc(length) || 0, 0), lineInfo.to);
-                view.focus();
+                if (focus) view.focus();
                 view.dispatch({ selection: EditorSelection.single(from, to), scrollIntoView: true });
             },
         };

@@ -86,8 +86,8 @@ describe('QueryEditor', () => {
         await waitFor(() =>
             expect(screen.getByText('You do not have permission to edit this query')).toBeInTheDocument()
         );
-        expect(screen.getByLabelText(/Name/).closest('input')).toBeDisabled();
-        expect(document.querySelector('.cm-content').getAttribute('contenteditable')).toBe('false');
+        expect(screen.getByLabelText(/Name/)).toBeDisabled();
+        expect(document.querySelector('.cm-content').getAttribute('aria-readonly')).toBe('true');
     });
 
     // A query the server marks un-editable gets a different message: the limit is the query, not the user.
@@ -98,6 +98,7 @@ describe('QueryEditor', () => {
         await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
 
         expect(screen.getByText('This query is not editable')).toBeInTheDocument();
+        expect(screen.queryByText('You do not have permission to edit this query')).not.toBeInTheDocument();
         // Still saveable, so the page-level no-permission banner must not fire.
         expect(screen.queryByText('You do not have permission to edit this query')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
@@ -233,7 +234,9 @@ describe('QueryEditor', () => {
         await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
         const hidden = screen.getByLabelText('Hidden from users') as HTMLInputElement;
 
-        await userEvent.click(screen.getByTitle('Hidden from users'));
+        await userEvent.click(
+            document.querySelector('.query-properties-panel__checkboxes .label-help-target') as HTMLElement
+        );
 
         expect(hidden.checked).toBe(false);
     });

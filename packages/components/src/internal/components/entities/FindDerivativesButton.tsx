@@ -20,12 +20,13 @@ import { EntityFieldFilter } from '../search/models';
 import { useAppContext } from '../../AppContext';
 import { ResponsiveMenuButton } from '../buttons/ResponsiveMenuButton';
 
-import { getSelectedDataDeprecated } from '../../actions';
 import { caseInsensitive } from '../../util/utils';
 
 import { getPrimaryAppProductId } from '../../app/products';
 
 import { EntityDataType, FilterProps } from './models';
+import { JsonType } from '../domainproperties/PropDescType';
+import { getSelectedRows } from '../../query/selectRows';
 
 export const SAMPLE_FINDER_SESSION_PREFIX = 'Searched ';
 
@@ -71,43 +72,45 @@ export const getSessionSearchFilterProps = async (
     baseFilter?: Filter.IFilter[],
     titleCol?: QueryColumn
 ): Promise<FilterProps[]> => {
-    let fieldFilters = [];
-    // optionally include baseFilter when passed without a baseModel (i.e. apply to the same schemaQuery as the other filters)
+    const fieldFilters: EntityFieldFilter[] = [];
+
+    // Optionally include baseFilter when passed without a baseModel (i.e. apply to the same schemaQuery as the other filters)
     if (baseFilter && !baseModel) {
-        fieldFilters = fieldFilters.concat(baseFilter.map(filter => getFieldFilter(model, filter)));
+        for (const filter of baseFilter) {
+            fieldFilters.push(getFieldFilter(model, filter));
+        }
     }
-    // always include viewFilters and user defined filters (filterArray)
-    fieldFilters = fieldFilters.concat(filters.map(filter => getFieldFilter(model, filter)));
+
+    // Always include viewFilters and user defined filters (filterArray)
+    for (const filter of filters) {
+        fieldFilters.push(getFieldFilter(model, filter));
+    }
 
     // Issue 47087: if model has selections, include those as IN clause
     if (model.hasSelections && model.queryInfo.pkCols?.length === 1 && model.queryInfo.titleColumn) {
         const pkCol = model.queryInfo.getPkCols()[0];
         const titleCol_ = titleCol ?? model.queryInfo.getColumnFromName(model.queryInfo.titleColumn);
 
-        const selectedData = await getSelectedDataDeprecated(
-            model.schemaName,
-            model.queryName,
-            Array.from(model.selections),
-            [pkCol.fieldKey, titleCol_.fieldKey],
-            undefined,
-            model.queryParameters,
-            model.viewName,
-            pkCol.fieldKey
-        );
-        const selectedValues = [];
-        selectedData.data.forEach(row => {
-            selectedValues.push(caseInsensitive(row.toJS(), titleCol_.name).value);
+        const selectedData = await getSelectedRows({
+            columns: [pkCol.fieldKey, titleCol_.fieldKey],
+            keyColumn: pkCol.fieldKey,
+            parameters: model.queryParameters,
+            schemaQuery: model.schemaQuery,
+            selections: model.selections,
+            sort: pkCol.fieldKey,
+            viewName: model.viewName,
         });
+        const selectedValues = selectedData.rows.map(row => caseInsensitive(row, titleCol_.name).value);
 
         fieldFilters.push({
             fieldKey: titleCol_.fieldKey,
             fieldCaption: 'Selection',
             filter: Filter.create(titleCol_.fieldKey, selectedValues, Filter.Types.IN),
-            jsonType: titleCol_.jsonType,
+            jsonType: titleCol_.jsonType as JsonType,
         });
     }
 
-    const filterProps = [];
+    const filterProps: FilterProps[] = [];
     if (baseModel && baseFilter) {
         filterProps.push({
             schemaQuery: baseModel.schemaQuery,

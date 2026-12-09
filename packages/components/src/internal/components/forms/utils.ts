@@ -2,7 +2,7 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { List, Map } from 'immutable';
+import { Collection, List, Map } from 'immutable';
 
 import { QueryColumn } from '../../../public/QueryColumn';
 import { QueryInfo } from '../../../public/QueryInfo';
@@ -55,12 +55,12 @@ export function hasAmountOrUnitChanged(updatedValuesMap: Map<string, any>, origi
  * If updatedValues are empty, or all the originalData values are the same as the updatedValues, then it returns an
  * empty array.
  *
- * @param originalData a map from an id field to a Map from fieldKeys to an object with a 'value' field
+ * @param originalData the rows, each a Map from column names to an object with a 'value' field
  * @param updatedValues an object mapping fieldKeys to values that are being updated
  * @param queryInfo the queryInfo to get column information from
  */
 export function getUpdatedData(
-    originalData: Map<string, any>, // the rows in the original data have column names as keys
+    originalData: Collection<any, Map<string, any>>, // the rows in the original data have column names as keys
     updatedValues: Record<string, any>, // the keys here are column fieldKeys
     queryInfo: QueryInfo
 ): any[] {

@@ -1,6 +1,6 @@
 {
   "name": "@labkey/eslint-config",
-  "version": "1.3.1-fb-package-updates-12-8.0",
+  "version": "1.3.1",
   "description": "shareable eslint config for typescript",
   "main": "eslint.config.mjs",
   "bin": {

@@ -4,31 +4,24 @@
  */
 import React, { FC, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames';
-
 import { Filter, Query } from '@labkey/api';
 
 import { EntityDataType } from '../entities/models';
 import { LoadingSpinner } from '../base/LoadingSpinner';
 import { ChoicesListItem } from '../base/ChoicesListItem';
-
 import { QueryColumn } from '../../../public/QueryColumn';
 import { QueryInfo } from '../../../public/QueryInfo';
 import { naturalSortByProperty } from '../../../public/sort';
-
 import { NOT_ANY_FILTER_TYPE } from '../../url/NotAnyFilterType';
-
-import { ComponentsAPIWrapper, getDefaultAPIWrapper } from '../../APIWrapper';
-
 import { ANCESTOR_MATCHES_ALL_OF_FILTER_TYPE } from '../../query/filter';
-
 import { Tab, Tabs } from '../../Tabs';
-
 import { FilterFacetedSelector } from './FilterFacetedSelector';
 import { FilterExpressionView } from './FilterExpressionView';
 import { EntityFieldFilter } from './models';
 import { isChooseValuesFilter } from './utils';
 import { SAMPLE_PROPERTY_ALL_SAMPLE_TYPE } from './constants';
 import { stringToHtmlId } from '../../util/utils';
+import { useAppContext } from '../../AppContext';
 
 enum FieldFilterTabs {
     ChooseValues = 'ChooseValues',
@@ -39,11 +32,10 @@ const DEFAULT_VIEW_NAME = ''; // always use default view for selection, if none 
 
 export type OnFilterUpdate = (field: QueryColumn, newFilters: Filter.IFilter[], index: number) => void;
 
-interface Props {
+export interface QueryFilterPanelProps {
     allInQueryFilterLabel?: string;
     allowRelativeDateFilter?: boolean;
     altQueryName?: string;
-    api?: ComponentsAPIWrapper;
     asRow?: boolean;
     emptyMsg?: string;
     // used for Sample Finder use case
@@ -87,13 +79,12 @@ const isFilterOnField = (fieldFilter: EntityFieldFilter, field: QueryColumn): bo
     );
 };
 
-export const QueryFilterPanel: FC<Props> = memo(props => {
+export const QueryFilterPanel: FC<QueryFilterPanelProps> = memo(props => {
     const {
         allowRelativeDateFilter,
         hasNotInQueryFilter,
         hasAllValuesInQuery,
         asRow,
-        api = getDefaultAPIWrapper(),
         queryInfo,
         emptyMsg,
         skipDefaultViewCheck,
@@ -118,10 +109,10 @@ export const QueryFilterPanel: FC<Props> = memo(props => {
         onChooseValues,
         preferFilterTabFieldKey,
     } = props;
+    const { api } = useAppContext();
     const [queryFields, setQueryFields] = useState<QueryColumn[]>(undefined);
     const [activeField, setActiveField] = useState<QueryColumn>(undefined);
     const [activeTab, setActiveTab] = useState<FieldFilterTabs>(undefined);
-
     const queryName = useMemo(() => queryInfo?.name.toLowerCase(), [queryInfo]);
 
     // for sample finder, assay data filters uses assay design name (part of schema key) instead of "data" (the query name) as query key
@@ -136,7 +127,7 @@ export const QueryFilterPanel: FC<Props> = memo(props => {
         return col?.isMultiChoice || (col?.allowFaceting() && col?.getDisplayFieldJsonType() === 'string'); // current plan is to only support facet for string fields, to reduce scope
     };
 
-    const filterStatus = useMemo(() => {
+    const filterStatus = useMemo<Record<string, boolean>>(() => {
         const status = {};
         if (!filters) return {};
 
@@ -245,9 +236,7 @@ export const QueryFilterPanel: FC<Props> = memo(props => {
      * avoids, and the filter tab would be wrong for a column whose values are already cached. Waiting leaves the
      * panel briefly indeterminate, which is better than deciding twice and moving the tab under the user.
      */
-    const activeFieldKey = useMemo(() => {
-        return activeField?.getDisplayFieldKey();
-    }, [activeField]);
+    const activeFieldKey = useMemo(() => activeField?.getDisplayFieldKey(), [activeField]);
 
     // Once a field's tab is chosen it stays chosen. Falling back to indeterminate would unmount the tabs under a
     // user who is already working in them, dropping focus to the document body. The query belongs in the key

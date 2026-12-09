@@ -186,7 +186,6 @@ import {
     clearSelected,
     getGridIdsFromTransactionId,
     getSelected,
-    getSelectedDataDeprecated,
     incrementClientSideMetricCount,
     replaceSelected,
     selectGridIdsFromTransactionId,
@@ -373,10 +372,8 @@ import {
 } from './internal/components/administration/constants';
 import {
     deleteSampleSet,
-    fetchSamples,
     getGroupedSampleDisplayColumns,
     getGroupedSampleDomainFields,
-    getLookupRowIdsFromSelection,
     getSampleSet,
     getSampleTypeDetails,
     updateSampleStorageData,
@@ -506,7 +503,6 @@ import {
     DataClassDataType,
     DataOperation,
     JobOperation,
-    ParentEntityRequiredColumns,
     SAMPLE_SET_IMPORT_PREFIX,
     SampleParentDataType,
     SamplePropertyDataType,
@@ -1332,7 +1328,6 @@ export {
     fetchGroupMembership,
     fetchIssuesListDefDesign,
     fetchListDesign,
-    fetchSamples,
     FieldExpansionToggle,
     FileAttachmentArea,
     FileAttachmentEntry,
@@ -1416,7 +1411,6 @@ export {
     getLegalIdentifier,
     getLineageFilterValue,
     getListIdFromDomainId,
-    getLookupRowIdsFromSelection,
     getMetricUnitOptions,
     getModuleCustomLabels,
     getNonStandardFormatWarning,
@@ -1459,7 +1453,6 @@ export {
     getSearchFilterObjs,
     getSearchScopeFromContainerFilter,
     getSelected,
-    getSelectedDataDeprecated,
     getSelectedPicklistSamples,
     getSelectedRows,
     getSourceDomainDefaultSystemFields,
@@ -1626,7 +1619,6 @@ export {
     PageHeader,
     Pagination,
     PaginationButtons,
-    ParentEntityRequiredColumns,
     ParentImportAliasRenderer,
     parseCellKey,
     parseDate,
@@ -1950,6 +1942,7 @@ export type { PaginationData } from './internal/components/pagination/Pagination
 export type { UserLimitSettings } from './internal/components/permissions/actions';
 export type { PicklistDeletionData } from './internal/components/picklist/actions';
 export type { GroupedSampleDisplayColumns, SampleStorageData } from './internal/components/samples/actions';
+export type { SamplesAPIWrapper } from './internal/components/samples/APIWrapper';
 export type {
     EntityCreationTypeModel,
     GroupedSampleFields,

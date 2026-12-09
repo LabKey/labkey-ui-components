@@ -2,18 +2,14 @@
  * Copyright (c) 2019-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { List, Map, OrderedMap } from 'immutable';
+import { Map } from 'immutable';
 import { ActionURL, Ajax, Domain, Experiment, Filter, Query, Utils } from '@labkey/api';
 
 import { IEntityTypeDetails } from '../entities/models';
 import { deleteEntityType } from '../entities/actions';
 
-import { getSelectedDataDeprecated } from '../../actions';
-
 import { caseInsensitive } from '../../util/utils';
 import { request } from '../../request';
-
-import { ParentEntityLineageColumns } from '../entities/constants';
 
 import { DERIVATION_DATA_SCOPES, STORAGE_UNIQUE_ID_CONCEPT_URI } from '../domainproperties/constants';
 
@@ -26,9 +22,7 @@ import {
     getQueryDetails,
     getRequestAuditDetail,
     invalidateFullQueryDetailsCache,
-    ISelectRowsResult,
     selectDistinctRows,
-    selectRowsDeprecated,
 } from '../../query/api';
 import { SchemaQuery } from '../../../public/SchemaQuery';
 import { DomainDetails } from '../domainproperties/models';
@@ -36,7 +30,7 @@ import { QueryColumn } from '../../../public/QueryColumn';
 import { resolveErrorMessage } from '../../util/messaging';
 import { TimelineEventModel } from '../auditlog/models';
 
-import { Row, selectRows } from '../../query/selectRows';
+import { getSelectedRows, Row, selectRows } from '../../query/selectRows';
 
 import { QueryInfo } from '../../../public/QueryInfo';
 
@@ -87,52 +81,6 @@ export function getSampleTypeDetails(
 
 export function deleteSampleSet(rowId: number, containerPath?: string, auditUserComment?: string): Promise<void> {
     return deleteEntityType('deleteSampleTypes', rowId, containerPath, auditUserComment);
-}
-
-/**
- * Fetches an OrderedMap of Sample Type rows specified by a schemaQuery and collection of filters. This data
- * is mapped via the sampleColumn to make it compatible with editable grid data.
- * @param schemaQuery SchemaQuery which sources the request for rows
- * @param sampleColumn A QueryColumn used to map fieldKey, displayColumn, and keyColumn data
- * @param filterArray A collection of filters used when requesting rows
- * @param displayValueKey Column name containing grid display value of Sample Type
- * @param valueKey Column name containing grid value of Sample Type
- * @param containerPath The container path where the query will be made.
- */
-export async function fetchSamples(
-    schemaQuery: SchemaQuery,
-    sampleColumn: QueryColumn,
-    filterArray: Filter.IFilter[],
-    displayValueKey: string,
-    valueKey: string,
-    containerPath?: string
-): Promise<OrderedMap<any, any>> {
-    const response = await selectRowsDeprecated({
-        schemaName: schemaQuery.schemaName,
-        queryName: schemaQuery.queryName,
-        viewName: schemaQuery.viewName,
-        columns: ['RowId', displayValueKey, valueKey],
-        filterArray,
-        containerPath,
-    });
-
-    const { key, models, orderedModels } = response;
-    const rows = models[key];
-    const data = OrderedMap<any, any>().asMutable();
-
-    orderedModels[key].forEach(id => {
-        data.setIn(
-            [id, sampleColumn.index],
-            List([
-                {
-                    displayValue: caseInsensitive(rows[id], displayValueKey)?.value,
-                    value: caseInsensitive(rows[id], valueKey)?.value,
-                },
-            ])
-        );
-    });
-
-    return data.asImmutable();
 }
 
 export async function getGroupedSampleDomainFields(sampleType: string): Promise<GroupedSampleFields> {
@@ -227,7 +175,7 @@ export async function getSampleColors(
     includeArchive = false,
     checkInUse = false,
     containerPath?: string,
-    includeSharedColors = true,
+    includeSharedColors = true
 ): Promise<SampleColorModel[]> {
     const response = await selectRows({
         columns: 'RowId,Label,Color,Archived,Container/Path',
@@ -339,31 +287,6 @@ export function updateColorSettings(
                 reject(response);
             }),
         });
-    });
-}
-
-// Used for samples and dataclasses
-export function getSelectionLineageData(
-    selections: Set<string>,
-    schema: string,
-    query: string,
-    viewName: string,
-    extraColumns: string[] = [],
-    sort: string | undefined
-): Promise<ISelectRowsResult> {
-    if (selections?.size === 0) return Promise.reject('No data is selected.');
-    const rowIds = Array.from(selections).map(s => parseInt(s, 10));
-
-    return selectRowsDeprecated({
-        columns: List.of('RowId', 'Name', 'LSID', 'Folder')
-            .concat(ParentEntityLineageColumns)
-            .toArray()
-            .concat(extraColumns),
-        filterArray: [Filter.create('RowId', rowIds, Filter.Types.IN)],
-        queryName: query,
-        schemaName: schema,
-        sort,
-        viewName,
     });
 }
 
@@ -622,44 +545,34 @@ export async function getDefaultDiscardStatus(containerPath?: string): Promise<n
 
 /**
  * Gets the Set of Ids from selected rowIds based on supplied fieldKey which should be a Lookup
- * @param schemaName of selected rows
- * @param queryName of selected rows
- * @param selected rowIds to pull sampleIds for
+ * @param schemaQuery of selected rows
+ * @param selections rowIds to pull sampleIds for
  * @param fieldKey field key for the Lookup
  * @param keyColumn the pkCol
  */
 export async function getLookupRowIdsFromSelection(
-    schemaName: string,
-    queryName: string,
-    selected: any[],
+    schemaQuery: SchemaQuery,
+    selections: Iterable<number | string>,
     fieldKey: string,
     keyColumn = 'RowId'
 ): Promise<number[]> {
-    const sampleIds = new Set<number>();
+    if (!fieldKey || !selections) return [];
 
-    if (fieldKey) {
-        const rowIdFieldKey = `${fieldKey}/RowId`; // Pull the rowId of the lookup
-        const columns = [keyColumn, rowIdFieldKey].join(',');
-        const { data, dataIds } = await getSelectedDataDeprecated(
-            schemaName,
-            queryName,
-            selected,
-            columns,
-            undefined,
-            undefined,
-            undefined,
-            keyColumn
-        ); // Include the RowId column to prevent warnings
-        if (data) {
-            const rows = data.toJS();
-            dataIds.forEach(rowId => {
-                const val = rows[rowId]?.[rowIdFieldKey]?.value;
-                if (val) {
-                    sampleIds.add(val);
-                }
-            });
+    const rowIdFieldKey = `${fieldKey}/RowId`; // Pull the rowId of the lookup
+    const result = await getSelectedRows({
+        columns: [keyColumn, rowIdFieldKey],
+        keyColumn,
+        schemaQuery,
+        selections,
+    });
+
+    const sampleIds = new Set<number>();
+    result.rows.forEach(row => {
+        const val = caseInsensitive(row, rowIdFieldKey)?.value;
+        if (val) {
+            sampleIds.add(val);
         }
-    }
+    });
 
     return Array.from(sampleIds);
 }

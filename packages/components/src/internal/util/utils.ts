@@ -31,6 +31,24 @@ export function caseInsensitive(obj: Record<string, any>, prop: string): any {
     return undefined;
 }
 
+const normalizeContainerPath = (path: string): string => '/' + path.split('/').filter(Boolean).join('/').toLowerCase();
+
+/**
+ * Key for caching a request by container: undefined for no container or the current container by path or id, since
+ * all three request the same container; otherwise the lowercased path with one leading slash and no trailing slash.
+ */
+export function getContainerCacheKey(containerIdOrPath?: string): string | undefined {
+    if (!containerIdOrPath) return undefined;
+
+    const { container } = getServerContext();
+    if (containerIdOrPath === container?.id) return undefined;
+
+    const key = normalizeContainerPath(containerIdOrPath);
+    if (container?.path && key === normalizeContainerPath(container.path)) return undefined;
+
+    return key;
+}
+
 /**
  * Returns a new string in which the first character of the given string is capitalized.  If
  * the value is, empty, undefined, or not a string returns the value.
@@ -210,10 +228,11 @@ export function valueIsEmpty(value: any): boolean {
  * may be empty or null.  If the field sets are different, the results returned will
  * be as if the values were present and the same as in one of the other rows.
  *
- * @param data Map between ids and a map of data for the ids (i.e, a row of data for that id)
+ * @param data the rows, each a Map of field keys to values
+ * @param fileFields file fields to return with url, displayValue and value instead of only the value
  */
 export function getCommonDataValues(
-    data: Map<any, any>,
+    data: Iterable<any, Map<string, any>>,
     fileFields?: string[]
 ): {
     fieldsInConflict: string[];

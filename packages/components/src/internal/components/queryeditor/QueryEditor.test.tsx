@@ -242,7 +242,7 @@ describe('QueryEditor', () => {
 
         const sqlPane = screen.getByText('Syntax error near "."').closest('.tab-pane');
         expect(screen.getByText('Unexpected element').closest('.tab-pane')).not.toBe(sqlPane);
-        expect(screen.queryByRole('button', { name: 'Something went wrong' })).not.toBeInTheDocument();
+        expect(screen.getByText('Something went wrong').closest('button')).toBeNull();
     });
 
     // The ExtJS editor's showErrors() jumped to errors[0] itself; the clickable list is additional. Two errors,

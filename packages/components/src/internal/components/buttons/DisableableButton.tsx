@@ -2,7 +2,7 @@
  * Copyright (c) 2021-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, memo, PropsWithChildren, useMemo } from 'react';
+import React, { FC, KeyboardEvent, memo, PropsWithChildren, useCallback, useId, useMemo } from 'react';
 
 import { createPortal } from 'react-dom';
 
@@ -20,9 +20,11 @@ interface Props extends PropsWithChildren {
 
 export const DisableableButton: FC<Props> = memo(props => {
     const { bsStyle = 'default', children, className = '', disabledMsg, onClick, placement = 'bottom', title } = props;
-    const { onMouseEnter, onMouseLeave, portalEl, show, targetRef } = useOverlayTriggerState<HTMLButtonElement>(
+    const disabled = disabledMsg !== undefined;
+    const messageId = useId();
+    const { onMouseEnter, onMouseLeave, portalEl, show, targetRef } = useOverlayTriggerState<HTMLSpanElement>(
         'disabled-button-overlay',
-        disabledMsg !== undefined,
+        disabled,
         false
     );
     const popover = useMemo(
@@ -33,21 +35,40 @@ export const DisableableButton: FC<Props> = memo(props => {
         ),
         [disabledMsg, placement, targetRef, title]
     );
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLSpanElement>) => {
+            if (event.key === 'Escape') onMouseLeave();
+        },
+        [onMouseLeave]
+    );
 
-    // Note: we use onPointerEnter/Leave so events propagate when the button is disabled
+    const button = (
+        <button className={`${className} btn btn-${bsStyle}`} disabled={disabled} onClick={onClick} type="button">
+            {children}
+        </button>
+    );
+
+    if (!disabled) return button;
+
+    // A disabled button can't take focus, so this wrapper takes it and carries the message for keyboard and screen reader users
     return (
-        <button
-            className={`${className} btn btn-${bsStyle}`}
-            disabled={disabledMsg !== undefined}
-            onClick={onClick}
+        <span
+            aria-describedby={messageId}
+            className="disabled-button-with-tooltip"
+            onBlur={onMouseLeave}
+            onFocus={onMouseEnter}
+            onKeyDown={onKeyDown}
             onPointerEnter={onMouseEnter}
             onPointerLeave={onMouseLeave}
             ref={targetRef}
-            type="button"
+            tabIndex={0}
         >
-            {children}
+            {button}
+            <span className="sr-only" id={messageId}>
+                {disabledMsg}
+            </span>
             {show && createPortal(popover, portalEl)}
-        </button>
+        </span>
     );
 });
 

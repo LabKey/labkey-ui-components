@@ -5,6 +5,7 @@
 import React from 'react';
 
 import { render } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
 import { DisableableButton } from './DisableableButton';
 
@@ -26,6 +27,35 @@ describe('DisableableButton', () => {
         );
 
         expect(document.querySelector('button').hasAttribute('disabled')).toEqual(true);
+    });
+
+    test('disabled message reaches keyboard and screen reader users', async () => {
+        render(<DisableableButton disabledMsg="An informative message">Add</DisableableButton>);
+        const wrapper = document.querySelector('.disabled-button-with-tooltip');
+        expect(document.getElementById(wrapper.getAttribute('aria-describedby'))).toHaveTextContent(
+            'An informative message'
+        );
+
+        await userEvent.tab();
+        expect(wrapper).toHaveFocus();
+        expect(document.querySelector('.popover')).toHaveTextContent('An informative message');
+
+        await userEvent.keyboard('{Escape}');
+        expect(document.querySelector('.popover')).toBeNull();
+
+        await userEvent.hover(document.querySelector('button'));
+        expect(document.querySelector('.popover')).toHaveTextContent('An informative message');
+        await userEvent.unhover(document.querySelector('button'));
+        expect(document.querySelector('.popover')).toBeNull();
+    });
+
+    test('enabled button has no wrapper', async () => {
+        const onClick = jest.fn();
+        render(<DisableableButton onClick={onClick}>Add</DisableableButton>);
+        expect(document.querySelector('.disabled-button-with-tooltip')).toBeNull();
+
+        await userEvent.click(document.querySelector('button'));
+        expect(onClick).toHaveBeenCalled();
     });
 
     test('With styles', () => {

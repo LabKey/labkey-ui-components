@@ -8,6 +8,7 @@ import { userEvent } from '@testing-library/user-event';
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
 
 import { SAMPLE_DOMAIN_DEFAULT_SYSTEM_FIELDS } from '../samples/constants';
+import { InferDomainResponse } from '../../../public/InferDomainResponse';
 
 import { DomainDesign } from './models';
 import DomainForm, { DomainFormImpl, DomainFormProps } from './DomainForm';
@@ -813,6 +814,47 @@ describe('DomainForm', () => {
             const response = await form.current.importFieldsFromJson(file);
             expect(response).toEqual({ success: false, msg: 'One field only.' });
             expect(onChange).not.toHaveBeenCalled();
+        });
+
+        async function renderImpl(domain: DomainDesign, maxFieldsMessage?: string) {
+            const onChange = jest.fn();
+            const form = createRef<DomainFormImpl>();
+            await act(async () => {
+                renderWithAppContext(
+                    <DomainFormImpl
+                        domain={domain}
+                        domainFormDisplayOptions={{ maxFields: 2, maxFieldsMessage }}
+                        onChange={onChange}
+                        ref={form}
+                    />
+                );
+            });
+            onChange.mockClear();
+            return { form, onChange };
+        }
+
+        test('rejects fields inferred from a file past the max', async () => {
+            const { form, onChange } = await renderImpl(DomainDesign.create({}), 'Two fields only.');
+            const response = InferDomainResponse.create({
+                fields: ['a', 'b', 'c'].map(name => ({ name, rangeURI: STRING_RANGE_URI })),
+            });
+            await act(async () => form.current.handleFilePreviewLoad(response, new File(['a,b,c'], 'fields.csv')));
+            expect(onChange).not.toHaveBeenCalled();
+            expect(document.body).toHaveTextContent('Two fields only.');
+        });
+
+        test('adding a field at the max does nothing', async () => {
+            const { form, onChange } = await renderImpl(twoFields);
+            await act(async () => form.current.applyAddField());
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        test('an empty message falls back to the default', async () => {
+            await renderImpl(twoFields, '');
+            const button = document.querySelector('.domain-toolbar-add-btn button');
+            expect(button).toBeDisabled();
+            await userEvent.hover(button);
+            expect(document.querySelector('.popover').textContent).toBe('At most 2 fields can be added.');
         });
     });
 });

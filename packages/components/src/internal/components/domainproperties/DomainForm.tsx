@@ -722,9 +722,11 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
     };
 
     applyAddField = (config?: Partial<IDomainField>): void => {
-        const { newFieldConfig } = this.props;
+        const { domain, newFieldConfig } = this.props;
+        if (this.getMaxFieldsMessage(domain.fields.size + 1)) return;
+
         const newConfig = Object.assign({}, config ? config : newFieldConfig, { propertyId: this.propertyIdCounter-- });
-        const newDomain = addDomainField(this.props.domain, newConfig);
+        const newDomain = addDomainField(domain, newConfig);
         this.onDomainChange(newDomain, true);
         this.setState({ selectAll: false, visibleFieldsCount: getVisibleFieldCount(newDomain) }, this.collapseRow);
     };
@@ -1005,7 +1007,7 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
     getMaxFieldsMessage = (fieldCount: number): string | undefined => {
         const { maxFields, maxFieldsMessage } = this.props.domainFormDisplayOptions ?? {};
         if (maxFields === undefined || fieldCount <= maxFields) return undefined;
-        return maxFieldsMessage ?? `At most ${maxFields.toLocaleString()} fields can be added.`;
+        return maxFieldsMessage || `At most ${maxFields.toLocaleString()} fields can be added.`;
     };
 
     shouldShowImportExport(): boolean {
@@ -1036,6 +1038,8 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
                 filePreviewMsg:
                     'The selected file contains only fields that will be created by default. Please remove the file and try uploading a new one.',
             });
+        } else if (this.getMaxFieldsMessage(fields.size)) {
+            this.setState({ filePreviewMsg: this.getMaxFieldsMessage(fields.size) });
         } else {
             // if the DomainForm usage wants to show the file preview and import data options, then set these state values
             if (setFileImportData) {

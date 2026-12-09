@@ -555,12 +555,19 @@ describe('QueryEditor preview', () => {
     // A failed preview must say why on the tab the user is looking at, not leave it blank. These are the one case
     // that must not jump to the source: that would undo the Execute the user just asked for.
     test('surfaces preview errors on the Preview Data tab', async () => {
-        renderEditor({ dataPreviewRenderer: errorPreview([{ line: 3, msg: 'Syntax error near "."', type: 'sql' }]) });
+        const { container } = renderEditor({
+            dataPreviewRenderer: errorPreview([{ line: 3, msg: 'Syntax error near "."', type: 'sql' }]),
+        });
         await ready();
 
         await userEvent.click(screen.getAllByRole('button', { name: 'Execute' })[0]);
 
-        await waitFor(() => expect(screen.getAllByText('Syntax error near "."').length).toBeGreaterThan(0));
+        // Scoped to each pane: the routing that puts preview errors here and nowhere else is the behaviour, and
+        // an unscoped getAllByText would pass just as well with them listed under the SQL editor.
+        const preview = within(container.querySelector('[id$="-pane-previewData"]') as HTMLElement);
+        const source = within(container.querySelector('[id$="-pane-sqlSource"]') as HTMLElement);
+        await waitFor(() => expect(preview.getByText('Syntax error near "."')).toBeInTheDocument());
+        expect(source.queryByText('Syntax error near "."')).toBeNull();
         expect(screen.getByRole('tab', { name: 'Preview Data' })).toHaveAttribute('aria-selected', 'true');
     });
 });

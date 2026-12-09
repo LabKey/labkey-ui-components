@@ -3,8 +3,7 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React, { ComponentProps } from 'react';
-
-import { render, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Filter } from '@labkey/api';
 
@@ -13,15 +12,15 @@ import { QueryInfo } from '../QueryInfo';
 import { QueryColumn } from '../QueryColumn';
 import { getTestAPIWrapper } from '../../internal/APIWrapper';
 import { getQueryTestAPIWrapper } from '../../internal/query/APIWrapper';
+import { renderWithAppContext } from '../../internal/test/reactTestLibraryHelpers';
 import { LoadingState } from '../LoadingState';
 
 import { makeTestQueryModel } from './testUtils';
 import { DEFAULT_MAX_COUNT, QueryModel } from './QueryModel';
-import { GridFilterModal } from './GridFilterModal';
+import { GridFilterModal, GridFilterModalProps } from './GridFilterModal';
 
 describe('GridFilterModal', () => {
-    const DEFAULT_PROPS = {
-        api: getTestAPIWrapper(jest.fn, {}),
+    const DEFAULT_PROPS: GridFilterModalProps = {
         initFilters: [],
         model: makeTestQueryModel(
             new SchemaQuery('schema', 'query', 'view'),
@@ -31,14 +30,14 @@ describe('GridFilterModal', () => {
         onCancel: jest.fn,
     };
 
-    test('default props', () => {
-        render(<GridFilterModal {...DEFAULT_PROPS} />);
-        expect(document.querySelector('.modal-title').textContent).toBe('Filter Query Title');
+    test('default props', async () => {
+        renderWithAppContext(<GridFilterModal {...DEFAULT_PROPS} />);
+        await waitFor(() => expect(document.querySelector('.modal-title')).toHaveTextContent('Filter Query Title'));
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
         expect(document.querySelectorAll('.filter-modal__col_fields')).toHaveLength(1);
         expect(document.querySelectorAll('button')).toHaveLength(3); // 2 in footer + close icon
-        expect(document.querySelectorAll('button')[1].hasAttribute('disabled')).toBe(false); // cancel
-        expect(document.querySelectorAll('button')[1].hasAttribute('disabled')).toBe(false); // apply
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
     });
 
     describe('the grid size and the default tab', () => {
@@ -78,7 +77,9 @@ describe('GridFilterModal', () => {
                     selectDistinctRows: jest.fn().mockResolvedValue({ values: [] }),
                 }),
             });
-            render(<GridFilterModal {...DEFAULT_PROPS} api={api} fields={[FACETED_FIELD]} model={model} />);
+            renderWithAppContext(<GridFilterModal {...DEFAULT_PROPS} fields={[FACETED_FIELD]} model={model} />, {
+                appContext: { api },
+            });
             await userEvent.click(
                 Array.from(document.querySelectorAll<HTMLElement>('button.list-group-item')).find(
                     button => button.textContent === 'Tube Color'
@@ -153,7 +154,7 @@ describe('GridFilterModal', () => {
         };
         const renderModal = (props: Partial<ComponentProps<typeof GridFilterModal>> = {}): jest.Mock => {
             const onApply = jest.fn();
-            render(
+            renderWithAppContext(
                 <GridFilterModal
                     {...DEFAULT_PROPS}
                     fieldKey="TubeType"

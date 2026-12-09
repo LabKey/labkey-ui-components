@@ -3,6 +3,7 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { fromJS, Map } from 'immutable';
+import { getServerContext } from '@labkey/api';
 
 import getDomainDetailsJSON from '../../test/data/dataclass-getDomainDetails.json';
 
@@ -14,6 +15,7 @@ import {
     findMissingValues,
     formatBytes,
     getCommonDataValues,
+    getContainerCacheKey,
     getDataStyling,
     getIconFontCls,
     getInvalidSampleAmountMessage,
@@ -47,18 +49,21 @@ import {
 } from './utils';
 
 describe('toLowerSafe', () => {
+    // Allows for testing with mixed parameter types
+    const toLowerSafeAny = (values: unknown[]): string[] => toLowerSafe(values as string[]);
+
     test('strings', () => {
         expect(toLowerSafe(['TEST ', ' Test', 'TeSt', 'test'])).toEqual(['test ', ' test', 'test', 'test']);
     });
 
     test('numbers', () => {
-        expect(toLowerSafe([1, 2, 3])).toEqual([]);
-        expect(toLowerSafe([1.0])).toEqual([]);
-        expect(toLowerSafe([1.0, 2])).toEqual([]);
+        expect(toLowerSafeAny([1, 2, 3])).toEqual([]);
+        expect(toLowerSafeAny([1.0])).toEqual([]);
+        expect(toLowerSafeAny([1.0, 2])).toEqual([]);
     });
 
     test('strings and numbers', () => {
-        expect(toLowerSafe([1, 2, 'TEST ', ' Test', 3.0, 4.4, 'TeSt', 'test'])).toEqual([
+        expect(toLowerSafeAny([1, 2, 'TEST ', ' Test', 3.0, 4.4, 'TeSt', 'test'])).toEqual([
             'test ',
             ' test',
             'test',
@@ -177,7 +182,7 @@ describe('unorderedEqual', () => {
         expect(unorderedEqual(['a'], ['b', 'a'])).toBe(false);
     });
 
-    test('same size but differnet elements', () => {
+    test('same size but different elements', () => {
         expect(unorderedEqual(['a', 'b'], ['b', 'c'])).toBe(false);
     });
 
@@ -1529,5 +1534,22 @@ describe('stringToHtmlId', () => {
     });
     test('preserved valid id', () => {
         expect(stringToHtmlId('my-id')).toBe('my-id');
+    });
+});
+
+describe('getContainerCacheKey', () => {
+    test('no container and the current container share one key', () => {
+        expect(getContainerCacheKey(undefined)).toBeUndefined();
+        expect(getContainerCacheKey('')).toBeUndefined();
+        expect(getContainerCacheKey(getServerContext().container.path)).toBeUndefined();
+        expect(getContainerCacheKey('defaulttestcontainer/')).toBeUndefined();
+        expect(getContainerCacheKey(getServerContext().container.id)).toBeUndefined();
+    });
+
+    test('other containers are keyed by normalized path', () => {
+        expect(getContainerCacheKey('/Other Project')).toBe('/other project');
+        expect(getContainerCacheKey('other project/')).toBe('/other project');
+        expect(getContainerCacheKey('/DefaultTestContainer/Sub')).toBe('/defaulttestcontainer/sub');
+        expect(getContainerCacheKey('/')).toBe('/');
     });
 });

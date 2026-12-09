@@ -98,11 +98,11 @@ export const QueryPropertiesPanel: FC<QueryPropertiesPanelProps> = memo(props =>
                                 type="checkbox"
                             />
                             Hidden from users
-                            <LabelHelpTip title="Hidden from users">
-                                Hides the query from the schema browser and from query pickers. It can still be used by
-                                name in SQL and by anything that already refers to it.
-                            </LabelHelpTip>
                         </label>
+                        <LabelHelpTip title="Hidden from users">
+                            Hides the query from the schema browser and from query pickers. It can still be used by
+                            name in SQL and by anything that already refers to it.
+                        </LabelHelpTip>
                     </div>
                 </div>
             </div>

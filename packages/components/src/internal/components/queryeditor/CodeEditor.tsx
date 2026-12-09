@@ -39,12 +39,18 @@ function languageExtension(mode: CodeEditorMode): Extension {
     return mode === 'sql' ? sql({ dialect: PostgreSQL }) : xml();
 }
 
-/**
- * readOnly alone still leaves the content editable in the DOM, which lets a screen reader offer to type into an
- * editor that silently discards the keystrokes. editable drops contenteditable; both are needed.
- */
 function readOnlyExtension(readOnly: boolean): Extension {
-    return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
+    return EditorState.readOnly.of(readOnly);
+}
+
+function contentAttributesExtension(ariaLabel: string, invalid: boolean, errorMessageId: string): Extension {
+    const attributes: Record<string, string> = {};
+    if (ariaLabel) attributes['aria-label'] = ariaLabel;
+    if (invalid) {
+        attributes['aria-invalid'] = 'true';
+        if (errorMessageId) attributes['aria-errormessage'] = errorMessageId;
+    }
+    return EditorView.contentAttributes.of(attributes);
 }
 
 export interface CodeEditorHandle {
@@ -57,8 +63,12 @@ export interface CodeEditorHandle {
 }
 
 interface CodeEditorProps {
+    /** The id of the element listing this editor's parse errors; announced only while invalid is set. */
+    ariaErrorMessageId?: string;
     'aria-label'?: string;
     editorId: string;
+    /** Marks the content aria-invalid, for the parse errors listed under the editor. */
+    invalid?: boolean;
     /** Receives the imperative handle; the owner calls select() on it to jump to a parse error. */
     handleRef?: React.MutableRefObject<CodeEditorHandle>;
     mode: CodeEditorMode;
@@ -68,16 +78,31 @@ interface CodeEditorProps {
 }
 
 export const CodeEditor: FC<CodeEditorProps> = memo(props => {
-    const { 'aria-label': ariaLabel, editorId, handleRef, mode, onChange, readOnly = false, value } = props;
+    const {
+        ariaErrorMessageId,
+        'aria-label': ariaLabel,
+        editorId,
+        handleRef,
+        invalid = false,
+        mode,
+        onChange,
+        readOnly = false,
+        value,
+    } = props;
     const hostRef = useRef<HTMLDivElement>(null);
     const viewRef = useRef<EditorView>(undefined);
     const readOnlyRef = useRef(new Compartment());
+    const contentAttributesRef = useRef(new Compartment());
     // Latest props read from inside CodeMirror callbacks and from the mount effect. Kept in refs so neither a new
     // onChange identity nor a value change tears down and rebuilds the EditorView.
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
     const ariaLabelRef = useRef(ariaLabel);
     ariaLabelRef.current = ariaLabel;
+    const invalidRef = useRef(invalid);
+    invalidRef.current = invalid;
+    const ariaErrorMessageIdRef = useRef(ariaErrorMessageId);
+    ariaErrorMessageIdRef.current = ariaErrorMessageId;
     const valueRef = useRef(value);
     valueRef.current = value;
     const readOnlyPropRef = useRef(readOnly);
@@ -103,7 +128,13 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
                     syntaxHighlighting(classHighlighter),
                     // CodeMirror renders its own role="textbox" element inside the host div, and that is what
                     // assistive technology lands on; a label on the wrapper is not exposed as its name.
-                    EditorView.contentAttributes.of(ariaLabelRef.current ? { 'aria-label': ariaLabelRef.current } : {}),
+                    contentAttributesRef.current.of(
+                        contentAttributesExtension(
+                            ariaLabelRef.current,
+                            invalidRef.current,
+                            ariaErrorMessageIdRef.current
+                        )
+                    ),
                     EditorView.lineWrapping,
                     compartment.of(readOnlyExtension(readOnlyPropRef.current)),
                     EditorView.updateListener.of(update => {
@@ -151,6 +182,14 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
             effects: readOnlyRef.current.reconfigure(readOnlyExtension(readOnly)),
         });
     }, [readOnly]);
+
+    useEffect(() => {
+        viewRef.current?.dispatch({
+            effects: contentAttributesRef.current.reconfigure(
+                contentAttributesExtension(ariaLabel, invalid, ariaErrorMessageId)
+            ),
+        });
+    }, [ariaErrorMessageId, ariaLabel, invalid]);
 
     useEffect(() => {
         if (!handleRef) return;

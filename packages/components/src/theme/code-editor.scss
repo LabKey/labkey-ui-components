@@ -22,6 +22,7 @@
 
     .cm-activeLineGutter {
         background-color: $blue-icon-background;
+        color: $text-color;
     }
 
     // Token colors, matching the CodeMirror 4 default theme the ExtJS editor shipped with. Only the classes the SQL

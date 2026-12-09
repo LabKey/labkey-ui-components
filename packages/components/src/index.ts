@@ -1960,7 +1960,7 @@ export type { PaginationData } from './internal/components/pagination/Pagination
 export type { UserLimitSettings } from './internal/components/permissions/actions';
 export type { PicklistDeletionData } from './internal/components/picklist/actions';
 export type { QueryEditorDefinition, QueryParseError } from './internal/components/queryeditor/models';
-export type { PreviewRendererProps, QueryEditorTab } from './internal/components/queryeditor/QueryEditor';
+export type { DataPreviewRendererProps, QueryEditorTab } from './internal/components/queryeditor/QueryEditor';
 export type { GroupedSampleDisplayColumns, SampleStorageData } from './internal/components/samples/actions';
 export type {
     EntityCreationTypeModel,

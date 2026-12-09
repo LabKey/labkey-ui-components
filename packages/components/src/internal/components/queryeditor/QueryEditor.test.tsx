@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { __setController, ActionURL } from '@labkey/api';
 
-import { PREVIEW_DATA_TAB, PreviewRendererProps, QueryEditor, XML_METADATA_TAB } from './QueryEditor';
+import { DataPreviewRendererProps, PREVIEW_DATA_TAB, QueryEditor, XML_METADATA_TAB } from './QueryEditor';
 import { getQueryEditorTestAPIWrapper, QueryEditorAPIWrapper } from './APIWrapper';
 import { QueryEditorDefinition } from './models';
 
@@ -47,6 +47,13 @@ function renderEditor(def: Partial<QueryEditorDefinition> = {}, loadError?: Erro
 
 function sqlEditorValue(): string {
     return window['LABKEY'].CodeMirror.queryText.getValue();
+}
+
+/** The text selected in the SQL editor, which is where a jump to a parse error lands. */
+function selectedText(): string {
+    const view = EditorView.findFromDOM(document.querySelector('.cm-editor'));
+    const { from, to } = view.state.selection.main;
+    return view.state.doc.sliceString(from, to);
 }
 
 describe('QueryEditor', () => {
@@ -106,13 +113,7 @@ describe('QueryEditor', () => {
             saveSourceQuery,
         });
         render(
-            <QueryEditor
-                api={api}
-                onCancel={jest.fn()}
-                onFinish={onFinish}
-                queryName="MyQuery"
-                schemaName="samples"
-            />
+            <QueryEditor api={api} onCancel={jest.fn()} onFinish={onFinish} queryName="MyQuery" schemaName="samples" />
         );
         await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
 
@@ -177,18 +178,64 @@ describe('QueryEditor', () => {
         );
     });
 
+    // Two errors, and the click is on the one the load-time jump did NOT take: with a single error the editor has
+    // already selected it before the click, so the assertion would hold even with no click handler at all.
     test('clicking a parse error selects it in the editor', async () => {
         renderEditor({
-            // The fixture SQL is one line, so the error references line 1.
-            parseErrors: [{ col: 25, errorStr: 'FROM', line: 1, msg: 'Unknown field', type: 'sql' }],
+            // The fixture SQL is one line, so both errors reference line 1.
+            parseErrors: [
+                { col: 0, errorStr: 'SELECT', line: 1, msg: 'Unknown table', type: 'sql' },
+                { col: 25, errorStr: 'FROM', line: 1, msg: 'Unknown field', type: 'sql' },
+            ],
         });
         await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+        await waitFor(() => expect(selectedText()).toBe('SELECT'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Go to Unknown field' }));
 
-        const view = EditorView.findFromDOM(document.querySelector('.cm-editor'));
-        const { from, to } = view.state.selection.main;
-        expect(view.state.doc.sliceString(from, to)).toBe('FROM');
+        await waitFor(() => expect(selectedText()).toBe('FROM'));
+    });
+
+    // The preview reports its errors on the Preview Data tab, where the SQL editor's pane is mounted but hidden:
+    // selecting into it without switching first can neither focus nor scroll, so the click does nothing visible.
+    test('clicking a preview error switches to SQL Source and selects it', async () => {
+        const Renderer: FC<DataPreviewRendererProps> = ({ onErrors }) => {
+            useEffect(() => {
+                onErrors([{ col: 25, errorStr: 'FROM', line: 1, msg: 'Unknown field', type: 'sql' }]);
+            }, [onErrors]);
+            return null;
+        };
+        const api = getQueryEditorTestAPIWrapper(jest.fn, {
+            getQueryEditorDefinition: jest.fn().mockResolvedValue(definition()),
+        });
+        render(
+            <QueryEditor
+                api={api}
+                dataPreviewRenderer={Renderer}
+                initialTab={PREVIEW_DATA_TAB}
+                onCancel={jest.fn()}
+                queryName="MyQuery"
+                schemaName="samples"
+            />
+        );
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Go to Unknown field' })).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole('button', { name: 'Go to Unknown field' }));
+
+        await waitFor(() =>
+            expect(screen.getByRole('tab', { name: /SQL Source/ })).toHaveAttribute('aria-selected', 'true')
+        );
+        await waitFor(() => expect(selectedText()).toBe('FROM'));
+    });
+
+    test('opening the Hidden help tip does not toggle the checkbox', async () => {
+        renderEditor({ hidden: false });
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+        const hidden = screen.getByLabelText('Hidden from users') as HTMLInputElement;
+
+        await userEvent.click(screen.getByTitle('Hidden from users'));
+
+        expect(hidden.checked).toBe(false);
     });
 
     test('renders an error with no location as plain text, not a button', async () => {
@@ -204,10 +251,35 @@ describe('QueryEditor', () => {
         expect(screen.queryByLabelText('SQL source')).not.toBeInTheDocument();
     });
 
-    test('renders only Cancel until the save path exists', async () => {
-        renderEditor();
+    test('offers only Cancel to a user who can edit neither the SQL nor the metadata', async () => {
+        renderEditor({ canDelete: false, canEdit: false, canEditMetadata: false, canEditSql: false });
         await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
         expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Save & Finish' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Delete Query' })).not.toBeInTheDocument();
+    });
+
+    // The save path is gated on canSave in the buttons; the shortcut has to honour the same gate or a read-only
+    // user can still post a save with nothing in it.
+    test('ignores Ctrl+S when the user cannot save', async () => {
+        const saveSourceQuery = jest.fn().mockResolvedValue({ success: true });
+        const api = getQueryEditorTestAPIWrapper(jest.fn, {
+            getQueryEditorDefinition: jest
+                .fn()
+                .mockResolvedValue(
+                    definition({ canDelete: false, canEdit: false, canEditMetadata: false, canEditSql: false })
+                ),
+            saveSourceQuery,
+        });
+        render(<QueryEditor api={api} onCancel={jest.fn()} queryName="MyQuery" schemaName="samples" />);
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        await userEvent.keyboard('{Control>}s{/Control}');
+
+        expect(saveSourceQuery).not.toHaveBeenCalled();
     });
 });
 
@@ -244,6 +316,47 @@ describe('QueryEditor save', () => {
         expect(saveSourceQuery).toHaveBeenCalledWith(
             expect.objectContaining({ queryName: 'MyQuery', queryText: 'SELECT 1', schemaName: 'samples' })
         );
+    });
+
+    // Renaming rewrites <table tableName=...> server-side. Keeping the XML the editor loaded would make the next
+    // save fail validation against a name the user never typed, with no way out but a page reload.
+    test('reloads the metadata after a rename, so the next save still validates', async () => {
+        const saveSourceQuery = jest.fn().mockResolvedValue({ name: 'RenamedQuery', success: true });
+        const getQueryEditorDefinition = jest
+            .fn()
+            .mockResolvedValueOnce(definition())
+            .mockResolvedValueOnce(
+                definition({ metadataText: '<tables><table tableName="RenamedQuery"/></tables>', name: 'RenamedQuery' })
+            );
+        const api = getQueryEditorTestAPIWrapper(jest.fn, { getQueryEditorDefinition, saveSourceQuery });
+        render(<QueryEditor api={api} onCancel={jest.fn()} queryName="MyQuery" schemaName="samples" />);
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        await userEvent.clear(screen.getByLabelText(/Name/));
+        await userEvent.type(screen.getByLabelText(/Name/), 'RenamedQuery');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() =>
+            expect(getQueryEditorDefinition).toHaveBeenLastCalledWith(
+                expect.objectContaining({ queryName: 'RenamedQuery' })
+            )
+        );
+        await waitFor(() =>
+            expect(window['LABKEY'].CodeMirror.metadataText.getValue()).toContain('tableName="RenamedQuery"')
+        );
+    });
+
+    test('does not reload the metadata when the save left the name alone', async () => {
+        const saveSourceQuery = jest.fn().mockResolvedValue({ name: 'MyQuery', success: true });
+        const getQueryEditorDefinition = jest.fn().mockResolvedValue(definition());
+        const api = getQueryEditorTestAPIWrapper(jest.fn, { getQueryEditorDefinition, saveSourceQuery });
+        render(<QueryEditor api={api} onCancel={jest.fn()} queryName="MyQuery" schemaName="samples" />);
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(screen.getByText('Saved')).toBeInTheDocument());
+        expect(getQueryEditorDefinition).toHaveBeenCalledTimes(1);
     });
 
     // The ExtJS editor cleared its save status after 5s; leaving it up forever is a regression, and the parse-error
@@ -491,7 +604,7 @@ describe('QueryEditor preview', () => {
     /** Records what the host was asked to render, so the tests assert on the contract rather than on a grid. */
     function previewSpy() {
         const runs: { metadataText: string; queryText: string; runId: number }[] = [];
-        const Renderer: FC<PreviewRendererProps> = ({ metadataText, queryText, runId }) => {
+        const Renderer: FC<DataPreviewRendererProps> = ({ metadataText, queryText, runId }) => {
             useEffect(() => {
                 runs.push({ metadataText, queryText, runId });
             }, [runId]);
@@ -501,7 +614,7 @@ describe('QueryEditor preview', () => {
     }
 
     function renderWithPreview(
-        Renderer: FC<PreviewRendererProps>,
+        Renderer: FC<DataPreviewRendererProps>,
         def: Partial<QueryEditorDefinition> = {},
         props: Record<string, unknown> = {}
     ) {
@@ -512,8 +625,8 @@ describe('QueryEditor preview', () => {
         return render(
             <QueryEditor
                 api={api}
+                dataPreviewRenderer={Renderer}
                 onCancel={jest.fn()}
-                previewRenderer={Renderer}
                 queryName="MyQuery"
                 schemaName="samples"
                 {...props}
@@ -619,7 +732,7 @@ describe('QueryEditor preview', () => {
 
     // A failed preview must say why on the tab the user is looking at, not leave it blank.
     test('surfaces preview errors on the Preview Data tab', async () => {
-        const Renderer: FC<PreviewRendererProps> = ({ onErrors }) => {
+        const Renderer: FC<DataPreviewRendererProps> = ({ onErrors }) => {
             useEffect(() => {
                 onErrors([{ line: 3, msg: 'Syntax error near "."', type: 'sql' }]);
             }, [onErrors]);
@@ -890,12 +1003,43 @@ describe('QueryEditor chrome', () => {
     });
 
     test('shows Edit Metadata on every tab when the host supplies a URL', async () => {
-        const { container } = renderChrome({ metadataEditUrl: '/labkey/query-metadataQuery.view' });
+        const { container } = renderChrome({
+            metadataEditUrl: (name: string) => `/labkey/query-metadataQuery.view?queryName=${name}`,
+        });
         await ready();
 
         const links = container.querySelectorAll('.query-editor__edit-metadata');
         expect(links).toHaveLength(3);
-        expect(links[0]).toHaveAttribute('href', '/labkey/query-metadataQuery.view');
+        expect(links[0]).toHaveAttribute('href', '/labkey/query-metadataQuery.view?queryName=MyQuery');
+    });
+
+    // The host builds this URL from a name it cannot refresh on its own, so a rename has to flow back into it or
+    // Edit Metadata points at a query that no longer exists.
+    test('rebuilds the Edit Metadata URL after a rename', async () => {
+        const saveSourceQuery = jest.fn().mockResolvedValue({ name: 'RenamedQuery', success: true });
+        const api = getQueryEditorTestAPIWrapper(jest.fn, {
+            getQueryEditorDefinition: jest.fn().mockResolvedValue(definition({ canEdit: true })),
+            saveSourceQuery,
+        });
+        const { container } = render(
+            <QueryEditor
+                api={api}
+                metadataEditUrl={(name: string) => `/labkey/query-metadataQuery.view?queryName=${name}`}
+                onCancel={jest.fn()}
+                queryName="MyQuery"
+                schemaName="samples"
+            />
+        );
+        await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() =>
+            expect(container.querySelector('.query-editor__edit-metadata')).toHaveAttribute(
+                'href',
+                '/labkey/query-metadataQuery.view?queryName=RenamedQuery'
+            )
+        );
     });
 
     test('omits Edit Metadata when the host has no metadata editor', async () => {
@@ -945,13 +1089,13 @@ describe('QueryEditor chrome', () => {
 
     test('Ctrl+Enter executes and shows Preview Data', async () => {
         const runs: number[] = [];
-        const Renderer: FC<PreviewRendererProps> = ({ runId }) => {
+        const Renderer: FC<DataPreviewRendererProps> = ({ runId }) => {
             useEffect(() => {
                 runs.push(runId);
             }, [runId]);
             return null;
         };
-        renderChrome({ previewRenderer: Renderer });
+        renderChrome({ dataPreviewRenderer: Renderer });
         await ready();
 
         await userEvent.click(screen.getByLabelText(/Name/));

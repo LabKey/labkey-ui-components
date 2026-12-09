@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { FC, KeyboardEvent, memo, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Alert } from '../base/Alert';
 import { LoadingSpinner } from '../base/LoadingSpinner';
@@ -40,7 +40,11 @@ const SOURCE_TAB_KEY = 'e';
 const SQL_EDITOR_ID = 'queryText';
 const METADATA_EDITOR_ID = 'metadataText';
 
-export interface PreviewRendererProps {
+/** Targets for each editor's aria-errormessage, so the error list is announced as that textbox's error. */
+const SQL_ERRORS_ID = 'query-editor-sql-errors';
+const XML_ERRORS_ID = 'query-editor-xml-errors';
+
+export interface DataPreviewRendererProps {
     definition: QueryEditorDefinition;
     metadataText: string;
     onErrors: (errors: QueryParseError[]) => void;
@@ -59,13 +63,17 @@ interface PreviewRun {
 interface QueryEditorProps {
     api?: QueryEditorAPIWrapper;
     containerPath?: string;
+    dataPreviewRenderer?: FC<DataPreviewRendererProps>;
     /**
      * Which tab to open on. The host decides, because the convention that selects it is the host's: LabKey Server
      * arrives from the metadata editor with a #metadata fragment.
      */
     initialTab?: QueryEditorTab;
-    /** Where "Edit Metadata" goes; omitted by hosts that have no metadata editor of their own. */
-    metadataEditUrl?: string;
+    /**
+     * Builds the "Edit Metadata" URL for the query's current name. A function rather than a string because a
+     * rename changes the name under the host, which only learns the new one from onFinish.
+     */
+    metadataEditUrl?: (queryName: string) => string;
     onCancel: () => void;
     /** Called after the query is deleted; the host decides where to go next. */
     onDeleted?: () => void;
@@ -76,7 +84,6 @@ interface QueryEditorProps {
     onDirtyChange?: (dirty: boolean) => void;
     /** Called after Save & Finish; the host decides where "finished" goes. */
     onFinish?: (queryName: string, executeUrl?: string) => void;
-    previewRenderer?: FC<PreviewRendererProps>;
     queryName: string;
     schemaName: string;
     /** False where the host already titles the page, as LabKey Server does from its nav trail. */
@@ -93,7 +100,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         onDeleted,
         onDirtyChange,
         onFinish,
-        previewRenderer: PreviewRenderer,
+        dataPreviewRenderer: DataPreviewRenderer,
         queryName,
         schemaName,
         showTitle = true,
@@ -115,6 +122,9 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     // The name the query is saved under, which a rename changes out from under the queryName prop.
     const [savedName, setSavedName] = useState<string>(queryName);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    // An error the user clicked, handled by an effect rather than inline: the jump has to switch tabs first, and a
+    // select() into a pane that is still hidden can neither focus nor scroll.
+    const [requestedError, setRequestedError] = useState<QueryParseError>(undefined);
 
     useEffect(() => {
         let cancelled = false;
@@ -286,13 +296,23 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                 }
 
                 const name = response.name ?? savedName;
+                const renamed = name !== savedName;
                 setSavedName(name);
                 setParseErrors(response.parseErrors ?? []);
                 setErrorSource('save');
                 setParseWarnings(response.parseWarnings ?? []);
                 setSaved(true);
                 markDirty(false);
-                if (finish) onFinish?.(name, definition.executeUrl);
+                if (finish) {
+                    onFinish?.(name, definition.executeUrl);
+                } else if (renamed) {
+                    // A rename rewrites <table tableName=...> server-side. Keeping the old XML here would fail the
+                    // next save against a name the user never typed, with no way out but a reload.
+                    const reloaded = await api.getQueryEditorDefinition({ containerPath, queryName: name, schemaName });
+                    setMetadataText(reloaded.metadataText ?? '');
+                    setDefinition(reloaded);
+                    setProperties(current => ({ ...current, name: reloaded.name }));
+                }
             } catch (e) {
                 setSaveError(resolveErrorMessage(e) ?? 'The query could not be saved.');
             } finally {
@@ -313,6 +333,8 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         ]
     );
 
+    const canSave = !!definition && (definition.canEdit || definition.canEditMetadata);
+
     const onSave = useCallback(() => {
         save(false);
     }, [save]);
@@ -324,7 +346,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     // Scoped to the editor rather than the document: these would otherwise intercept Ctrl+S and Ctrl+E anywhere
     // on the page, and Ctrl+E is a text-navigation binding on some platforms.
     const onKeyDown = useCallback(
-        (event: React.KeyboardEvent<HTMLDivElement>) => {
+        (event: KeyboardEvent<HTMLDivElement>) => {
             if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
             const key = event.key.toLowerCase();
 
@@ -333,13 +355,13 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                 onExecute();
             } else if (key === SAVE_KEY) {
                 event.preventDefault();
-                onSave();
+                if (canSave && !saving) onSave();
             } else if (key === SOURCE_TAB_KEY) {
                 event.preventDefault();
                 setActiveTab(SQL_SOURCE_TAB);
             }
         },
-        [onExecute, onSave]
+        [canSave, onExecute, onSave, saving]
     );
 
     const onDeleteClick = useCallback(() => setConfirmingDelete(true), []);
@@ -349,6 +371,25 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         markDirty(false);
         onDeleted?.();
     }, [markDirty, onDeleted]);
+
+    useEffect(() => {
+        if (!requestedError) return;
+
+        const tab = requestedError.type === 'xml' ? XML_METADATA_TAB : SQL_SOURCE_TAB;
+        // Selecting in a hidden pane cannot scroll it into view, so switch first and let this run again.
+        if (activeTab !== tab) {
+            setActiveTab(tab);
+            return;
+        }
+
+        const editorRef = requestedError.type === 'xml' ? metadataEditorRef : sqlEditorRef;
+        editorRef.current?.select(
+            requestedError.line,
+            requestedError.col ?? 0,
+            requestedError.errorStr?.length ?? 0
+        );
+        setRequestedError(undefined);
+    }, [activeTab, requestedError]);
 
     const previewErrors = useMemo(
         () => (errorSource === 'preview' ? parseErrors : EMPTY_ERRORS),
@@ -365,14 +406,14 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     if (!definition) return <LoadingSpinner />;
 
     const { canEdit, canEditMetadata, canEditSql, moduleName, moduleSqlDirectory, sqlEditable } = definition;
-    // Metadata is editable independently of the SQL, so a user who can only edit metadata still needs to save.
-    const canSave = canEdit || canEditMetadata;
     // isSqlEditable is a property of the query, canEdit of the user; the spec's banner distinguishes them.
     const sqlReadOnly = !canEditSql;
 
     return (
         <div aria-busy={saving} className="query-editor" onKeyDown={onKeyDown}>
-            <Alert role="alert">{saveError}</Alert>
+            <Alert className="query-editor__save-error" role="alert">
+                {saveError}
+            </Alert>
             {saved && parseErrors.length > 0 && <Alert role="alert">Saved with parse errors</Alert>}
             {saved && parseErrors.length === 0 && parseWarnings.length > 0 && (
                 <Alert bsStyle="warning" role="status">
@@ -432,26 +473,28 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                                     This query is not editable
                                 </Alert>
                             )}
-                            <EditorToolbar metadataEditUrl={metadataEditUrl} onExecute={onExecute} />
+                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
                             <CodeEditor
+                                ariaErrorMessageId={SQL_ERRORS_ID}
                                 aria-label="SQL source"
                                 editorId={SQL_EDITOR_ID}
                                 handleRef={sqlEditorRef}
+                                invalid={sqlErrors.length > 0}
                                 mode="sql"
                                 onChange={onQueryText}
                                 readOnly={sqlReadOnly}
                                 value={queryText}
                             />
-                            <QueryEditorErrors editorRef={sqlEditorRef} errors={sqlErrors} />
+                            <QueryEditorErrors errors={sqlErrors} id={SQL_ERRORS_ID} onSelect={setRequestedError} />
                         </Tab>
                         <Tab
                             eventKey={PREVIEW_DATA_TAB}
                             title={<TabTitle keys="Control+Enter" label="Preview Data" shortcut="Ctrl+Enter" />}
                         >
-                            <EditorToolbar metadataEditUrl={metadataEditUrl} />
-                            <QueryEditorErrors editorRef={sqlEditorRef} errors={previewErrors} />
-                            {PreviewRenderer && previewRun && (
-                                <PreviewRenderer
+                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} />
+                            <QueryEditorErrors errors={previewErrors} onSelect={setRequestedError} />
+                            {DataPreviewRenderer && previewRun && (
+                                <DataPreviewRenderer
                                     definition={definition}
                                     metadataText={previewRun.metadataText}
                                     onErrors={onPreviewErrors}
@@ -466,17 +509,19 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
                                     This query metadata is not editable
                                 </Alert>
                             )}
-                            <EditorToolbar metadataEditUrl={metadataEditUrl} onExecute={onExecute} />
+                            <EditorToolbar metadataEditUrl={metadataEditUrl?.(savedName)} onExecute={onExecute} />
                             <CodeEditor
+                                ariaErrorMessageId={XML_ERRORS_ID}
                                 aria-label="XML metadata"
                                 editorId={METADATA_EDITOR_ID}
                                 handleRef={metadataEditorRef}
+                                invalid={xmlErrors.length > 0}
                                 mode="xml"
                                 onChange={onMetadataText}
                                 readOnly={!canEditMetadata}
                                 value={metadataText}
                             />
-                            <QueryEditorErrors editorRef={metadataEditorRef} errors={xmlErrors} />
+                            <QueryEditorErrors errors={xmlErrors} id={XML_ERRORS_ID} onSelect={setRequestedError} />
                         </Tab>
                     </Tabs>
                 </div>
@@ -573,28 +618,30 @@ const EditorToolbar: FC<EditorToolbarProps> = memo(({ metadataEditUrl, onExecute
 EditorToolbar.displayName = 'EditorToolbar';
 
 interface QueryEditorErrorsProps {
-    editorRef: React.MutableRefObject<CodeEditorHandle>;
     errors: QueryParseError[];
+    id?: string;
+    /** Reports the clicked error up to the owner, which switches to its tab before selecting it. */
+    onSelect: (error: QueryParseError) => void;
 }
 
 // Error text comes from the server and is rendered as text, never as markup; the ExtJS editor built this list with
 // innerHTML.
-const QueryEditorErrors: FC<QueryEditorErrorsProps> = memo(({ editorRef, errors }) => {
+const QueryEditorErrors: FC<QueryEditorErrorsProps> = memo(({ errors, id, onSelect }) => {
     const onClick = useCallback(
-        (event: React.MouseEvent<HTMLButtonElement>) => {
+        (event: MouseEvent<HTMLButtonElement>) => {
             const error = errors[Number(event.currentTarget.dataset.index)];
-            if (error?.line) editorRef.current?.select(error.line, error.col ?? 0, error.errorStr?.length ?? 0);
+            if (error?.line) onSelect(error);
         },
-        [editorRef, errors]
+        [errors, onSelect]
     );
 
     if (!errors?.length) return null;
 
     return (
         <Alert className="query-editor__errors-alert">
-            <ul className="query-editor__errors">
+            <ul className="query-editor__errors" id={id}>
                 {errors.map((error, i) => (
-                    <li key={i}>
+                    <li key={`${error.type}-${error.line}-${error.col}-${error.msg}`}>
                         {error.line ? (
                             <button
                                 aria-label={`Go to ${error.msg}`}

@@ -133,6 +133,11 @@ describe('CodeEditor', () => {
             return view.state.doc.sliceString(from, to);
         }
 
+        function cursorOf(container: HTMLElement): { empty: boolean; head: number } {
+            const { empty, head } = EditorView.findFromDOM(container.querySelector('.cm-editor')).state.selection.main;
+            return { empty, head };
+        }
+
         function renderWithHandle(value: string) {
             const handleRef: React.MutableRefObject<CodeEditorHandle> = { current: undefined };
             const { container } = render(
@@ -151,6 +156,8 @@ describe('CodeEditor', () => {
             expect(selectionOf(container)).toBe('FROM');
         });
 
+        // Asserting an empty selection string would also hold for the editor's initial state, so this pins where
+        // the cursor landed: line 1 starts at offset 0, so column 7 is offset 7.
         test('places a cursor when there is no error text to size the selection', () => {
             const { container, handleRef } = renderWithHandle(SQL);
 
@@ -158,7 +165,7 @@ describe('CodeEditor', () => {
                 handleRef.current.select(1, 7, 0);
             });
 
-            expect(selectionOf(container)).toBe('');
+            expect(cursorOf(container)).toEqual({ empty: true, head: 7 });
         });
 
         // Line and column come from the server and can outlive the edit they described.
@@ -180,6 +187,38 @@ describe('CodeEditor', () => {
             });
             expect(selectionOf(container)).toBe('SELECT');
         });
+    });
+
+    // editable.of(false) would drop contenteditable, and with it the content's only tab stop, so a read-only
+    // query longer than the pane could not be reached or scrolled by keyboard.
+    test('keeps a read-only editor focusable', () => {
+        render(<CodeEditor aria-label="SQL source" editorId={EDITOR_ID} mode="sql" readOnly value={SQL} />);
+
+        const content = screen.getByLabelText('SQL source');
+        expect(content).toHaveAttribute('contenteditable', 'true');
+        expect(content).toHaveAttribute('aria-readonly', 'true');
+    });
+
+    test('associates the error list with the content while invalid', () => {
+        const { rerender } = render(
+            <CodeEditor aria-label="SQL source" editorId={EDITOR_ID} mode="sql" value={SQL} />
+        );
+        expect(screen.getByLabelText('SQL source')).not.toHaveAttribute('aria-invalid');
+
+        rerender(
+            <CodeEditor
+                ariaErrorMessageId="sql-errors"
+                aria-label="SQL source"
+                editorId={EDITOR_ID}
+                invalid
+                mode="sql"
+                value={SQL}
+            />
+        );
+
+        const content = screen.getByLabelText('SQL source');
+        expect(content).toHaveAttribute('aria-invalid', 'true');
+        expect(content).toHaveAttribute('aria-errormessage', 'sql-errors');
     });
 
     // The name has to land on CodeMirror's own role="textbox" element; on the wrapper it is not exposed as the

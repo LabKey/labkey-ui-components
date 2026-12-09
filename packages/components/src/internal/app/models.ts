@@ -8,14 +8,11 @@ import { ActionURL, getServerContext } from '@labkey/api';
 import { ComponentType } from 'react';
 
 import { Container } from '../components/base/models/Container';
-import { User } from '../components/base/models/User';
+import { getAppUser, User } from '../components/base/models/User';
 import { InjectedRouteLeaveProps } from '../util/RouteLeave';
 import { LabelsAPIWrapper } from '../components/labels/APIWrapper';
 
-const user = new User({
-    ...getServerContext().user,
-    permissionsList: getServerContext().container?.effectivePermissions ?? [],
-});
+const user = getAppUser();
 
 export class AppModel extends Record({
     container: new Container(getServerContext().container),
@@ -67,7 +64,7 @@ export type WorkflowNotificationSettings = ComponentType;
 
 interface FolderStorageSelectionProps extends InjectedRouteLeaveProps {
     container?: Container;
-    disabledTypesMap?: { [key: string]: number[] };
+    disabledTypesMap?: Record<string, number[]>;
     onSuccess?: () => void;
     updateDataTypeExclusions?: (dataType: any, exclusions: number[]) => void;
 }

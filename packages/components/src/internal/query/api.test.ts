@@ -3,7 +3,7 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { List } from 'immutable';
-import { Query } from '@labkey/api';
+import { getServerContext, Query } from '@labkey/api';
 
 import { TEST_FOLDER_CONTAINER, TEST_PROJECT_CONTAINER } from '../containerFixtures';
 
@@ -13,16 +13,25 @@ import {
 } from '../app/constants';
 
 import { ModuleContext } from '../components/base/ServerContext';
+import { SchemaQuery } from '../../public/SchemaQuery';
 
 import {
     getContainerFilter,
     getContainerFilterForFolder,
     getContainerFilterForLookups,
+    getQueryDetails,
     includesLookupColumns,
+    invalidateFullQueryDetailsCache,
+    invalidateQueryDetailsCache,
     isSelectRowMetadataRequired,
     Renderers,
     splitRowsByContainer,
 } from './api';
+
+jest.mock('@labkey/api', () => {
+    const actual = jest.requireActual('@labkey/api');
+    return { ...actual, Query: { ...actual.Query, getQueryDetails: jest.fn() } };
+});
 
 describe('api', () => {
     describe('applyDetailRenderer', () => {
@@ -189,5 +198,44 @@ describe('api', () => {
         expect(isSelectRowMetadataRequired(undefined, ['RowId'])).toBe(false);
         expect(isSelectRowMetadataRequired(undefined, ['RowId', 'Name'])).toBe(false);
         expect(isSelectRowMetadataRequired(undefined, ['RowId', 'Name', 'Some/Lookup'])).toBe(true);
+    });
+
+    describe('getQueryDetails cache', () => {
+        const schemaQuery = new SchemaQuery('samples', 'Blood');
+        const queryDetailsSpy = jest.mocked(Query.getQueryDetails);
+
+        beforeEach(() => {
+            invalidateFullQueryDetailsCache();
+            queryDetailsSpy.mockClear();
+        });
+
+        afterAll(() => {
+            invalidateFullQueryDetailsCache();
+        });
+
+        test('current container shares the no-path request', () => {
+            getQueryDetails({ schemaQuery });
+            getQueryDetails({ schemaQuery, containerPath: getServerContext().container.path });
+            getQueryDetails({ schemaQuery, containerPath: 'defaulttestcontainer/' });
+            getQueryDetails({ schemaQuery, containerPath: getServerContext().container.id });
+            expect(queryDetailsSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('other containers get their own request', () => {
+            getQueryDetails({ schemaQuery });
+            getQueryDetails({ schemaQuery, containerPath: '/Other Project' });
+            getQueryDetails({ schemaQuery, containerPath: 'other project/' });
+            getQueryDetails({ schemaQuery, containerPath: '/' });
+            expect(queryDetailsSpy).toHaveBeenCalledTimes(3);
+        });
+
+        test('invalidating the query clears every container', () => {
+            getQueryDetails({ schemaQuery, containerPath: getServerContext().container.path });
+            getQueryDetails({ schemaQuery, containerPath: '/Other Project' });
+            invalidateQueryDetailsCache(schemaQuery);
+            getQueryDetails({ schemaQuery });
+            getQueryDetails({ schemaQuery, containerPath: '/Other Project' });
+            expect(queryDetailsSpy).toHaveBeenCalledTimes(4);
+        });
     });
 });

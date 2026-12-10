@@ -38,3 +38,5 @@ export const useParams = () => params;
 let pathMatch = {};
 export const __setMatch = (mockPathMatch: Record<string, string>) => pathMatch = mockPathMatch;
 export const useMatch = () => pathMatch;
+
+export const useMatches = jest.fn();

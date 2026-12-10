@@ -5,6 +5,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { UIMatch, useMatches } from 'react-router';
 
 import { AssistantButton, AssistantPanel } from './AssistantPanel';
 import { getLabKeyAssistantTestAPIWrapper, LabKeyAssistantAPIWrapper } from './api';
@@ -221,6 +222,27 @@ describe('AssistantPanel', () => {
 
         await waitFor(() => expect(labKeyAssistant).toHaveBeenCalledTimes(2));
         expect(labKeyAssistant.mock.calls[1][0].conversationId).toBe(CONVERSATION_ID);
+    });
+
+    test('sends the page context key with each prompt', async () => {
+        jest.mocked(getSavedConversationId).mockResolvedValue(undefined);
+        jest.mocked(useMatches).mockReturnValue([{ handle: { appPath: 'samples.$sampletype' } } as UIMatch]);
+        const labKeyAssistant = jest
+            .fn()
+            .mockResolvedValue({ conversationId: CONVERSATION_ID, segments: [], success: true });
+        try {
+            renderPanel({ labKeyAssistant });
+            await screen.findByText('How can I help?');
+
+            await userEvent.type(screen.getByLabelText('LabKey Assistant Prompt'), 'Hello{Enter}');
+
+            await waitFor(() => expect(labKeyAssistant).toHaveBeenCalledTimes(1));
+            expect(labKeyAssistant.mock.calls[0][0].additionalContext).toEqual({
+                'page-samplemanager-app-samples.$sampletype': null,
+            });
+        } finally {
+            jest.mocked(useMatches).mockReset();
+        }
     });
 
     test('shows a generic error when an unsuccessful response has no error', async () => {

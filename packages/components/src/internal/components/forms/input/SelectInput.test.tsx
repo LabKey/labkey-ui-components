@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
 import { initOptions, SelectInputImpl, SelectInputImplProps } from './SelectInput';
 
@@ -140,6 +141,48 @@ describe('SelectInput', () => {
             rerender(<SelectInputImpl {...props} cacheKey={1} options={[]} />);
 
             expect(document.querySelectorAll('.select-input')).toHaveLength(1);
+        });
+    });
+
+    describe('maxSelection', () => {
+        const options = [
+            { label: 'A', value: 'a' },
+            { label: 'B', value: 'b' },
+            { label: 'C', value: 'c' },
+        ];
+
+        async function openMenu(value: string[], maxSelectionMessage?: string): Promise<void> {
+            render(
+                <SelectInputImpl
+                    {...defaultProps()}
+                    maxSelection={2}
+                    maxSelectionMessage={maxSelectionMessage}
+                    multiple
+                    options={options}
+                    value={value}
+                />
+            );
+            await userEvent.click(document.querySelector('.select-input__control'));
+        }
+
+        test('below the max', async () => {
+            await openMenu(['a']);
+            // the selected option isn't listed
+            expect(document.querySelectorAll('.select-input__option')).toHaveLength(2);
+            expect(document.querySelector('input.select-input__input')).not.toBeNull();
+        });
+
+        test.each([
+            ['custom message', 'Two only.', 'Two only.'],
+            ['default message', undefined, 'At most 2 values can be selected.'],
+        ])('at the max, %s', async (_, maxSelectionMessage, expected) => {
+            await openMenu(['a', 'b'], maxSelectionMessage);
+            expect(document.querySelectorAll('.select-input__option')).toHaveLength(0);
+            expect(document.querySelector('.select-input__menu-notice--no-options').textContent).toBe(expected);
+            // not searchable, so there's no text input to type into
+            expect(document.querySelector('input.select-input__input')).toBeNull();
+            // removal still works
+            expect(document.querySelectorAll('.select-input__multi-value__remove')).toHaveLength(2);
         });
     });
 

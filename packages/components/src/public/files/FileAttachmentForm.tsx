@@ -43,6 +43,8 @@ export interface FileAttachmentFormProps {
     isSubmitting?: boolean;
     label?: ReactNode;
     labelLong?: string;
+    maxFiles?: number;
+    maxFilesMessage?: string;
     onCancel?: () => void;
     onError?: (error: string) => void;
     onFileChange?: (files: Map<string, File>) => void;
@@ -346,6 +348,8 @@ export class FileAttachmentForm extends PureComponent<FileAttachmentFormProps, S
             initialFiles,
             label,
             labelLong,
+            maxFiles,
+            maxFilesMessage,
             showButtons,
             showLabel,
             showProgressBar,
@@ -375,6 +379,8 @@ export class FileAttachmentForm extends PureComponent<FileAttachmentFormProps, S
                                 initialFileNames={initialFileNames}
                                 initialFiles={initialFiles}
                                 labelLong={labelLong}
+                                maxFiles={maxFiles}
+                                maxFilesMessage={maxFilesMessage}
                                 ref={this.fileAttachmentContainerRef}
                                 sizeLimits={sizeLimits}
                                 sizeLimitsHelpText={sizeLimitsHelpText}

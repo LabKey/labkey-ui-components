@@ -42,6 +42,10 @@ interface Props {
     initialFileNames?: string[];
     initialFiles?: Record<string, File>;
     labelLong?: string;
+    /** At this many files the drop zone is disabled, and a selection that would go past it is rejected */
+    maxFiles?: number;
+    /** Shown in place of the drop zone label at maxFiles, and as the error for a selection past it */
+    maxFilesMessage?: string;
     // map between extension and SizeLimitProps.  Use "all" as the key for limits that apply to all formats.
     // "all" limits will be overridden by limits for a specific extension.
     sizeLimits?: Map<string, FileSizeLimitProps>;
@@ -336,8 +340,19 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
         }
     }
 
+    getMaxFilesMessage = (): string => {
+        const { maxFiles, maxFilesMessage } = this.props;
+        return maxFilesMessage ?? `At most ${maxFiles} files can be attached`;
+    };
+
     _handleFiles = (files: Record<string, File>): void => {
-        const { sizeLimits } = this.props;
+        const { maxFiles, sizeLimits } = this.props;
+
+        // a file with an attached file's name replaces it rather than adding one
+        if (maxFiles !== undefined && new Set([...this.state.fileNames, ...Object.keys(files)]).size > maxFiles) {
+            this.setState({ errorMsg: this.getMaxFilesMessage(), isHover: false });
+            return;
+        }
 
         const totalSizeLimit = sizeLimits?.get(ALL_FILES_LIMIT_KEY)?.totalSize;
         if (totalSizeLimit) {
@@ -420,12 +435,14 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
     };
 
     render(): React.ReactNode {
-        const { acceptedFormats, allowMultiple, index, compact, fileCountSuffix } = this.props;
+        const { acceptedFormats, allowMultiple, index, compact, fileCountSuffix, maxFiles } = this.props;
         const { fileNames, isHover, errorMsg, warningMsg } = this.state;
         const hideFileUpload = !allowMultiple && fileNames.length > 0;
+        const atMaxFiles = maxFiles !== undefined && fileNames.length >= maxFiles;
         const fileUploadText = 'fileUpload' + (index !== undefined ? index : '');
         const containerClassName = classNames('file-upload__container', {
             'file-upload__container--compact': compact,
+            'file-upload__container--disabled': atMaxFiles,
             hidden: hideFileUpload,
             block: !hideFileUpload,
         });
@@ -453,11 +470,12 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
                             })}
                             aria-hidden="true"
                         />
-                        {this.getLabelLong()}
+                        {atMaxFiles ? this.getMaxFilesMessage() : this.getLabelLong()}
                     </label>
                     <input
                         accept={acceptedFormats}
                         className="file-upload__input"
+                        disabled={atMaxFiles}
                         id={fileUploadText}
                         multiple={allowMultiple}
                         name={fileUploadText}

@@ -23,7 +23,8 @@ import { hasModule, isApp } from '../../app/utils';
 
 import { Modal } from '../../Modal';
 
-import { AddEntityButton } from '../buttons/AddEntityButton';
+import { AddEntityButton, AddEntityElement } from '../buttons/AddEntityButton';
+import { DisableableButton } from '../buttons/DisableableButton';
 
 import { Alert } from '../base/Alert';
 
@@ -94,7 +95,39 @@ import { SystemFields } from './SystemFields';
 import { DomainPropertiesAPIWrapper } from './APIWrapper';
 import { Collapsible } from './Collapsible';
 
+interface AddFieldButtonProps {
+    buttonClass: string;
+    containerClass: string;
+    disabledMsg?: string;
+    onClick: () => void;
+}
+
+const AddFieldButton: FC<AddFieldButtonProps> = memo(({ buttonClass, containerClass, disabledMsg, onClick }) => {
+    if (!disabledMsg) {
+        return (
+            <AddEntityButton
+                buttonClass={buttonClass}
+                containerClass={containerClass}
+                entity="Field"
+                onClick={onClick}
+            />
+        );
+    }
+
+    return (
+        <div className={containerClass}>
+            <div className={buttonClass}>
+                <DisableableButton className="container--action-button" disabledMsg={disabledMsg}>
+                    <AddEntityElement entity="Field" />
+                </DisableableButton>
+            </div>
+        </div>
+    );
+});
+AddFieldButton.displayName = 'AddFieldButton';
+
 interface DomainFormToolbarProps {
+    addFieldDisabledMessage?: string;
     disableExport: boolean;
     domainFormDisplayOptions?: IDomainFormDisplayOptions;
     domainIndex: number;
@@ -112,6 +145,7 @@ interface DomainFormToolbarProps {
 
 const DomainFormToolbar: FC<DomainFormToolbarProps> = memo(props => {
     const {
+        addFieldDisabledMessage,
         disableExport,
         domainFormDisplayOptions,
         domainIndex,
@@ -135,10 +169,10 @@ const DomainFormToolbar: FC<DomainFormToolbarProps> = memo(props => {
         <div className="row domain-field-toolbar">
             <div className="col-xs-4">
                 {!domainFormDisplayOptions?.hideAddFieldsButton && (
-                    <AddEntityButton
+                    <AddFieldButton
                         buttonClass="domain-toolbar-add-btn"
                         containerClass="container--toolbar-button"
-                        entity="Field"
+                        disabledMsg={addFieldDisabledMessage}
                         onClick={onAddField}
                     />
                 )}
@@ -688,9 +722,11 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
     };
 
     applyAddField = (config?: Partial<IDomainField>): void => {
-        const { newFieldConfig } = this.props;
+        const { domain, newFieldConfig } = this.props;
+        if (this.getMaxFieldsMessage(domain.fields.size + 1)) return;
+
         const newConfig = Object.assign({}, config ? config : newFieldConfig, { propertyId: this.propertyIdCounter-- });
-        const newDomain = addDomainField(this.props.domain, newConfig);
+        const newDomain = addDomainField(domain, newConfig);
         this.onDomainChange(newDomain, true);
         this.setState({ selectAll: false, visibleFieldsCount: getVisibleFieldCount(newDomain) }, this.collapseRow);
     };
@@ -913,10 +949,10 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
             return (
                 <div className="row domain-add-field-row">
                     <div className="col-xs-12">
-                        <AddEntityButton
+                        <AddFieldButton
                             buttonClass="domain-form-add-btn"
                             containerClass="pull-right"
-                            entity="Field"
+                            disabledMsg={this.getMaxFieldsMessage(domain.fields.size + 1)}
                             onClick={this.onAddField}
                         />
                     </div>
@@ -967,6 +1003,13 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
         return !domainFormDisplayOptions?.hideInferFromFile && domain.fields.size === 0;
     }
 
+    // The maxFields message when fieldCount would be more than maxFields allows, otherwise undefined
+    getMaxFieldsMessage = (fieldCount: number): string | undefined => {
+        const { maxFields, maxFieldsMessage } = this.props.domainFormDisplayOptions ?? {};
+        if (maxFields === undefined || fieldCount <= maxFields) return undefined;
+        return maxFieldsMessage || `At most ${maxFields.toLocaleString()} fields can be added.`;
+    };
+
     shouldShowImportExport(): boolean {
         return !this.props.domainFormDisplayOptions?.hideImportExport;
     }
@@ -995,6 +1038,8 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
                 filePreviewMsg:
                     'The selected file contains only fields that will be created by default. Please remove the file and try uploading a new one.',
             });
+        } else if (this.getMaxFieldsMessage(fields.size)) {
+            this.setState({ filePreviewMsg: this.getMaxFieldsMessage(fields.size) });
         } else {
             // if the DomainForm usage wants to show the file preview and import data options, then set these state values
             if (setFileImportData) {
@@ -1037,6 +1082,9 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
                         return resolve(response);
                     } else {
                         const tsFields = response.fields;
+                        const maxFieldsMessage = this.getMaxFieldsMessage(domain.fields.size + tsFields.size);
+                        if (maxFieldsMessage) return resolve({ success: false, msg: maxFieldsMessage });
+
                         const mergedFields = await mergeDomainFields(domain, tsFields);
                         onChange?.(mergedFields, true);
                         resolve({ success: true });
@@ -1382,6 +1430,7 @@ export class DomainFormImpl extends React.PureComponent<DomainFormProps, State> 
 
                                     {showToolbar && (
                                         <DomainFormToolbar
+                                            addFieldDisabledMessage={this.getMaxFieldsMessage(fields.size + 1)}
                                             disableExport={disableExport}
                                             domainFormDisplayOptions={domainFormDisplayOptions}
                                             domainIndex={domainIndex}

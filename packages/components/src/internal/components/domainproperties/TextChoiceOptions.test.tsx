@@ -249,7 +249,7 @@ describe('TextChoiceOptions', () => {
         );
 
         await userEvent.hover(document.querySelector('.choices-list__locked'));
-        expect(screen.getByText(/one or more usages are for read-only items/)).toBeInTheDocument();
+        expect(document.querySelector('.popover')).toHaveTextContent(/one or more usages are for read-only items/);
         expect(screen.queryByText(/Renaming in-use values is not supported/)).not.toBeInTheDocument();
     });
 
@@ -265,7 +265,7 @@ describe('TextChoiceOptions', () => {
         validate(false, 2, 1);
 
         await userEvent.hover(document.querySelector('.choices-list__locked'));
-        expect(screen.getByText(/Renaming in-use values is not supported/)).toBeInTheDocument();
+        expect(document.querySelector('.popover')).toHaveTextContent(/Renaming in-use values is not supported/);
         expect(screen.queryByText(/one or more usages are for read-only items/)).not.toBeInTheDocument();
 
         // value not in use is still editable

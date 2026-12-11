@@ -50,4 +50,19 @@ describe('LabelHelpTip', () => {
         const requiredElement = screen.getByText('This field is required.');
         expect(requiredElement).toBeInTheDocument();
     });
+
+    test('focusable opens on focus and is named by its content', async () => {
+        render(
+            <LabelHelpTip focusable title="Units">
+                <div className="test-content">Units that hold samples</div>
+            </LabelHelpTip>
+        );
+
+        expect(document.getElementById('label-help-tip-popover')).toBeNull();
+        await userEvent.tab();
+
+        const target = screen.getByRole('img', { name: 'Units. Units that hold samples' });
+        expect(target).toHaveFocus();
+        expect(document.getElementById('label-help-tip-popover')).toHaveTextContent('Units that hold samples');
+    });
 });

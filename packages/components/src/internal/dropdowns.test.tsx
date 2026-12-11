@@ -4,9 +4,9 @@
  */
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
-import { DropdownMenu } from './dropdowns';
+import { DropdownMenu, MenuLoadingItem } from './dropdowns';
 
 describe('DropdownMenu', () => {
     test('default props', () => {
@@ -44,5 +44,21 @@ describe('DropdownMenu', () => {
         expect(document.querySelectorAll('.test-class')).toHaveLength(1);
         expect(document.querySelectorAll('.dropdown-menu-right')).toHaveLength(1);
         expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+    });
+});
+
+describe('MenuLoadingItem', () => {
+    test('is a disabled menu item that is not a tab stop', () => {
+        render(
+            <ul role="menu">
+                <MenuLoadingItem msg="Loading plates..." />
+            </ul>
+        );
+
+        const item = screen.getByRole('menuitem');
+        expect(item).toHaveAttribute('aria-disabled', 'true');
+        expect(item).not.toHaveAttribute('tabindex');
+        expect(item).toHaveTextContent('Loading plates...');
+        expect(item.closest('a')).toBeNull();
     });
 });

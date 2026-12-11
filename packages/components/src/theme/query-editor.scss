@@ -48,6 +48,12 @@
         margin-left: auto;
     }
 
+    // Without containment the grid's width still sets the page's flex column min-width, so overflow alone won't scroll.
+    .query-editor__results {
+        overflow-x: auto;
+        contain: inline-size;
+    }
+
     .code-editor .cm-editor {
         // Matches the 25-row textarea the ExtJS editor used.
         height: 420px;

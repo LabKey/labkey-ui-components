@@ -66,7 +66,6 @@ export const QueryEditorServerAPIWrapper: QueryEditorAPIWrapper = {
 
         const response = await request<{ dependents: string[] }>({
             url: ActionURL.buildURL('query', 'getQueryDependents.api', containerPath),
-            method: 'GET',
             params: { queryName, schemaName },
             errorLogMsg: 'Failed to load what depends on the query',
         });
@@ -77,7 +76,6 @@ export const QueryEditorServerAPIWrapper: QueryEditorAPIWrapper = {
 
         return request<QueryEditorDefinition>({
             url: ActionURL.buildURL('query', 'getQueryEditorDefinition.api', containerPath),
-            method: 'GET',
             params: { queryName, schemaName },
             errorLogMsg: 'Failed to load the query',
         });

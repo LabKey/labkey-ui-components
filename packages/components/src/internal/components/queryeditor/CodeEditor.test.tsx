@@ -15,26 +15,26 @@ function legacyInstance(editorId = EDITOR_ID): LegacyCodeMirrorInstance {
     return window['LABKEY']?.CodeMirror?.[editorId];
 }
 
+function editorView(container: ParentNode = document): EditorView {
+    return EditorView.findFromDOM(container.querySelector('.cm-editor'));
+}
+
 function editorText(): string {
     // CodeMirror renders each line as its own element, so textContent of the content node is the document with the
-    // line breaks stripped. Reading through the registered instance is both simpler and what Selenium does.
-    return legacyInstance().getValue();
+    // line breaks stripped.
+    return editorView().state.doc.toString();
 }
 
 describe('CodeEditor', () => {
-    afterEach(() => {
-        delete window['LABKEY'].CodeMirror;
-    });
-
     test('renders the value it is given', () => {
         render(<CodeEditor editorId={EDITOR_ID} mode="sql" value={SQL} />);
         expect(editorText()).toBe(SQL);
-        expect(legacyInstance().lineCount()).toBe(2);
     });
 
     test('registers and unregisters the legacy LABKEY.CodeMirror instance', () => {
         const { unmount } = render(<CodeEditor editorId={EDITOR_ID} mode="sql" value={SQL} />);
-        expect(legacyInstance()).toBeDefined();
+        expect(legacyInstance().getValue()).toBe(SQL);
+        expect(legacyInstance().lineCount()).toBe(2);
         unmount();
         expect(legacyInstance()).toBeUndefined();
     });
@@ -65,11 +65,11 @@ describe('CodeEditor', () => {
 
     test('does not rebuild the editor when only onChange identity changes', () => {
         const { rerender } = render(<CodeEditor editorId={EDITOR_ID} mode="sql" onChange={jest.fn()} value={SQL} />);
-        const first = legacyInstance();
+        const first = editorView();
 
         rerender(<CodeEditor editorId={EDITOR_ID} mode="sql" onChange={jest.fn()} value={SQL} />);
 
-        expect(legacyInstance()).toBe(first);
+        expect(editorView()).toBe(first);
     });
 
     test('readOnly marks the content read-only and reverts when cleared', () => {
@@ -121,13 +121,13 @@ describe('CodeEditor', () => {
 
     describe('select()', () => {
         function selectionOf(container: HTMLElement): string {
-            const view = EditorView.findFromDOM(container.querySelector('.cm-editor'));
-            const { from, to } = view.state.selection.main;
-            return view.state.doc.sliceString(from, to);
+            const { state } = editorView(container);
+            const { from, to } = state.selection.main;
+            return state.doc.sliceString(from, to);
         }
 
         function cursorOf(container: HTMLElement): { empty: boolean; head: number } {
-            const { empty, head } = EditorView.findFromDOM(container.querySelector('.cm-editor')).state.selection.main;
+            const { empty, head } = editorView(container).state.selection.main;
             return { empty, head };
         }
 

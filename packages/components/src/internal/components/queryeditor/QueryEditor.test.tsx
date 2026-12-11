@@ -6,6 +6,7 @@ import React, { FC, useEffect } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
+// @ts-expect-error __setController exists only in the Jest mock (__mocks__/@labkey/api.ts), not the package's types
 import { __setController, ActionURL } from '@labkey/api';
 
 import { DataPreviewRendererProps, PREVIEW_DATA_TAB, QueryEditor, XML_METADATA_TAB } from './QueryEditor';
@@ -76,13 +77,18 @@ async function ready() {
     await waitFor(() => expect(screen.getByLabelText('SQL source')).toBeInTheDocument());
 }
 
-function sqlEditorValue(): string {
-    return window['LABKEY'].CodeMirror.queryText.getValue();
+function editorView(editorId = 'queryText'): EditorView {
+    return EditorView.findFromDOM(document.querySelector(`[data-editor-id="${editorId}"] .cm-editor`));
+}
+
+function editorValue(editorId = 'queryText'): string {
+    return editorView(editorId).state.doc.toString();
 }
 
 function setSql(value: string): void {
+    const view = editorView();
     act(() => {
-        window['LABKEY'].CodeMirror.queryText.setValue(value);
+        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
     });
 }
 
@@ -92,9 +98,9 @@ async function clickSave(): Promise<void> {
 
 /** The text selected in the SQL editor, which is where a jump to a parse error lands. */
 function selectedText(): string {
-    const view = EditorView.findFromDOM(document.querySelector('.cm-editor'));
-    const { from, to } = view.state.selection.main;
-    return view.state.doc.sliceString(from, to);
+    const { state } = editorView();
+    const { from, to } = state.selection.main;
+    return state.doc.sliceString(from, to);
 }
 
 /** Records what the host was asked to render, so the tests assert on the contract rather than on a grid. */
@@ -121,17 +127,13 @@ function errorPreview(errors: QueryParseError[]): FC<DataPreviewRendererProps> {
     };
 }
 
-afterEach(() => {
-    delete window['LABKEY'].CodeMirror;
-});
-
 describe('QueryEditor', () => {
     test('loads the query and populates source, metadata and properties', async () => {
         renderEditor();
         await ready();
 
-        expect(sqlEditorValue()).toBe(SQL);
-        expect(window['LABKEY'].CodeMirror.metadataText.getValue()).toBe(XML);
+        expect(editorValue()).toBe(SQL);
+        expect(editorValue('metadataText')).toBe(XML);
         expect(screen.getByLabelText(/Name/).closest('input')).toHaveValue('MyQuery');
         expect(screen.getByRole('checkbox', { name: /Available in child folders/ })).toBeChecked();
         expect(screen.getByRole('checkbox', { name: /Hidden from users/ })).not.toBeChecked();
@@ -155,15 +157,15 @@ describe('QueryEditor', () => {
         expect(document.querySelector('.cm-content').getAttribute('aria-readonly')).toBe('true');
     });
 
-    // A query the server marks un-editable gets a different message: the limit is the query, not the user. The
-    // ExtJS editor explained a read-only pane in that pane. The top banner only fires when nothing is saveable,
-    // so a built-in table -- metadata editable, SQL not -- would otherwise show no reason at all.
+    // A query the server marks un-editable gets a different message: the limit is the query, not the user. The top
+    // banner only fires when nothing is savable, so a built-in table -- metadata editable, SQL not -- would otherwise
+    // show no reason at all.
     test('explains a read-only SQL pane on a query whose metadata is still editable', async () => {
         renderEditor({ def: { canEdit: false, canEditMetadata: true, canEditSql: false, sqlEditable: false } });
         await ready();
 
         expect(screen.getByText('This query is not editable')).toBeInTheDocument();
-        // Still saveable, so the page-level no-permission banner must not fire and Save must stay.
+        // Still savable, so the page-level no-permission banner must not fire and Save must stay.
         expect(screen.queryByText('You do not have permission to edit this query')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
     });
@@ -200,7 +202,7 @@ describe('QueryEditor', () => {
         expect(screen.queryByRole('button', { name: 'Delete Query' })).not.toBeInTheDocument();
     });
 
-    // The save path is gated on canSave in the buttons; the shortcut has to honour the same gate or a read-only
+    // The save path is gated on canSave in the buttons; the shortcut has to honor the same gate or a read-only
     // user can still post a save with nothing in it.
     test('ignores Ctrl+S when the user cannot save', async () => {
         const { api } = renderEditor({ def: { canEdit: false, canEditMetadata: false, canEditSql: false } });
@@ -245,9 +247,8 @@ describe('QueryEditor', () => {
         expect(screen.getByText('Something went wrong').closest('button')).toBeNull();
     });
 
-    // The ExtJS editor's showErrors() jumped to errors[0] itself; the clickable list is additional. Two errors,
-    // so the click lands on the one the load-time jump did not take -- with a single error the editor has
-    // already selected it, and the assertion would hold with no click handler at all.
+    // Two errors, so the click lands on the one the load-time jump did not take -- with a single error the editor
+    // has already selected it, and the assertion would hold with no click handler at all.
     test('selects the first error on open, and a clicked one on demand', async () => {
         renderEditor({
             // The fixture SQL is one line, so both errors reference line 1.
@@ -279,8 +280,8 @@ describe('QueryEditor', () => {
         );
     });
 
-    // The ExtJS jump is a default, not an override: #metadata and #data say where the user chose to land, and a
-    // parse error in the SQL must not bounce them off that tab before they have seen it.
+    // The jump to the first error is a default, not an override: #metadata and #data say where the user chose to
+    // land, and a parse error in the SQL must not bounce them off that tab before they have seen it.
     test('keeps the tab the host asked for when the loaded query has a parse error', async () => {
         renderEditor({ def: { parseErrors: [FROM_ERROR] }, initialTab: XML_METADATA_TAB });
         await waitFor(() => expect(screen.getByLabelText('XML metadata')).toBeInTheDocument());
@@ -337,7 +338,7 @@ describe('QueryEditor save', () => {
         });
         const props = { api, onCancel: jest.fn(), onDirtyChange, schemaName: 'samples' };
         const { rerender } = render(<QueryEditor {...props} queryName="QueryA" />);
-        await waitFor(() => expect(sqlEditorValue()).toBe("SELECT 'QueryA'"));
+        await waitFor(() => expect(editorValue()).toBe("SELECT 'QueryA'"));
 
         // Save to raise the banner, then edit again so the editor is dirty with the banner still up.
         await clickSave();
@@ -349,7 +350,7 @@ describe('QueryEditor save', () => {
 
         // Assert only once QueryB has rendered: while the definition is loading the whole editor is a spinner,
         // so a banner check before that would pass no matter what the state held.
-        await waitFor(() => expect(sqlEditorValue()).toBe("SELECT 'QueryB'"));
+        await waitFor(() => expect(editorValue()).toBe("SELECT 'QueryB'"));
         expect(screen.queryByText('Saved')).not.toBeInTheDocument();
         expect(onDirtyChange).toHaveBeenLastCalledWith(false);
 
@@ -379,16 +380,13 @@ describe('QueryEditor save', () => {
                 expect.objectContaining({ queryName: 'RenamedQuery' })
             )
         );
-        await waitFor(() =>
-            expect(window['LABKEY'].CodeMirror.metadataText.getValue()).toContain('tableName="RenamedQuery"')
-        );
+        await waitFor(() => expect(editorValue('metadataText')).toContain('tableName="RenamedQuery"'));
         // The next save has to go to the new name, not the one the editor mounted with.
         await clickSave();
         expect(api.saveSourceQuery).toHaveBeenLastCalledWith(expect.objectContaining({ queryName: 'RenamedQuery' }));
     });
 
-    // The ExtJS editor cleared its save status after 5s; leaving it up forever is a regression, and the
-    // parse-error list under the code is separate and must survive.
+    // The parse-error list under the code is separate from the banner and must outlive it.
     test('clears the saved banner after five seconds, leaving the error list', async () => {
         jest.useFakeTimers();
         const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -518,7 +516,6 @@ describe('QueryEditor preview', () => {
         expect(screen.getByRole('tab', { name: 'Preview Data' })).toHaveAttribute('aria-selected', 'true');
     });
 
-    // The ExtJS editor skipped the round trip unless an editor was dirty; switching tabs should not re-query.
     test('re-runs on switching to Preview Data only when the query changed', async () => {
         const { Renderer, runs } = previewSpy();
         renderEditor({ dataPreviewRenderer: Renderer });
@@ -762,13 +759,13 @@ describe('QueryEditor chrome', () => {
         const { Renderer, runs } = previewSpy();
         renderEditor({ dataPreviewRenderer: Renderer });
         await ready();
-        const before = sqlEditorValue();
+        const before = editorValue();
 
         await userEvent.click(screen.getByLabelText('SQL source'));
         await userEvent.keyboard('{Control>}{Enter}{/Control}');
 
         await waitFor(() => expect(runs).toHaveLength(1));
-        expect(sqlEditorValue()).toBe(before);
+        expect(editorValue()).toBe(before);
         expect(screen.getByRole('tab', { name: /Preview Data/ })).toHaveAttribute('aria-selected', 'true');
     });
 

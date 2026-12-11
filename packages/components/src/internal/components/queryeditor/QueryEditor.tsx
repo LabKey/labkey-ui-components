@@ -29,14 +29,11 @@ export type QueryEditorTab = typeof PREVIEW_DATA_TAB | typeof SQL_SOURCE_TAB | t
 /** A stable empty array, so the memoized error splits don't produce a new reference each render. */
 const EMPTY_ERRORS: QueryParseError[] = [];
 
-/** The ExtJS editor cleared its save status after five seconds: setStatus(msg, autoClear) deferred clearStatus. */
 const SAVED_BANNER_TIMEOUT_MS = 5000;
 
-/** Shortcut keys, matching the ExtJS editor. */
 const SAVE_KEY = 's';
 const SOURCE_TAB_KEY = 'e';
 
-/** The ids the ExtJS editor registered on LABKEY.CodeMirror, and that Selenium still drives the editor through. */
 const SQL_EDITOR_ID = 'queryText';
 const METADATA_EDITOR_ID = 'metadataText';
 
@@ -201,9 +198,6 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         [activeTab]
     );
 
-    // The ExtJS editor's showErrors() called gotoError(errors[0]) whenever it displayed any, switching to the
-    // offending editor and selecting the text. Preview errors are the exception: the spec keeps those on the
-    // Preview Data tab rather than jumping away from the grid the user just asked for.
     useEffect(() => {
         if (errorSource === 'preview') return;
 
@@ -282,8 +276,6 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
         if (definition && initialTab === PREVIEW_DATA_TAB && !previewRun) runPreview();
     }, [definition, initialTab, previewRun, runPreview]);
 
-    // Switching to the tab runs the query only when there is nothing current to show, matching the ExtJS editor,
-    // which skipped the round trip unless an editor was dirty.
     const onSelectTab = useCallback(
         (key: string) => {
             if (
@@ -665,8 +657,6 @@ interface QueryEditorErrorsProps {
     onSelect: (error: QueryParseError) => void;
 }
 
-// Error text comes from the server and is rendered as text, never as markup; the ExtJS editor built this list with
-// innerHTML.
 const QueryEditorErrors: FC<QueryEditorErrorsProps> = memo(({ errors, id, onSelect }) => {
     const onClick = useCallback(
         (event: MouseEvent<HTMLButtonElement>) => {

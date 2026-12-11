@@ -76,8 +76,6 @@ export const QueryPropertiesPanel: FC<QueryPropertiesPanelProps> = memo(props =>
                 </div>
 
                 <div className="form-group row query-properties-panel__checkboxes">
-                    {/* Full width, not offset to the input column: the mockup lines the checkboxes up with the
-                        Name and Description labels. */}
                     <div className="col-sm-12">
                         <label className="checkbox-inline" htmlFor="query-properties-inheritable">
                             <input

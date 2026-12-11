@@ -27,6 +27,8 @@ import { AppLink } from './url/AppLink';
 import { AppURL } from './url/AppURL';
 import { useEnterEscape } from '../public/useEnterEscape';
 
+import { LoadingSpinner } from './components/base/LoadingSpinner';
+
 export type BSStyle = 'danger' | 'default' | 'info' | 'primary' | 'success';
 const DROPDOWN_MENU_CLASS = 'dropdown-menu';
 
@@ -317,6 +319,22 @@ MenuHeader.displayName = 'MenuHeader';
  * See docs in docs/dropdowns.md
  */
 export const MenuDivider = (): ReactElement => <li className="divider" onClick={cancelEvent} role="separator" />;
+
+interface MenuLoadingItemProps {
+    msg?: string;
+}
+
+/**
+ * See docs in docs/dropdowns.md
+ */
+export const MenuLoadingItem: FC<MenuLoadingItemProps> = memo(({ msg }) => (
+    <li onClick={cancelEvent} role="presentation">
+        <span aria-disabled="true" className="lk-menu-loading-item" role="menuitem">
+            <LoadingSpinner msg={msg} />
+        </span>
+    </li>
+));
+MenuLoadingItem.displayName = 'MenuLoadingItem';
 
 export interface MenuItemProps {
     active?: boolean;

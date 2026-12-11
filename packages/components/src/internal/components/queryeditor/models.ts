@@ -27,7 +27,6 @@ export interface QueryEditorDefinition {
     metadataText: string;
     /** Set only for a module-defined query the user can edit; the editor warns that edits are server-wide. */
     moduleName?: string;
-    moduleSqlDirectory?: string;
     name: string;
     parseErrors: QueryParseError[];
     queryText: string;

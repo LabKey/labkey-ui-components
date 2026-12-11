@@ -181,7 +181,6 @@ describe('QueryEditor', () => {
                 canEditMetadata: false,
                 canEditSql: false,
                 moduleName: 'mymodule',
-                moduleSqlDirectory: '/queries/samples',
                 sqlEditable: false,
             },
         });
@@ -189,7 +188,6 @@ describe('QueryEditor', () => {
 
         expect(screen.queryByText('You do not have permission to edit this query')).not.toBeInTheDocument();
         expect(screen.getByText(/defined in the 'mymodule' module/)).toBeInTheDocument();
-        expect(screen.getByText(/\/queries\/samples/)).toBeInTheDocument();
     });
 
     test('offers only Cancel to a user who can edit neither the SQL nor the metadata', async () => {

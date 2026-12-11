@@ -429,7 +429,7 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
     if (loadError) return <Alert>{loadError}</Alert>;
     if (!definition) return <LoadingSpinner />;
 
-    const { canEdit, canEditMetadata, canEditSql, moduleName, moduleSqlDirectory, sqlEditable } = definition;
+    const { canEdit, canEditMetadata, canEditSql, moduleName, sqlEditable } = definition;
     // Built from the saved name, so a rename flows through to every tab's link.
     const editMetadataUrl = metadataEditUrl?.(savedName);
     // isSqlEditable is a property of the query, canEdit of the user; the spec's banner distinguishes them.
@@ -458,9 +458,8 @@ export const QueryEditor: FC<QueryEditorProps> = memo(props => {
             )}
             {moduleName && (
                 <Alert bsStyle="warning">
-                    This SQL query is defined in the &apos;{moduleName}&apos; module in directory &apos;
-                    {moduleSqlDirectory}&apos;. Changes to this query will be reflected in all usages across different
-                    folders on the server.
+                    This SQL query is defined in the &apos;{moduleName}&apos; module. Changes to this query will be
+                    reflected in all usages across different folders on the server.
                 </Alert>
             )}
 

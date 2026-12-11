@@ -921,6 +921,12 @@ import { useLoadableState } from './internal/useLoadableState';
 import { UnidentifiedPill } from './internal/UnidentifiedPill';
 import { AssistantButton, AssistantPanel } from './internal/components/mcp/AssistantPanel';
 import { AssistantService, useAssistantService } from './internal/components/mcp/AssistantService';
+import {
+    PREVIEW_DATA_TAB,
+    QueryEditor,
+    SQL_SOURCE_TAB,
+    XML_METADATA_TAB,
+} from './internal/components/queryeditor/QueryEditor';
 
 // See Immer docs for why we do this: https://immerjs.github.io/immer/docs/installation#pick-your-immer-version
 enableMapSet();
@@ -1632,6 +1638,7 @@ export {
     PicklistEditModal,
     POOLED_SAMPLE_CREATION,
     Popover,
+    PREVIEW_DATA_TAB,
     Principal,
     PrintLabelsModal,
     processGetRolesResponse,
@@ -1644,6 +1651,7 @@ export {
     QUERY_UPDATE_AUDIT_QUERY,
     QueryColumn,
     QueryCommandResponse,
+    QueryEditor,
     QueryFilterPanel,
     QueryFormInputs,
     QueryInfo,
@@ -1757,6 +1765,7 @@ export {
     SplitButton,
     splitDateTimeFormat,
     splitMultiValueForImport,
+    SQL_SOURCE_TAB,
     STORAGE_UNIQUE_ID_CONCEPT_URI,
     StorageAmountInput,
     StorageStatusRenderer,
@@ -1853,6 +1862,7 @@ export {
     WizardNavButtons,
     WORKFLOW_AUDIT_QUERY,
     wrapDraggable,
+    XML_METADATA_TAB,
 };
 
 export type { ComponentsAPIWrapper } from './internal/APIWrapper';
@@ -1941,6 +1951,8 @@ export type { NotificationsContextProps } from './internal/components/notificati
 export type { PaginationData } from './internal/components/pagination/Pagination';
 export type { UserLimitSettings } from './internal/components/permissions/actions';
 export type { PicklistDeletionData } from './internal/components/picklist/actions';
+export type { QueryEditorDefinition, QueryParseError } from './internal/components/queryeditor/models';
+export type { DataPreviewRendererProps, QueryEditorTab } from './internal/components/queryeditor/QueryEditor';
 export type { GroupedSampleDisplayColumns, SampleStorageData } from './internal/components/samples/actions';
 export type { SamplesAPIWrapper } from './internal/components/samples/APIWrapper';
 export type {

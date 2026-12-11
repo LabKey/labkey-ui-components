@@ -12,7 +12,6 @@ import React, {
     ReactNode,
     useCallback,
     useContext,
-    useEffect,
     useMemo,
     useState,
 } from 'react';
@@ -74,7 +73,7 @@ export const Tabs: FC<TabsProps> = props => {
     const { children, onSelect, contentCls = 'tab-content' } = props;
     const id = useMemo(() => generateId('tabs'), []);
     const className = classNames('lk-tabs', props.className);
-    const [activeKey, setActiveKey] = useState<string>(() => {
+    const [uncontrolledKey, setUncontrolledKey] = useState<string>(() => {
         if (props.activeKey !== undefined) return props.activeKey;
         // Child is null if we do something like {canSeeSpecialTab && (<Tab eventKey="specialTab">...</Tab>}
         const firstNotNull = Children.toArray(children).find(child => {
@@ -82,21 +81,19 @@ export const Tabs: FC<TabsProps> = props => {
         }) as ReactElement<TabProps>;
         return firstNotNull.props.eventKey;
     });
+    // Derived, not mirrored: an effect-synced copy left the previous pane active for a commit, so a caller that
+    // focused the new one reached a hidden pane.
+    const activeKey = props.activeKey ?? uncontrolledKey;
     const tabContext = useMemo(() => ({ id, activeKey }), [id, activeKey]);
     const onTabClick = useCallback(
         (event: MouseEvent<HTMLAnchorElement>) => {
             cancelEvent(event);
             const targetEventKey = event.currentTarget.dataset.eventKey;
             if (onSelect !== undefined) onSelect(targetEventKey);
-            else setActiveKey(targetEventKey);
+            else setUncontrolledKey(targetEventKey);
         },
         [onSelect]
     );
-
-    // Need this useEffect to allow for controlled usages of the selected tab state
-    useEffect(() => {
-        if (props.activeKey !== undefined) setActiveKey(props.activeKey);
-    }, [props.activeKey]);
 
     const tabs = useMemo(() => {
         return Children.map(children, (child: ReactElement<TabProps>) => {

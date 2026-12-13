@@ -6,13 +6,12 @@ import React, { FC, memo, PropsWithChildren, ReactNode, useId, useMemo } from 'r
 
 import { OverlayTrigger } from '../../OverlayTrigger';
 import { Popover } from '../../Popover';
-import { generateId } from '../../util/utils';
 
 interface Props extends PropsWithChildren {
     /** Make the icon a tab stop that opens its popover on focus. Leave off inside another focusable element. */
     focusable?: boolean;
     iconComponent?: ReactNode; // use a different icon than the question mark circle
-    placement?: 'top' | 'right' | 'bottom' | 'left';
+    placement?: 'bottom' | 'left' | 'right' | 'top';
     popoverClassName?: string; // is placed on the popover container
     required?: boolean; // will add required message at bottom of help tooltip
     title?: string;
@@ -20,20 +19,20 @@ interface Props extends PropsWithChildren {
 
 export const LabelHelpTip: FC<Props> = memo(props => {
     const { children, focusable, title, placement, required, iconComponent, popoverClassName } = props;
-    const id_ = useMemo(() => generateId('label-help-tip'), []);
     const labelId = useId();
     const popover = useMemo(
         () => (
-            <Popover id="label-help-tip-popover" title={title} className={popoverClassName} placement={placement}>
+            <Popover className={popoverClassName} id="label-help-tip-popover" placement={placement} title={title}>
                 {children}
                 {required && <div className="label-help-required">This field is required.</div>}
             </Popover>
         ),
         [children, placement, popoverClassName, required, title]
     );
+
     // Need to have both icon and overlay inside mouse handlers div so overlay stays visible when moused over
     return (
-        <OverlayTrigger id={id_} overlay={popover} showOnFocus={focusable}>
+        <OverlayTrigger overlay={popover} showOnFocus={focusable}>
             <span
                 aria-labelledby={focusable ? labelId : undefined}
                 className="label-help-target"

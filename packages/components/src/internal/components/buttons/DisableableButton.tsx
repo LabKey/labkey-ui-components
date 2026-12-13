@@ -33,7 +33,7 @@ export const DisableableButton: FC<Props> = memo(props => {
     } = props;
     const disabled = disabledMsg !== undefined;
     const reasonId = useId();
-    const { onBlur, onFocus, onKeyDown, onMouseEnter, onMouseLeave, portalEl, show, targetRef } =
+    const { onBlur, onFocus, onMouseEnter, onMouseLeave, portalEl, show, targetRef } =
         useOverlayTriggerState<HTMLButtonElement>('disabled-button-overlay', disabled, false);
     const popover = useMemo(
         () => (
@@ -58,7 +58,6 @@ export const DisableableButton: FC<Props> = memo(props => {
                 onBlur={onBlur}
                 onClick={onFocusableClick}
                 onFocus={onFocus}
-                onKeyDown={onKeyDown}
                 onPointerEnter={onMouseEnter}
                 onPointerLeave={onMouseLeave}
                 ref={targetRef}

@@ -7,7 +7,7 @@ import React, {
     cloneElement,
     CSSProperties,
     FC,
-    KeyboardEvent,
+    MouseEventHandler,
     MutableRefObject,
     PropsWithChildren,
     ReactElement,
@@ -26,9 +26,8 @@ import { generateId } from './util/utils';
 
 interface OverlayTriggerState<T extends Element = HTMLDivElement> {
     onBlur: () => void;
-    onClick: (event) => void;
+    onClick: MouseEventHandler<HTMLDivElement>;
     onFocus: () => void;
-    onKeyDown: (event: KeyboardEvent) => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
     portalEl: HTMLElement;
@@ -82,21 +81,22 @@ export function useOverlayTriggerState<T extends Element = HTMLDivElement>(
         if (hoverEventsEnabled) setShow(true);
     }, [hoverEventsEnabled]);
 
-    const onKeyDown = useCallback(
-        (event: KeyboardEvent) => {
-            if (event.key !== 'Escape' || !show) return;
-            // close only the overlay, not an enclosing modal
+    useEffect(() => {
+        if (!show || clickEventEnabled) return undefined;
+        const onDocumentKeyDown = (event: KeyboardEvent): void => {
+            if (event.key !== 'Escape') return;
             event.stopPropagation();
             hide();
-        },
-        [hide, show]
-    );
+        };
+        document.addEventListener('keydown', onDocumentKeyDown, true);
+        return () => document.removeEventListener('keydown', onDocumentKeyDown, true);
+    }, [clickEventEnabled, hide, show]);
 
-    const onClick = useCallback(
+    const onClick = useCallback<MouseEventHandler<HTMLDivElement>>(
         event => {
             if (!clickEventEnabled) return;
             const isToggle = event.target === targetRef.current;
-            const insideToggle = portalEl?.contains(event.target);
+            const insideToggle = event.target instanceof Node && portalEl?.contains(event.target);
             if (isToggle || !insideToggle) {
                 setShow(_show => !_show);
             }
@@ -132,7 +132,6 @@ export function useOverlayTriggerState<T extends Element = HTMLDivElement>(
         onBlur: onMouseOut,
         onClick,
         onFocus,
-        onKeyDown,
         onMouseEnter,
         onMouseLeave: onMouseOut,
         portalEl,
@@ -153,7 +152,7 @@ interface Props extends PropsWithChildren {
     id?: string;
     noShow?: boolean;
     overlay: ReactElement<OverlayComponent>; // See note in doc string below
-    /** For hover triggers: also show while a child has focus, and close on Escape. */
+    /** For hover triggers: also show while a child has focus. */
     showOnFocus?: boolean;
     style?: CSSProperties;
     triggerType?: TriggerType;
@@ -187,8 +186,12 @@ export const OverlayTrigger: FC<Props> = ({
     noShow,
 }) => {
     const id_ = useMemo(() => id ?? generateId(), [id]);
-    const { onBlur, onFocus, onKeyDown, onMouseEnter, onMouseLeave, onClick, portalEl, show, targetRef } =
-        useOverlayTriggerState(id_, triggerType === 'hover', triggerType === 'click', delay);
+    const { onBlur, onFocus, onMouseEnter, onMouseLeave, onClick, portalEl, show, targetRef } = useOverlayTriggerState(
+        id_,
+        triggerType === 'hover',
+        triggerType === 'click',
+        delay
+    );
     const clonedChild = cloneElement(Children.only(children) as ReactElement, { ref: targetRef });
     const className_ = classNames('overlay-trigger', className);
     const clonedContent = cloneElement(overlay, { targetRef });
@@ -201,7 +204,6 @@ export const OverlayTrigger: FC<Props> = ({
             onBlur={showOnFocus ? onBlur : undefined}
             onClick={onClick}
             onFocus={showOnFocus ? onFocus : undefined}
-            onKeyDown={showOnFocus ? onKeyDown : undefined}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             style={style}

@@ -32,16 +32,18 @@ export const LockIcon: FC<Props> = memo(({ id, title, iconCls, body, className, 
             showOnFocus={focusable}
         >
             <span
-                aria-labelledby={labelId}
+                aria-labelledby={focusable ? labelId : undefined}
                 className={'domain-field-lock-icon' + (iconCls ? ' ' + iconCls : '')}
-                role="img"
+                role={focusable ? 'img' : undefined}
                 tabIndex={focusable ? 0 : undefined}
             >
                 <span aria-hidden="true" className="fa fa-lock" />
                 {/* hidden content still names the icon, so screen readers get the popover text without a visual copy */}
-                <span hidden id={labelId}>
-                    {title}. {body}
-                </span>
+                {focusable && (
+                    <span hidden id={labelId}>
+                        {title}. {body}
+                    </span>
+                )}
             </span>
         </OverlayTrigger>
     );

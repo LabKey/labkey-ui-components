@@ -1,0 +1,80 @@
+.code-editor {
+    border: 1px solid $border-color;
+    border-radius: 4px;
+
+    .cm-editor {
+        // CodeMirror sizes to its content; the editor panes give it a height.
+        height: 100%;
+    }
+
+    &:focus-within {
+        // The default outline sits inside the border and reads as a doubled frame. A ring rather than a thicker
+        // border, which would shift the editor's layout by the extra pixel.
+        border-color: $brand-primary;
+        box-shadow: 0 0 0 2px $brand-primary;
+    }
+
+    .cm-editor.cm-focused {
+        outline: none;
+    }
+
+    // forced-colors drops box-shadow and overrides border-color, so the ring above leaves no indicator at all.
+    @media (forced-colors: active) {
+        &:focus-within {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+        }
+    }
+
+    .cm-gutters {
+        background-color: $gray-lighter;
+        border-right: 1px solid $border-color;
+        // CodeMirror's default #999 line numbers fail WCAG AA against the gutter.
+        color: $text-color-light;
+    }
+
+    .cm-activeLineGutter {
+        background-color: $blue-icon-background;
+        color: $text-color;
+    }
+
+    // Token colors, matching the CodeMirror 4 default theme the ExtJS editor shipped with. Only the classes the SQL
+    // and XML languages actually emit are listed; SQL's double-quoted identifiers are string2, not string.
+    .tok-keyword {
+        color: #708;
+    }
+
+    .tok-string,
+    .tok-string2 {
+        color: #a11;
+    }
+
+    .tok-number,
+    .tok-bool,
+    .tok-null {
+        color: #164;
+    }
+
+    .tok-comment {
+        color: #a50;
+    }
+
+    // XML tag names.
+    .tok-typeName {
+        color: #170;
+    }
+
+    // XML attribute names.
+    .tok-propertyName {
+        color: #00c;
+    }
+
+    .tok-operator,
+    .tok-punctuation {
+        color: $gray;
+    }
+
+    .tok-invalid {
+        color: $brand-danger;
+    }
+}

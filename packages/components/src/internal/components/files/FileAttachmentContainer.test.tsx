@@ -17,8 +17,8 @@ describe('FileAttachmentContainer', () => {
     test('with single file', () => {
         render(
             <FileAttachmentContainer
-                allowMultiple={false}
                 allowDirectories={false}
+                allowMultiple={false}
                 initialFiles={{ 'file1.txt': new File([], 'file1.txt') }}
             />
         );
@@ -30,8 +30,8 @@ describe('FileAttachmentContainer', () => {
     test('with multiple files', () => {
         render(
             <FileAttachmentContainer
-                allowMultiple
                 allowDirectories={false}
+                allowMultiple
                 initialFiles={{
                     'file1.txt': new File([], 'file1.txt'),
                     'file2.txt': new File([], 'file2.txt'),
@@ -129,8 +129,8 @@ describe('FileAttachmentContainer', () => {
     test('with initial file names', () => {
         render(
             <FileAttachmentContainer
-                allowMultiple
                 allowDirectories={false}
+                allowMultiple
                 initialFileNames={['initial1.txt', 'initial2.csv']}
             />
         );
@@ -141,7 +141,7 @@ describe('FileAttachmentContainer', () => {
 
     test('with initial single file name - no multiples allowed', () => {
         render(
-            <FileAttachmentContainer allowMultiple={false} allowDirectories={false} initialFileNames={['single.csv']} />
+            <FileAttachmentContainer allowDirectories={false} allowMultiple={false} initialFileNames={['single.csv']} />
         );
 
         expect(document.querySelector('.file-upload__container').className).toContain('hidden');
@@ -151,8 +151,8 @@ describe('FileAttachmentContainer', () => {
     test('fileCountSuffix with multiple', () => {
         render(
             <FileAttachmentContainer
-                allowMultiple
                 allowDirectories={false}
+                allowMultiple
                 fileCountSuffix="will be uploaded"
                 initialFiles={{
                     'file1.txt': new File([], 'file1.txt'),
@@ -170,8 +170,8 @@ describe('FileAttachmentContainer', () => {
     test('fileCountSuffix with single', () => {
         render(
             <FileAttachmentContainer
-                allowMultiple
                 allowDirectories={false}
+                allowMultiple
                 fileCountSuffix="will be uploaded"
                 initialFiles={{
                     'file1.txt': new File([], 'file1.txt'),

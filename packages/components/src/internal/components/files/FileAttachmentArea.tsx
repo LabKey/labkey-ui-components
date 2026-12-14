@@ -66,7 +66,7 @@ export const FileAttachmentArea: FC<SimpleFileAttachmentContainerProps> = memo(p
                     onDragOver={onDrag}
                     onDrop={onDrop}
                 >
-                    <span className={classNames('fa fa-cloud-upload', { 'fa-2x': !compact })} aria-hidden="true" />{' '}
+                    <span aria-hidden="true" className={classNames('fa fa-cloud-upload', { 'fa-2x': !compact })} />{' '}
                     {disabledMessage ?? 'Select file or drag and drop here'}
                 </label>
                 <input

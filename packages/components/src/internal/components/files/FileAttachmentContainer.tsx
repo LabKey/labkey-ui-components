@@ -232,7 +232,6 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
                             These files are larger than their maximum allowed sizes:
                             <ul>
                                 {oversizedFileNames.map(fileName => (
-                                    // eslint-disable-next-line react/no-array-index-key
                                     <li key={fileName}>
                                         {fileName} (max size: {oversizedFiles[fileName]})
                                     </li>
@@ -252,7 +251,6 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
                     errorMsg = (
                         <ul>
                             {errors.map((error, index) => (
-                                // eslint-disable-next-line react/no-array-index-key
                                 <li key={index}>{error}</li>
                             ))}
                         </ul>
@@ -464,11 +462,11 @@ export class FileAttachmentContainer extends React.PureComponent<Props, State> {
                         onDrop={this.handleDrop}
                     >
                         <i
+                            aria-hidden="true"
                             className={classNames('fa fa-cloud-upload', {
                                 'fa-2x cloud-logo': !compact,
                                 'file-upload__label__icon': compact,
                             })}
-                            aria-hidden="true"
                         />
                         {atMaxFiles ? this.getMaxFilesMessage() : this.getLabelLong()}
                     </label>

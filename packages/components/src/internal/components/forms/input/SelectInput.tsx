@@ -245,6 +245,7 @@ export function initOptions(props: SelectInputProps): SelectInputOption | Select
 }
 
 const nullComponent: FC = () => null;
+const noOptions = (): boolean => false;
 
 export interface SelectInputProps {
     addLabelAsterisk?: boolean;
@@ -291,6 +292,10 @@ export interface SelectInputProps {
     labelClass?: string;
     labelKey?: string;
     loadOptions?: (input: string) => Promise<SelectInputOption[]>;
+    /** For a multi-select: once this many values are selected, typing and adding stop; removal still works. */
+    maxSelection?: number;
+    /** The menu text shown once maxSelection is reached. */
+    maxSelectionMessage?: ReactNode;
     menuFooter?: ReactNode;
     menuPlacement?: string;
     menuPosition?: string;
@@ -682,6 +687,9 @@ export class SelectInputImpl extends Component<SelectInputImplProps, State> {
 
     noOptionsMessage = (): ReactNode => this.props.noResultsText;
 
+    maxSelectionMessage = (): ReactNode =>
+        this.props.maxSelectionMessage || `At most ${this.props.maxSelection.toLocaleString()} values can be selected.`;
+
     renderSelect = (): ReactNode => {
         const {
             autoFocus,
@@ -702,6 +710,7 @@ export class SelectInputImpl extends Component<SelectInputImplProps, State> {
             isLoading,
             isValidNewOption,
             labelKey,
+            maxSelection,
             menuFooter,
             menuPlacement,
             menuPosition,
@@ -796,6 +805,16 @@ export class SelectInputImpl extends Component<SelectInputImplProps, State> {
             // See https://stackoverflow.com/a/50417171.
             value: (this.props.autoValue ? this.state.selectedOptions : this.props.selectedOptions) ?? null,
         };
+
+        if (
+            multiple &&
+            maxSelection !== undefined &&
+            (Array.isArray(selectProps.value) ? selectProps.value.length : 0) >= maxSelection
+        ) {
+            selectProps.filterOption = noOptions;
+            selectProps.isSearchable = false;
+            selectProps.noOptionsMessage = this.maxSelectionMessage;
+        }
 
         if (Array.isArray(selectProps.value) && selectProps.value.length === 0) {
             selectProps.value = null;

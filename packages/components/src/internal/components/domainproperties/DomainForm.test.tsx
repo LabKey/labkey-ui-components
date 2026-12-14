@@ -2,12 +2,13 @@
  * Copyright (c) 2024-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { act, FC, memo, useCallback, useState } from 'react';
+import React, { act, createRef, FC, memo, useCallback, useState } from 'react';
 import { userEvent } from '@testing-library/user-event';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
 
 import { SAMPLE_DOMAIN_DEFAULT_SYSTEM_FIELDS } from '../samples/constants';
+import { InferDomainResponse } from '../../../public/InferDomainResponse';
 
 import { DomainDesign } from './models';
 import DomainForm, { DomainFormImpl, DomainFormProps } from './DomainForm';
@@ -743,5 +744,117 @@ describe('DomainForm', () => {
         });
 
         expect(document.getElementsByClassName('domain-system-fields')).toHaveLength(1);
+    });
+
+    describe('maxFields', () => {
+        const twoFields = DomainDesign.create({
+            fields: [
+                { name: 'a', rangeURI: STRING_RANGE_URI },
+                { name: 'b', rangeURI: STRING_RANGE_URI },
+            ],
+        });
+
+        async function renderForm(maxFields: number, maxFieldsMessage?: string): Promise<void> {
+            await act(async () => {
+                renderWithAppContext(
+                    <DomainForm
+                        {...defaultProps()}
+                        domain={twoFields}
+                        domainFormDisplayOptions={{ hideInferFromFile: true, maxFields, maxFieldsMessage }}
+                    />
+                );
+            });
+        }
+
+        const addButtons = (): HTMLButtonElement[] =>
+            Array.from(document.querySelectorAll('.domain-toolbar-add-btn button, .domain-form-add-btn button'));
+
+        test('below the max', async () => {
+            await renderForm(3);
+            const buttons = addButtons();
+            expect(buttons).toHaveLength(2);
+            buttons.forEach(button => expect(button).not.toBeDisabled());
+        });
+
+        test.each([
+            ['custom message', 'Only two, sorry.', 'Only two, sorry.'],
+            ['default message', undefined, 'At most 2 fields can be added.'],
+        ])('at the max, %s', async (_, maxFieldsMessage, expected) => {
+            await renderForm(2, maxFieldsMessage);
+            const buttons = addButtons();
+            expect(buttons).toHaveLength(2);
+            buttons.forEach(button => expect(button).toBeDisabled());
+            await userEvent.hover(buttons[0]);
+            expect(document.querySelector('.popover').textContent).toBe(expected);
+        });
+
+        test('rejects a JSON import past the max', async () => {
+            const onChange = jest.fn();
+            const form = createRef<DomainFormImpl>();
+            await act(async () => {
+                renderWithAppContext(
+                    <DomainFormImpl
+                        domain={DomainDesign.create({})}
+                        domainFormDisplayOptions={{ maxFields: 1, maxFieldsMessage: 'One field only.' }}
+                        onChange={onChange}
+                        ref={form}
+                    />
+                );
+            });
+            const file = new File(
+                [
+                    JSON.stringify([
+                        { name: 'a', rangeURI: STRING_RANGE_URI },
+                        { name: 'b', rangeURI: STRING_RANGE_URI },
+                    ]),
+                ],
+                'fields.json'
+            );
+            onChange.mockClear();
+            const response = await form.current.importFieldsFromJson(file);
+            expect(response).toEqual({ success: false, msg: 'One field only.' });
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        async function renderImpl(domain: DomainDesign, maxFieldsMessage?: string) {
+            const onChange = jest.fn();
+            const form = createRef<DomainFormImpl>();
+            await act(async () => {
+                renderWithAppContext(
+                    <DomainFormImpl
+                        domain={domain}
+                        domainFormDisplayOptions={{ maxFields: 2, maxFieldsMessage }}
+                        onChange={onChange}
+                        ref={form}
+                    />
+                );
+            });
+            onChange.mockClear();
+            return { form, onChange };
+        }
+
+        test('rejects fields inferred from a file past the max', async () => {
+            const { form, onChange } = await renderImpl(DomainDesign.create({}), 'Two fields only.');
+            const response = InferDomainResponse.create({
+                fields: ['a', 'b', 'c'].map(name => ({ name, rangeURI: STRING_RANGE_URI })),
+            });
+            await act(async () => form.current.handleFilePreviewLoad(response, new File(['a,b,c'], 'fields.csv')));
+            expect(onChange).not.toHaveBeenCalled();
+            expect(document.body).toHaveTextContent('Two fields only.');
+        });
+
+        test('adding a field at the max does nothing', async () => {
+            const { form, onChange } = await renderImpl(twoFields);
+            await act(async () => form.current.applyAddField());
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        test('an empty message falls back to the default', async () => {
+            await renderImpl(twoFields, '');
+            const button = document.querySelector('.domain-toolbar-add-btn button');
+            expect(button).toBeDisabled();
+            await userEvent.hover(button);
+            expect(document.querySelector('.popover').textContent).toBe('At most 2 fields can be added.');
+        });
     });
 });

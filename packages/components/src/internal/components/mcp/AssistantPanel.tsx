@@ -199,13 +199,14 @@ interface AssistantPanelProps {
 }
 
 export const AssistantPanel: FC<AssistantPanelProps> = memo(({ api }) => {
-    const { focusOnMount, show } = useAssistantService();
+    const { bottomOffset, focusOnMount, show } = useAssistantService();
     const { isPending, loading, messages, onClose, onInterrupt, sendPrompt, startNewChat } = useLabKeyAssistant(api);
 
     if (!show) return null;
 
     return (
         <ChatSidebar
+            bottomOffset={bottomOffset}
             focusOnMount={focusOnMount}
             isPending={isPending}
             loading={loading}

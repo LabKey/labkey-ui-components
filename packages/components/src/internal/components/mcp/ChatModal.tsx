@@ -3,6 +3,7 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React, {
+    CSSProperties,
     Dispatch,
     FC,
     memo,
@@ -391,12 +392,14 @@ const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ position, setPositio
 ChatPositionMenu.displayName = 'ChatPositionMenu';
 
 interface ChatSidebarProps extends ChatSessionProps {
+    bottomOffset: number;
     loading: boolean;
     startNewChat: () => void;
 }
 
 export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
     const {
+        bottomOffset,
         focusOnMount,
         isPending,
         loading,
@@ -423,9 +426,15 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
 
     const className = classNames('chat-sidebar', position, { 'chat-sidebar--minimized': minimized });
     const minimizeClassName = classNames('fa', { 'fa-chevron-up': minimized, 'fa-minus': !minimized });
+    let style: CSSProperties;
+
+    if ((position === ChatPosition.bottomLeft || position === ChatPosition.bottomRight) && bottomOffset) {
+        // CSSProperties has no type for custom properties
+        style = { '--chat-bottom-offset': `${bottomOffset}px` } as CSSProperties;
+    }
 
     return (
-        <aside aria-labelledby="chat-sidebar-title" className={className} id="chat-sidebar">
+        <aside aria-labelledby="chat-sidebar-title" className={className} id="chat-sidebar" style={style}>
             <div className="chat-sidebar__header">
                 <div className="chat-sidebar__title" id="chat-sidebar-title">
                     {title}

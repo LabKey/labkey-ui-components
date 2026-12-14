@@ -52,7 +52,9 @@ module.exports = {
     },
     optimization: {
         // don't minimize the code from packages, the code will get minimized during app builds
-        minimize: false
+        minimize: false,
+        // Rspack stats omit the inner modules of a concatenated module, so the bundle analyzer can't break them down
+        concatenateModules: !process.env.ANALYZE,
     },
     output: {
         path: path.resolve('./dist'),

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, useState } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 
@@ -477,10 +477,18 @@ describe('ChatSidebar', () => {
             ...getSessionProps(),
             bottomOffset: 0,
             loading: false,
+            minimized: false,
             startNewChat: jest.fn(),
+            toggleMinimized: jest.fn(),
             ...overrides,
         };
     }
+
+    const SidebarHarness: FC<Partial<ChatSidebarProps>> = props => {
+        const [minimized, setMinimized] = useState(false);
+        const toggleMinimized = useCallback(() => setMinimized(current => !current), []);
+        return <ChatSidebar {...getSidebarProps(props)} minimized={minimized} toggleMinimized={toggleMinimized} />;
+    };
 
     function getHeaderButton(selector: string): HTMLButtonElement {
         return document.querySelector(`.chat-sidebar__buttons ${selector}`).closest('button');
@@ -546,9 +554,29 @@ describe('ChatSidebar', () => {
             expect(onInterrupt.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
         });
 
+        test('the minimize and restore buttons call toggleMinimized', () => {
+            const toggleMinimized = jest.fn();
+            const { rerender } = render(<ChatSidebar {...getSidebarProps({ toggleMinimized })} />);
+
+            fireEvent.click(getHeaderButton('.fa-minus'));
+            expect(toggleMinimized).toHaveBeenCalledTimes(1);
+
+            rerender(<ChatSidebar {...getSidebarProps({ minimized: true, toggleMinimized })} />);
+            fireEvent.click(getHeaderButton('.fa-chevron-up'));
+            expect(toggleMinimized).toHaveBeenCalledTimes(2);
+        });
+
+        test('renders minimized from the minimized prop', () => {
+            render(<ChatSidebar {...getSidebarProps({ minimized: true })} />);
+
+            expect(document.querySelector('.chat-sidebar')).toHaveClass('chat-sidebar--minimized');
+            expect(document.querySelector('.chat-history')).not.toBeInTheDocument();
+            expect(screen.queryByLabelText(`${TITLE} Prompt`)).not.toBeInTheDocument();
+        });
+
         test('minimizing hides the history and prompt until restored', () => {
             // Arrange
-            render(<ChatSidebar {...getSidebarProps()} />);
+            render(<SidebarHarness />);
 
             // Act
             fireEvent.click(getHeaderButton('.fa-minus'));
@@ -568,7 +596,7 @@ describe('ChatSidebar', () => {
         });
 
         test('keeps the drafted prompt across minimize and restore', () => {
-            render(<ChatSidebar {...getSidebarProps()} />);
+            render(<SidebarHarness />);
             fireEvent.change(getTextarea(), { target: { value: 'unsent draft' } });
 
             fireEvent.click(getHeaderButton('.fa-minus'));
@@ -583,7 +611,7 @@ describe('ChatSidebar', () => {
         afterEach(() => jest.useRealTimers());
 
         test('focuses the prompt on mount and on restore with focusOnMount', () => {
-            render(<ChatSidebar {...getSidebarProps({ focusOnMount: true })} />);
+            render(<SidebarHarness focusOnMount />);
             flushFocusTimer();
             expect(getTextarea()).toHaveFocus();
 
@@ -658,7 +686,7 @@ describe('ChatSidebar', () => {
         }
 
         test('opens upward only while minimized in a bottom position', () => {
-            render(<ChatSidebar {...getSidebarProps()} />);
+            render(<SidebarHarness />);
             expect(getPositionMenu()).not.toHaveClass('dropup');
 
             fireEvent.click(getHeaderButton('.fa-minus'));
@@ -669,7 +697,7 @@ describe('ChatSidebar', () => {
         });
 
         test('opens downward while minimized in a top position', () => {
-            render(<ChatSidebar {...getSidebarProps()} />);
+            render(<SidebarHarness />);
             fireEvent.click(getHeaderButton('.dropdown-toggle'));
             fireEvent.click(screen.getByText('Top Left'));
 

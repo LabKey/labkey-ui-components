@@ -56,20 +56,34 @@ const NEW_INTRO = '<div>How can I help?</div><div>I can answer questions about h
 const createIntroMessage = () =>
     createChatMessage({ role: ChatRole.assistant, segments: [{ html: NEW_INTRO, type: 'html' }] });
 
+const CHAT_MINIMIZED_KEY = 'ASSISTANT_CHAT_MINIMIZED';
+
+function saveMinimizedState(minimized: boolean): void {
+    sessionStorage.setItem(CHAT_MINIMIZED_KEY, minimized.toString());
+}
+
+function getSavedMinimizedState(): boolean {
+    return sessionStorage.getItem(CHAT_MINIMIZED_KEY) === 'true';
+}
+
 type VoidFn = () => void;
 
 interface LabkeyAssistantState {
     isPending: boolean;
     loading: boolean;
     messages: ChatMessage[];
+    minimized: boolean;
     onClose: VoidFn;
     onInterrupt: (stoppedByUser?: boolean) => void;
     sendPrompt: (prompt: string) => Promise<void>;
     startNewChat: VoidFn;
+    toggleMinimized: VoidFn;
 }
 
 function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServerAPIWrapper): LabkeyAssistantState {
     const { close, open } = useAssistantService();
+    const [minimized, setMinimized] = useState<boolean>(false);
+    const toggleMinimized = useCallback(() => setMinimized(current => !current), []);
     const [conversationId, setConversationId] = useState<string>();
     const [messages, setMessages] = useState<ChatMessage[]>(() => []);
     const [isPending, setIsPending] = useState(false);
@@ -80,6 +94,7 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
         setIsPending(false);
         setConversationId(undefined);
         setMessages([createIntroMessage()]);
+        setMinimized(false);
         // If we have an active conversation send the '/clear' prompt so the server can clean up the conversation
         if (conversationId) api.labKeyAssistant({ conversationId, prompt: '/clear' }).catch(() => undefined);
     }, [abortRequest, api, conversationId]);
@@ -114,6 +129,7 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
         if (savedConversation) {
             setConversationId(savedConversation.conversationId);
             setMessages([createIntroMessage(), ...savedConversation.messages]);
+            setMinimized(getSavedMinimizedState());
             open();
         } else {
             pushMessage(createIntroMessage());
@@ -121,12 +137,15 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
     }, [loading, open, pushMessage, savedConversation]);
 
     useEffect(() => {
-        const save = () => saveConversationId(conversationId);
+        const save = () => {
+            saveConversationId(conversationId);
+            if (conversationId) saveMinimizedState(minimized);
+        };
         window.addEventListener('pagehide', save);
         return () => {
             window.removeEventListener('pagehide', save);
         };
-    }, [conversationId]);
+    }, [conversationId, minimized]);
 
     const onInterrupt = useCallback(
         (stoppedByUser?: boolean) => {
@@ -191,7 +210,17 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
         [pushMessage, runRequest]
     );
 
-    return { isPending, loading, messages, onClose, onInterrupt, sendPrompt, startNewChat: resetState };
+    return {
+        isPending,
+        loading,
+        messages,
+        minimized,
+        onClose,
+        onInterrupt,
+        sendPrompt,
+        startNewChat: resetState,
+        toggleMinimized,
+    };
 }
 
 interface AssistantPanelProps {
@@ -200,7 +229,8 @@ interface AssistantPanelProps {
 
 export const AssistantPanel: FC<AssistantPanelProps> = memo(({ api }) => {
     const { bottomOffset, focusOnMount, show } = useAssistantService();
-    const { isPending, loading, messages, onClose, onInterrupt, sendPrompt, startNewChat } = useLabKeyAssistant(api);
+    const { isPending, loading, messages, minimized, onClose, onInterrupt, sendPrompt, startNewChat, toggleMinimized } =
+        useLabKeyAssistant(api);
 
     if (!show) return null;
 
@@ -211,11 +241,13 @@ export const AssistantPanel: FC<AssistantPanelProps> = memo(({ api }) => {
             isPending={isPending}
             loading={loading}
             messages={messages}
+            minimized={minimized}
             onClose={onClose}
             onInterrupt={onInterrupt}
             sendPrompt={sendPrompt}
             startNewChat={startNewChat}
             title="LabKey Assistant"
+            toggleMinimized={toggleMinimized}
         />
     );
 });

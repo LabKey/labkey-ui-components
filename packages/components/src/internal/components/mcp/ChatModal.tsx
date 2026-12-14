@@ -400,7 +400,9 @@ ChatPositionMenu.displayName = 'ChatPositionMenu';
 export interface ChatSidebarProps extends ChatSessionProps {
     bottomOffset: number;
     loading: boolean;
+    minimized: boolean;
     startNewChat: () => void;
+    toggleMinimized: () => void;
 }
 
 export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
@@ -410,12 +412,14 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
         isPending,
         loading,
         messages,
+        minimized,
         onClose,
         onInterrupt,
         title,
         renderSegment,
         sendPrompt,
         startNewChat,
+        toggleMinimized,
     } = props;
     const [prompt, setPrompt] = useState('');
     const [position, setPosition_] = useState(() => getSavedChatPosition());
@@ -423,8 +427,6 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
         setPosition_(pos);
         saveChatPosition(pos);
     }, []);
-    const [minimized, setMinimized] = useState(false);
-    const toggleMinimized = useCallback(() => setMinimized(current => !current), []);
     const handleClose = useCallback(() => {
         onInterrupt(false);
         onClose();

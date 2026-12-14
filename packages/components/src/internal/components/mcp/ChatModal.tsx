@@ -297,6 +297,10 @@ enum ChatPosition {
 
 const CHAT_POSITION_KEY = 'ASSISTANT_CHAT_POSITION';
 
+function isBottom(position: ChatPosition): boolean {
+    return position === ChatPosition.bottomLeft || position === ChatPosition.bottomRight;
+}
+
 function saveChatPosition(position: ChatPosition) {
     localStorage.setItem(CHAT_POSITION_KEY, position);
 }
@@ -357,15 +361,17 @@ const ChatPositionMenuItem: FC<ChatPositionMenuItemProps> = memo(({ currentPosit
 ChatPositionMenuItem.displayName = 'ChatPositionMenuItem';
 
 interface ChatPositionMenuProps {
+    minimized: boolean;
     position: ChatPosition;
     setPosition: (position: ChatPosition) => void;
 }
 
-const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ position, setPosition }) => {
+const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ minimized, position, setPosition }) => {
     const icon = <ChatPositionIcon position={position} />;
     const label = 'LabKey Assistant Chat Window Position Menu';
+    const dropup = isBottom(position) && minimized;
     return (
-        <DropdownButton aria-label={label} buttonClassName="btn-sm" noCaret title={icon}>
+        <DropdownButton aria-label={label} buttonClassName="btn-sm" dropup={dropup} noCaret title={icon}>
             <ChatPositionMenuItem
                 currentPosition={position}
                 position={ChatPosition.bottomRight}
@@ -391,7 +397,7 @@ const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ position, setPositio
 });
 ChatPositionMenu.displayName = 'ChatPositionMenu';
 
-interface ChatSidebarProps extends ChatSessionProps {
+export interface ChatSidebarProps extends ChatSessionProps {
     bottomOffset: number;
     loading: boolean;
     startNewChat: () => void;
@@ -428,7 +434,7 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
     const minimizeClassName = classNames('fa', { 'fa-chevron-up': minimized, 'fa-minus': !minimized });
     let style: CSSProperties;
 
-    if ((position === ChatPosition.bottomLeft || position === ChatPosition.bottomRight) && bottomOffset) {
+    if (isBottom(position) && bottomOffset) {
         // CSSProperties has no type for custom properties
         style = { '--chat-bottom-offset': `${bottomOffset}px` } as CSSProperties;
     }
@@ -445,7 +451,7 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
                         <Icon iconClass="fa fa-plus" srText="Start new chat" />
                     </button>
 
-                    <ChatPositionMenu position={position} setPosition={setPosition} />
+                    <ChatPositionMenu minimized={minimized} position={position} setPosition={setPosition} />
 
                     <button
                         aria-controls="chat-sidebar"

@@ -155,6 +155,17 @@ describe('AssistantService', () => {
         expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus();
     });
 
+    test('setBottomOffset updates bottomOffset', () => {
+        renderService({ mcpReady: true, moduleContext: ENABLED_MODULE_CONTEXT });
+        expect(state.bottomOffset).toBe(0);
+
+        act(() => state.setBottomOffset(67));
+        expect(state.bottomOffset).toBe(67);
+
+        act(() => state.setBottomOffset(0));
+        expect(state.bottomOffset).toBe(0);
+    });
+
     test('is disabled outside the provider', () => {
         render(<Consumer />);
         expect(state.enabled).toBe(false);

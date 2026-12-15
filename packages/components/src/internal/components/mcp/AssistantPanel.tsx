@@ -9,10 +9,11 @@ import { ChatMessage, ChatRole } from './models';
 import { useRequestHandler } from '../../util/RequestHandler';
 import { incrementClientSideMetricCount } from '../../actions';
 import { resolveErrorMessage } from '../../util/messaging';
-import { LabKeyAssistantAPIWrapper, LabKeyAssistantServerAPIWrapper } from './api';
+import { LabKeyAssistantAPIWrapper, LabKeyAssistantOptions, LabKeyAssistantServerAPIWrapper } from './api';
 import { getSavedConversationId, saveConversationId, useAssistantService } from './AssistantService';
 import { useLoadableState } from '../../useLoadableState';
 import { isLoading } from '../../../public/LoadingState';
+import { usePageContextKey } from '../../routing';
 
 // Note: this was taken from ai_stars_icon.svg, but the fill values were stripped so we can apply styles via CSS.
 // We may no longer need ai_stars_icon.svg or ai_starts_icon_white.svg
@@ -72,6 +73,7 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
     const [conversationId, setConversationId] = useState<string>();
     const [messages, setMessages] = useState<ChatMessage[]>(() => []);
     const [isPending, setIsPending] = useState(false);
+    const appPathContextKey = usePageContextKey();
     const { abortRequest, requestHandler, resetRequestHandler } = useRequestHandler();
     const resetState = useCallback(() => {
         abortRequest();
@@ -141,7 +143,10 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
             setIsPending(true);
             let aborted = false;
             try {
-                const response = await api.labKeyAssistant({ conversationId, prompt, requestHandler });
+                const options: LabKeyAssistantOptions = { conversationId, prompt, requestHandler };
+                // Note: in the future we'll enable pages to pass a hint, instead of hardcoding to null
+                if (appPathContextKey) options.additionalContext = { [appPathContextKey]: null };
+                const response = await api.labKeyAssistant(options);
                 resetRequestHandler();
 
                 if (response.reset) {
@@ -175,7 +180,7 @@ function useLabKeyAssistant(api: LabKeyAssistantAPIWrapper = LabKeyAssistantServ
                 setIsPending(false);
             }
         },
-        [api, conversationId, pushMessage, requestHandler, resetRequestHandler]
+        [api, appPathContextKey, conversationId, pushMessage, requestHandler, resetRequestHandler]
     );
 
     const sendPrompt = useCallback(

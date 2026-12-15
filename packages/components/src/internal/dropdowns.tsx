@@ -89,9 +89,26 @@ function useToggleState<T extends HTMLElement = HTMLElement>(): ToggleState<T> {
     return { onClick, open, setOpen, toggleRef };
 }
 
+interface MenuLoadingItemProps {
+    msg?: string;
+}
+
+/**
+ * See docs in docs/dropdowns.md
+ */
+export const MenuLoadingItem: FC<MenuLoadingItemProps> = memo(({ msg }) => (
+    <li onClick={cancelEvent} role="presentation">
+        <span aria-disabled="true" className="lk-menu-loading-item" role="menuitem">
+            <LoadingSpinner msg={msg} />
+        </span>
+    </li>
+));
+MenuLoadingItem.displayName = 'MenuLoadingItem';
+
 interface DropdownMenuProps extends PropsWithChildren {
     asAnchor?: boolean;
     className?: string;
+    isLoading?: boolean;
     label?: string;
     noCaret?: boolean;
     pullRight?: boolean;
@@ -102,7 +119,7 @@ interface DropdownMenuProps extends PropsWithChildren {
  * See docs in docs/dropdowns.md
  */
 export const DropdownMenu: FC<DropdownMenuProps> = props => {
-    const { asAnchor = true, children, label, noCaret, pullRight, title } = props;
+    const { asAnchor = true, children, isLoading, label, noCaret, pullRight, title } = props;
     const id = useMemo(() => generateId('dropdown-anchor-'), []);
     const { onClick, open, toggleRef } = useToggleState();
     const className = classNames('lk-dropdown', 'dropdown', props.className, { open });
@@ -137,6 +154,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = props => {
             )}
 
             <ul className={menuClassName} onClick={handleMenuClick}>
+                {isLoading && <MenuLoadingItem />}
                 {children}
             </ul>
         </div>
@@ -152,6 +170,7 @@ interface DropdownButtonProps {
     className?: string;
     disabled?: boolean;
     dropup?: boolean;
+    isLoading?: boolean;
     noCaret?: boolean;
     onClick?: () => void;
     onMouseEnter?: () => void;
@@ -171,6 +190,7 @@ export const DropdownButton = forwardRef<HTMLDivElement, DropdownButtonProps>((p
         children,
         disabled = false,
         dropup = false,
+        isLoading,
         noCaret = false,
         onClick,
         onMouseEnter,
@@ -213,6 +233,7 @@ export const DropdownButton = forwardRef<HTMLDivElement, DropdownButtonProps>((p
             </button>
             {showMenu && (
                 <ul aria-labelledby={id} className={menuClassName} onClick={handleMenuClick} role="menu">
+                    {isLoading && <MenuLoadingItem />}
                     {children}
                 </ul>
             )}
@@ -240,6 +261,7 @@ export const SplitButton: FC<SplitButtonProps> = memo(props => {
         disabled = false, // Used to disable the main button and menu toggle at the same time
         dropup = false,
         href,
+        isLoading,
         menuDisabled = false,
         onClick,
         pullRight,
@@ -293,6 +315,7 @@ export const SplitButton: FC<SplitButtonProps> = memo(props => {
                 <span className="caret no-margin" />
             </button>
             <ul aria-labelledby={id} className={menuClassName} onClick={handleMenuClick} role="menu">
+                {isLoading && <MenuLoadingItem />}
                 {children}
             </ul>
         </div>
@@ -319,22 +342,6 @@ MenuHeader.displayName = 'MenuHeader';
  * See docs in docs/dropdowns.md
  */
 export const MenuDivider = (): ReactElement => <li className="divider" onClick={cancelEvent} role="separator" />;
-
-interface MenuLoadingItemProps {
-    msg?: string;
-}
-
-/**
- * See docs in docs/dropdowns.md
- */
-export const MenuLoadingItem: FC<MenuLoadingItemProps> = memo(({ msg }) => (
-    <li onClick={cancelEvent} role="presentation">
-        <span aria-disabled="true" className="lk-menu-loading-item" role="menuitem">
-            <LoadingSpinner msg={msg} />
-        </span>
-    </li>
-));
-MenuLoadingItem.displayName = 'MenuLoadingItem';
 
 export interface MenuItemProps {
     active?: boolean;

@@ -6,7 +6,7 @@ import React from 'react';
 
 import { render, screen } from '@testing-library/react';
 
-import { DropdownMenu, MenuLoadingItem } from './dropdowns';
+import { DropdownButton, DropdownMenu, MenuItem, MenuLoadingItem, SplitButton } from './dropdowns';
 
 describe('DropdownMenu', () => {
     test('default props', () => {
@@ -44,6 +44,46 @@ describe('DropdownMenu', () => {
         expect(document.querySelectorAll('.test-class')).toHaveLength(1);
         expect(document.querySelectorAll('.dropdown-menu-right')).toHaveLength(1);
         expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+    });
+});
+
+describe('isLoading', () => {
+    const item = <MenuItem>Item</MenuItem>;
+
+    test.each([
+        [
+            'DropdownButton',
+            (isLoading: boolean) => (
+                <DropdownButton isLoading={isLoading} title="Test title">
+                    {item}
+                </DropdownButton>
+            ),
+        ],
+        [
+            'DropdownMenu',
+            (isLoading: boolean) => (
+                <DropdownMenu isLoading={isLoading} title="Test title">
+                    {item}
+                </DropdownMenu>
+            ),
+        ],
+        [
+            'SplitButton',
+            (isLoading: boolean) => (
+                <SplitButton isLoading={isLoading} onClick={jest.fn()} title="Test title">
+                    {item}
+                </SplitButton>
+            ),
+        ],
+    ])('%s renders a loading item above its children', (_, renderMenu) => {
+        const { rerender } = render(renderMenu(true));
+        const items = document.querySelectorAll('.dropdown-menu > li');
+        expect(items).toHaveLength(2);
+        expect(items[0]).toHaveTextContent('Loading...');
+        expect(items[1]).toHaveTextContent('Item');
+
+        rerender(renderMenu(false));
+        expect(document.querySelectorAll('.lk-menu-loading-item')).toHaveLength(0);
     });
 });
 

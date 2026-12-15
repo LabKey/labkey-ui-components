@@ -1,6 +1,6 @@
 {
   "name": "@labkey/build",
-  "version": "10.1.7-fb-build-analyze-config.1",
+  "version": "10.1.7-fb-build-analyze-config.2",
   "description": "LabKey client-side build assets",
   "files": [
     "configs/"

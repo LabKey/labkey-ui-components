@@ -129,6 +129,7 @@ module.exports = {
         '@remirror/pm/tables',
         'ts-jest',
         'use-immer',
+        'vis-data',
         'vis-network',
     ]
 };

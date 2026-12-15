@@ -3,8 +3,8 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React, { FC, memo, PropsWithChildren, useCallback, useId, useMemo } from 'react';
-
 import { createPortal } from 'react-dom';
+import classNames from 'classnames';
 
 import { Popover } from '../../Popover';
 import { useOverlayTriggerState } from '../../OverlayTrigger';
@@ -54,7 +54,7 @@ export const DisableableButton: FC<Props> = memo(props => {
             <button
                 aria-describedby={disabled ? reasonId : undefined}
                 aria-disabled={disabled || undefined}
-                className={`${className} btn btn-${bsStyle}${disabled ? ' disabled' : ''}`}
+                className={classNames(className, 'btn', `btn-${bsStyle}`, { disabled })}
                 onBlur={onBlur}
                 onClick={onFocusableClick}
                 onFocus={onFocus}

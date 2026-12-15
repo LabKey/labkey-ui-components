@@ -77,6 +77,11 @@ export function useOverlayTriggerState<T extends Element = HTMLDivElement>(
     const onMouseOut = useCallback(() => {
         if (hoverEventsEnabled) hide();
     }, [hide, hoverEventsEnabled]);
+
+    // Once hover is off, mouse-out and blur can no longer hide an overlay it opened
+    useEffect(() => {
+        if (!hoverEventsEnabled) hide();
+    }, [hide, hoverEventsEnabled]);
     const onFocus = useCallback(() => {
         if (hoverEventsEnabled) setShow(true);
     }, [hoverEventsEnabled]);

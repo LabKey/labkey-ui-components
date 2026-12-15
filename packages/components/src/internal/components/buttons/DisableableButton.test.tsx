@@ -58,4 +58,17 @@ describe('DisableableButton', () => {
         await userEvent.click(button);
         expect(onClick).not.toHaveBeenCalled();
     });
+
+    test('enabling hides the reason opened by focus', async () => {
+        const { rerender } = render(
+            <DisableableButton disabledMsg="An informative message" focusableWhenDisabled>
+                Go
+            </DisableableButton>
+        );
+        await userEvent.tab();
+        expect(document.querySelector('.popover')).toHaveTextContent('An informative message');
+
+        rerender(<DisableableButton focusableWhenDisabled>Go</DisableableButton>);
+        expect(document.querySelector('.popover')).toBeNull();
+    });
 });

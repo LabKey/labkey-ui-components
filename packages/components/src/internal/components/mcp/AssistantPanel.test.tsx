@@ -42,9 +42,14 @@ function renderPanel(overrides: Partial<LabKeyAssistantAPIWrapper> = {}) {
     return { api, ...render(<AssistantPanel api={api} />) };
 }
 
+function clickHeaderButton(container: HTMLElement, selector: string): Promise<void> {
+    return userEvent.click(container.querySelector(selector).closest('button'));
+}
+
 describe('AssistantPanel', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        sessionStorage.clear();
     });
 
     afterEach(() => {
@@ -117,7 +122,7 @@ describe('AssistantPanel', () => {
         const { api, container } = renderPanel();
         await screen.findByText('How can I help?');
 
-        await userEvent.click(container.querySelector('.fa-plus').closest('button'));
+        await clickHeaderButton(container, '.fa-plus');
 
         expect(api.labKeyAssistant).not.toHaveBeenCalled();
     });
@@ -130,7 +135,7 @@ describe('AssistantPanel', () => {
         });
         await screen.findByText('How do I configure LDAP?');
 
-        await userEvent.click(container.querySelector('.fa-plus').closest('button'));
+        await clickHeaderButton(container, '.fa-plus');
 
         expect(api.labKeyAssistant).toHaveBeenCalledWith({ conversationId: CONVERSATION_ID, prompt: '/clear' });
         expect(screen.queryByText('How do I configure LDAP?')).not.toBeInTheDocument();
@@ -278,7 +283,7 @@ describe('AssistantPanel', () => {
 
         await userEvent.type(screen.getByLabelText('LabKey Assistant Prompt'), 'Hello{Enter}');
         expect(await screen.findByText('Thinking...')).toBeInTheDocument();
-        await userEvent.click(container.querySelector('.fa-stop').closest('button'));
+        await clickHeaderButton(container, '.fa-stop');
         rejectRequest({});
 
         expect(await screen.findByText('Stopped.')).toBeInTheDocument();
@@ -294,6 +299,91 @@ describe('AssistantPanel', () => {
         window.dispatchEvent(new Event('pagehide'));
 
         expect(saveConversationId).toHaveBeenCalledWith(CONVERSATION_ID);
+    });
+
+    describe('minimized state', () => {
+        function renderWithHistory() {
+            jest.mocked(getSavedConversationId).mockResolvedValue(CONVERSATION_ID);
+            return renderPanel({
+                getChatHistory: jest.fn().mockResolvedValue(HISTORY),
+                labKeyAssistant: jest.fn().mockResolvedValue({ reset: true, success: true }),
+            });
+        }
+
+        async function renderMinimized() {
+            const result = renderWithHistory();
+            await screen.findByText('How do I configure LDAP?');
+            await clickHeaderButton(result.container, '.fa-minus');
+            return result;
+        }
+
+        function leavePage(unmount: () => void): void {
+            window.dispatchEvent(new Event('pagehide'));
+            unmount();
+        }
+
+        test('a minimized conversation reopens minimized on the next page', async () => {
+            const first = await renderMinimized();
+            leavePage(first.unmount);
+
+            const { container } = renderWithHistory();
+            await waitFor(() =>
+                expect(container.querySelector('.chat-sidebar')).toHaveClass('chat-sidebar--minimized')
+            );
+
+            await clickHeaderButton(container, '.fa-chevron-up');
+            expect(await screen.findByText('How do I configure LDAP?')).toBeInTheDocument();
+        });
+
+        test('a conversation restored before leaving reopens expanded', async () => {
+            const first = await renderMinimized();
+            await clickHeaderButton(first.container, '.fa-chevron-up');
+            leavePage(first.unmount);
+
+            renderWithHistory();
+
+            expect(await screen.findByText('How do I configure LDAP?')).toBeInTheDocument();
+        });
+
+        test('minimizing before the conversation starts is not remembered', async () => {
+            jest.mocked(getSavedConversationId).mockResolvedValue(undefined);
+            const { container, unmount } = renderPanel();
+            await screen.findByText('How can I help?');
+            await clickHeaderButton(container, '.fa-minus');
+
+            leavePage(unmount);
+
+            expect(sessionStorage).toHaveLength(0);
+        });
+
+        // e.g. an expired conversation, or one a duplicated tab can't lock
+        test('opens expanded when the minimized conversation cannot be restored', async () => {
+            const first = await renderMinimized();
+            leavePage(first.unmount);
+
+            renderPanel({ getChatHistory: jest.fn().mockRejectedValue({ status: 404 }) });
+
+            expect(await screen.findByText('How can I help?')).toBeInTheDocument();
+        });
+
+        test('starting a new chat expands the panel', async () => {
+            const { container } = await renderMinimized();
+
+            await clickHeaderButton(container, '.fa-plus');
+
+            expect(container.querySelector('.chat-sidebar')).not.toHaveClass('chat-sidebar--minimized');
+            expect(screen.getByText('How can I help?')).toBeInTheDocument();
+        });
+
+        test('End Chat expands the panel and forgets the conversation', async () => {
+            const { container, unmount } = await renderMinimized();
+
+            await userEvent.click(screen.getByText('End Chat'));
+
+            expect(container.querySelector('.chat-sidebar')).not.toHaveClass('chat-sidebar--minimized');
+            leavePage(unmount);
+            expect(saveConversationId).toHaveBeenLastCalledWith(undefined);
+        });
     });
 });
 

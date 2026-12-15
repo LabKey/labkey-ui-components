@@ -372,7 +372,7 @@ const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ minimized, position,
     const label = 'LabKey Assistant Chat Window Position Menu';
     const dropup = isBottom(position) && minimized;
     return (
-        <Tip caption="Chat Window Position">
+        <Tip caption="Chat Window Position" placement={dropup ? 'bottom' : 'top'}>
             <DropdownButton aria-label={label} buttonClassName="btn-sm" dropup={dropup} noCaret title={icon}>
                 <ChatPositionMenuItem
                     currentPosition={position}
@@ -440,7 +440,7 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
     const minimizeText = minimized ? 'Expand Chat' : 'Minimize Chat';
     let style: CSSProperties;
 
-    if (isBottom(position) && bottomOffset) {
+    if (bottomOffset) {
         // CSSProperties has no type for custom properties
         style = { '--chat-bottom-offset': `${bottomOffset}px` } as CSSProperties;
     }

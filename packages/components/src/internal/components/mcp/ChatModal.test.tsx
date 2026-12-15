@@ -655,13 +655,13 @@ describe('ChatSidebar', () => {
             expect(getOffset()).toBe('67px');
         });
 
-        test('ignores the offset in top positions', () => {
+        test('applies the offset in top positions', () => {
             render(<ChatSidebar {...getSidebarProps({ bottomOffset: 67 })} />);
 
             fireEvent.click(getHeaderButton('.dropdown-toggle'));
             fireEvent.click(screen.getByText('Top Right'));
 
-            expect(getOffset()).toBe('');
+            expect(getOffset()).toBe('67px');
         });
 
         test('sets no offset when it is zero', () => {

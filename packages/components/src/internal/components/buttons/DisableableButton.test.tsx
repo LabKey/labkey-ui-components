@@ -20,8 +20,8 @@ describe('DisableableButton', () => {
         render(
             <DisableableButton
                 bsStyle="primary"
-                onClick={jest.fn()}
                 disabledMsg="An informative message"
+                onClick={jest.fn()}
                 title="the title"
             />
         );
@@ -30,7 +30,7 @@ describe('DisableableButton', () => {
     });
 
     test('With styles', () => {
-        render(<DisableableButton bsStyle="primary" onClick={jest.fn()} className="classname1" />);
+        render(<DisableableButton bsStyle="primary" className="classname1" onClick={jest.fn()} />);
 
         expect(document.querySelector('button').getAttribute('class')).toBe('classname1 btn btn-primary');
     });

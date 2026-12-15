@@ -42,6 +42,10 @@ function renderPanel(overrides: Partial<LabKeyAssistantAPIWrapper> = {}) {
     return { api, ...render(<AssistantPanel api={api} />) };
 }
 
+function clickHeaderButton(container: HTMLElement, selector: string): Promise<void> {
+    return userEvent.click(container.querySelector(selector).closest('button'));
+}
+
 describe('AssistantPanel', () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -118,7 +122,7 @@ describe('AssistantPanel', () => {
         const { api, container } = renderPanel();
         await screen.findByText('How can I help?');
 
-        await userEvent.click(container.querySelector('.fa-plus').closest('button'));
+        await clickHeaderButton(container, '.fa-plus');
 
         expect(api.labKeyAssistant).not.toHaveBeenCalled();
     });
@@ -131,7 +135,7 @@ describe('AssistantPanel', () => {
         });
         await screen.findByText('How do I configure LDAP?');
 
-        await userEvent.click(container.querySelector('.fa-plus').closest('button'));
+        await clickHeaderButton(container, '.fa-plus');
 
         expect(api.labKeyAssistant).toHaveBeenCalledWith({ conversationId: CONVERSATION_ID, prompt: '/clear' });
         expect(screen.queryByText('How do I configure LDAP?')).not.toBeInTheDocument();
@@ -279,7 +283,7 @@ describe('AssistantPanel', () => {
 
         await userEvent.type(screen.getByLabelText('LabKey Assistant Prompt'), 'Hello{Enter}');
         expect(await screen.findByText('Thinking...')).toBeInTheDocument();
-        await userEvent.click(container.querySelector('.fa-stop').closest('button'));
+        await clickHeaderButton(container, '.fa-stop');
         rejectRequest({});
 
         expect(await screen.findByText('Stopped.')).toBeInTheDocument();
@@ -306,8 +310,11 @@ describe('AssistantPanel', () => {
             });
         }
 
-        function clickHeaderButton(container: HTMLElement, selector: string): Promise<void> {
-            return userEvent.click(container.querySelector(selector).closest('button'));
+        async function renderMinimized() {
+            const result = renderWithHistory();
+            await screen.findByText('How do I configure LDAP?');
+            await clickHeaderButton(result.container, '.fa-minus');
+            return result;
         }
 
         function leavePage(unmount: () => void): void {
@@ -316,9 +323,7 @@ describe('AssistantPanel', () => {
         }
 
         test('a minimized conversation reopens minimized on the next page', async () => {
-            const first = renderWithHistory();
-            await screen.findByText('How do I configure LDAP?');
-            await clickHeaderButton(first.container, '.fa-minus');
+            const first = await renderMinimized();
             leavePage(first.unmount);
 
             const { container } = renderWithHistory();
@@ -331,9 +336,7 @@ describe('AssistantPanel', () => {
         });
 
         test('a conversation restored before leaving reopens expanded', async () => {
-            const first = renderWithHistory();
-            await screen.findByText('How do I configure LDAP?');
-            await clickHeaderButton(first.container, '.fa-minus');
+            const first = await renderMinimized();
             await clickHeaderButton(first.container, '.fa-chevron-up');
             leavePage(first.unmount);
 
@@ -344,21 +347,18 @@ describe('AssistantPanel', () => {
 
         test('minimizing before the conversation starts is not remembered', async () => {
             jest.mocked(getSavedConversationId).mockResolvedValue(undefined);
-            const first = renderPanel();
+            const { container, unmount } = renderPanel();
             await screen.findByText('How can I help?');
-            await clickHeaderButton(first.container, '.fa-minus');
-            leavePage(first.unmount);
+            await clickHeaderButton(container, '.fa-minus');
 
-            renderPanel();
+            leavePage(unmount);
 
-            expect(await screen.findByText('How can I help?')).toBeInTheDocument();
+            expect(sessionStorage).toHaveLength(0);
         });
 
         // e.g. an expired conversation, or one a duplicated tab can't lock
         test('opens expanded when the minimized conversation cannot be restored', async () => {
-            const first = renderWithHistory();
-            await screen.findByText('How do I configure LDAP?');
-            await clickHeaderButton(first.container, '.fa-minus');
+            const first = await renderMinimized();
             leavePage(first.unmount);
 
             renderPanel({ getChatHistory: jest.fn().mockRejectedValue({ status: 404 }) });
@@ -367,9 +367,7 @@ describe('AssistantPanel', () => {
         });
 
         test('starting a new chat expands the panel', async () => {
-            const { container } = renderWithHistory();
-            await screen.findByText('How do I configure LDAP?');
-            await clickHeaderButton(container, '.fa-minus');
+            const { container } = await renderMinimized();
 
             await clickHeaderButton(container, '.fa-plus');
 
@@ -377,18 +375,14 @@ describe('AssistantPanel', () => {
             expect(screen.getByText('How can I help?')).toBeInTheDocument();
         });
 
-        test('End Chat expands the panel and forgets the minimized state', async () => {
-            const first = renderWithHistory();
-            await screen.findByText('How do I configure LDAP?');
-            await clickHeaderButton(first.container, '.fa-minus');
+        test('End Chat expands the panel and forgets the conversation', async () => {
+            const { container, unmount } = await renderMinimized();
 
             await userEvent.click(screen.getByText('End Chat'));
 
-            expect(first.container.querySelector('.chat-sidebar')).not.toHaveClass('chat-sidebar--minimized');
-            leavePage(first.unmount);
-            jest.mocked(getSavedConversationId).mockResolvedValue(undefined);
-            renderPanel();
-            expect(await screen.findByText('How can I help?')).toBeInTheDocument();
+            expect(container.querySelector('.chat-sidebar')).not.toHaveClass('chat-sidebar--minimized');
+            leavePage(unmount);
+            expect(saveConversationId).toHaveBeenLastCalledWith(undefined);
         });
     });
 });

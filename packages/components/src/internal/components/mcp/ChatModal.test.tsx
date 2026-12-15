@@ -566,14 +566,6 @@ describe('ChatSidebar', () => {
             expect(toggleMinimized).toHaveBeenCalledTimes(2);
         });
 
-        test('renders minimized from the minimized prop', () => {
-            render(<ChatSidebar {...getSidebarProps({ minimized: true })} />);
-
-            expect(document.querySelector('.chat-sidebar')).toHaveClass('chat-sidebar--minimized');
-            expect(document.querySelector('.chat-history')).not.toBeInTheDocument();
-            expect(screen.queryByLabelText(`${TITLE} Prompt`)).not.toBeInTheDocument();
-        });
-
         test('minimizing hides the history and prompt until restored', () => {
             // Arrange
             render(<SidebarHarness />);

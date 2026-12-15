@@ -24,6 +24,7 @@ import { useTimeout } from '../../hooks';
 import classNames from 'classnames';
 import { DropdownButton, MenuItem } from '../../dropdowns';
 import { Icon } from '../../Icon';
+import { Tip } from '../base/Tip';
 
 type SetPrompt = Dispatch<SetStateAction<string>>;
 export type RenderSegment = (segment: ChatSegment, index: number) => ReactNode | undefined;
@@ -371,28 +372,30 @@ const ChatPositionMenu: FC<ChatPositionMenuProps> = memo(({ minimized, position,
     const label = 'LabKey Assistant Chat Window Position Menu';
     const dropup = isBottom(position) && minimized;
     return (
-        <DropdownButton aria-label={label} buttonClassName="btn-sm" dropup={dropup} noCaret title={icon}>
-            <ChatPositionMenuItem
-                currentPosition={position}
-                position={ChatPosition.bottomRight}
-                setPosition={setPosition}
-            />
-            <ChatPositionMenuItem
-                currentPosition={position}
-                position={ChatPosition.bottomLeft}
-                setPosition={setPosition}
-            />
-            <ChatPositionMenuItem
-                currentPosition={position}
-                position={ChatPosition.topRight}
-                setPosition={setPosition}
-            />
-            <ChatPositionMenuItem
-                currentPosition={position}
-                position={ChatPosition.topLeft}
-                setPosition={setPosition}
-            />
-        </DropdownButton>
+        <Tip caption="Chat Window Position">
+            <DropdownButton aria-label={label} buttonClassName="btn-sm" dropup={dropup} noCaret title={icon}>
+                <ChatPositionMenuItem
+                    currentPosition={position}
+                    position={ChatPosition.bottomRight}
+                    setPosition={setPosition}
+                />
+                <ChatPositionMenuItem
+                    currentPosition={position}
+                    position={ChatPosition.bottomLeft}
+                    setPosition={setPosition}
+                />
+                <ChatPositionMenuItem
+                    currentPosition={position}
+                    position={ChatPosition.topRight}
+                    setPosition={setPosition}
+                />
+                <ChatPositionMenuItem
+                    currentPosition={position}
+                    position={ChatPosition.topLeft}
+                    setPosition={setPosition}
+                />
+            </DropdownButton>
+        </Tip>
     );
 });
 ChatPositionMenu.displayName = 'ChatPositionMenu';
@@ -434,6 +437,7 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
 
     const className = classNames('chat-sidebar', position, { 'chat-sidebar--minimized': minimized });
     const minimizeClassName = classNames('fa', { 'fa-chevron-up': minimized, 'fa-minus': !minimized });
+    const minimizeText = minimized ? 'Expand Chat' : 'Minimize Chat';
     let style: CSSProperties;
 
     if (isBottom(position) && bottomOffset) {
@@ -449,21 +453,25 @@ export const ChatSidebar: FC<ChatSidebarProps> = memo(props => {
                 </div>
 
                 <div className="chat-sidebar__buttons">
-                    <button className="btn btn-sm btn-default" onClick={startNewChat} type="button">
-                        <Icon iconClass="fa fa-plus" srText="Start new chat" />
-                    </button>
+                    <Tip caption="Start new chat">
+                        <button className="btn btn-sm btn-default" onClick={startNewChat} type="button">
+                            <Icon iconClass="fa fa-plus" srText="Start new chat" />
+                        </button>
+                    </Tip>
 
                     <ChatPositionMenu minimized={minimized} position={position} setPosition={setPosition} />
 
-                    <button
-                        aria-controls="chat-sidebar"
-                        aria-expanded={!minimized}
-                        className="btn btn-sm btn-default"
-                        onClick={toggleMinimized}
-                        type="button"
-                    >
-                        <Icon iconClass={minimizeClassName} srText={minimized ? 'Expand Chat' : 'Minimize Chat'} />
-                    </button>
+                    <Tip caption={minimizeText}>
+                        <button
+                            aria-controls="chat-sidebar"
+                            aria-expanded={!minimized}
+                            className="btn btn-sm btn-default"
+                            onClick={toggleMinimized}
+                            type="button"
+                        >
+                            <Icon iconClass={minimizeClassName} srText={minimizeText} />
+                        </button>
+                    </Tip>
 
                     <button className="btn btn-sm btn-default" onClick={handleClose} type="button">
                         End Chat

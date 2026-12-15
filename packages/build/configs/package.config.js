@@ -6,7 +6,7 @@ const path = require('path');
 const { rspack } = require('@rspack/core');
 const constants = require('./constants');
 const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
-const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+const { RsdoctorRspackPlugin } = require('@rsdoctor/rspack-plugin');
 
 const tsCheckerConfig = {
     ...constants.TS_CHECKER_CONFIG,
@@ -35,7 +35,7 @@ const plugins = [
     }),
 ];
 if (process.env.ANALYZE) {
-    plugins.push(new BundleAnalyzerPlugin());
+    plugins.push(new RsdoctorRspackPlugin({ output: { mode: 'brief' } }));
 }
 
 module.exports = {
@@ -52,9 +52,7 @@ module.exports = {
     },
     optimization: {
         // don't minimize the code from packages, the code will get minimized during app builds
-        minimize: false,
-        // Rspack stats omit the inner modules of a concatenated module, so the bundle analyzer can't break them down
-        concatenateModules: !process.env.ANALYZE,
+        minimize: false
     },
     output: {
         path: path.resolve('./dist'),

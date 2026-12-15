@@ -218,6 +218,14 @@ const ExportMenuImpl: FC<ExportMenuImplProps> = memo(props => {
         [supportedHeaderTypes]
     );
 
+    // FASTA has no default export path, so it needs the app's own handler
+    const _supportedTypes = useMemo(() => {
+        if (!supportedTypes?.has(EXPORT_TYPES.FASTA) || onExport?.[EXPORT_TYPES.FASTA]) return supportedTypes;
+        const types = new Set(supportedTypes);
+        types.delete(EXPORT_TYPES.FASTA);
+        return types;
+    }, [onExport, supportedTypes]);
+
     // Indexed like exportOptions; set on each visible option that starts a new header type section
     const headerTypeSections = useMemo<HeaderTypeSection[]>(() => {
         const showSections = _supportedHeaderTypes.size > 1;
@@ -226,7 +234,7 @@ const ExportMenuImpl: FC<ExportMenuImplProps> = memo(props => {
         const sections: HeaderTypeSection[] = [];
         for (const option of exportOptions) {
             let section: HeaderTypeSection;
-            if (isOptionVisible(option, supportedTypes, _supportedHeaderTypes)) {
+            if (isOptionVisible(option, _supportedTypes, _supportedHeaderTypes)) {
                 if (option.headerType && option.headerType !== prevHeaderType) {
                     section = {
                         showDivider: hasPriorOption,
@@ -240,7 +248,7 @@ const ExportMenuImpl: FC<ExportMenuImplProps> = memo(props => {
             sections.push(section);
         }
         return sections;
-    }, [_supportedHeaderTypes, supportedTypes]);
+    }, [_supportedHeaderTypes, _supportedTypes]);
 
     const exportCallback = useCallback(
         (option: ExportOption) => {
@@ -269,7 +277,7 @@ const ExportMenuImpl: FC<ExportMenuImplProps> = memo(props => {
                                 onExport={exportCallback}
                                 option={option}
                                 supportedHeaderTypes={_supportedHeaderTypes}
-                                supportedTypes={supportedTypes}
+                                supportedTypes={_supportedTypes}
                             />
                         ))}
                     </DropdownButton>

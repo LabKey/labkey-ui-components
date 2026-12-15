@@ -171,9 +171,19 @@ describe('ExportMenu', () => {
 
     test('supported types: fasta', async () => {
         const exportRows = jest.fn();
+        const fastaFn = jest.fn();
+        const onExport = { [EXPORT_TYPES.FASTA]: fastaFn };
         const supportedTypes = new Set([EXPORT_TYPES.FASTA]);
 
-        render(<ExportMenu actions={ACTIONS} exportRows={exportRows} model={MODEL} supportedTypes={supportedTypes} />);
+        render(
+            <ExportMenu
+                actions={ACTIONS}
+                exportRows={exportRows}
+                model={MODEL}
+                onExport={onExport}
+                supportedTypes={supportedTypes}
+            />
+        );
 
         expect(getMenuLayout()).toEqual([
             'Sequence',
@@ -192,7 +202,26 @@ describe('ExportMenu', () => {
         const firstItem = document.querySelector('[role="menuitem"]');
         expect(firstItem.textContent).toBe('FASTA');
         await userEvent.click(firstItem);
-        expect(exportRows).toHaveBeenLastCalledWith(EXPORT_TYPES.FASTA, expect.any(Object), undefined);
+        expect(fastaFn).toHaveBeenCalledTimes(1);
+        expect(exportRows).not.toHaveBeenCalled();
+    });
+
+    test('supported types: fasta without onExport is hidden', () => {
+        const supportedTypes = new Set([EXPORT_TYPES.FASTA]);
+
+        render(<ExportMenu actions={ACTIONS} exportRows={jest.fn()} model={MODEL} supportedTypes={supportedTypes} />);
+
+        expect(getMenuLayout()).toEqual([
+            'Grid View Labels',
+            'CSV',
+            'Excel',
+            'TSV',
+            '---',
+            'Field Names',
+            'CSV',
+            'Excel',
+            'TSV',
+        ]);
     });
 
     test('supported types: fasta, single supported header type', () => {
@@ -204,6 +233,7 @@ describe('ExportMenu', () => {
                 actions={ACTIONS}
                 exportRows={jest.fn()}
                 model={MODEL}
+                onExport={{ [EXPORT_TYPES.FASTA]: jest.fn() }}
                 supportedHeaderTypes={supportedHeaderTypes}
                 supportedTypes={supportedTypes}
             />

@@ -343,6 +343,12 @@ describe('resolveErrorMessage', () => {
         };
         expect(resolveErrorMessage(error)).toBe("Value 'Testing' not found for field Status in the current context.");
     });
+
+    test('SampleState outside a not-found message is left alone', () => {
+        expect(resolveErrorMessage({ exception: 'Column SampleState is required.' })).toBe(
+            'Column SampleState is required.'
+        );
+    });
 });
 
 describe('getPermissionRestrictionMessage', () => {

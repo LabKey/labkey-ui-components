@@ -80,29 +80,44 @@ export const PicklistItemsSummary: FC<PicklistItemsSummaryProps> = memo(({ pickl
     const { listId, name } = picklist;
     const [countsByType, setCountsByType] = useState<SampleTypeCount[]>([]);
     const [itemCount, setItemCount] = useState<number>(0);
+    const [hasError, setHasError] = useState<boolean>(false);
     const [loadingState, setLoadingState] = useState<LoadingState>(LoadingState.INITIALIZED);
     const { api } = useAppContext();
 
     useEffect(() => {
+        let ignore = false;
+
         (async () => {
             setLoadingState(LoadingState.LOADING);
+
             let counts: SampleTypeCount[] = [];
             try {
                 counts = await api.picklist.getPicklistCountsBySampleType(name);
-            } catch {
-                counts = [];
+            } catch (e) {
+                console.error(e);
             }
-            setCountsByType(counts);
 
+            let count = 0;
+            let failed = false;
             if (counts.length === 0) {
                 try {
-                    setItemCount(await api.picklist.getPicklistItemCount(listId));
-                } catch {
-                    setItemCount(0);
+                    count = (await api.picklist.getPicklistFromId(listId, false))?.ItemCount ?? 0;
+                } catch (e) {
+                    console.error(e);
+                    failed = true;
                 }
             }
+
+            if (ignore) return;
+            setCountsByType(counts);
+            setItemCount(count);
+            setHasError(failed);
             setLoadingState(LoadingState.LOADED);
         })();
+
+        return () => {
+            ignore = true;
+        };
     }, [api.picklist, listId, name]);
 
     const isLoaded = !isLoading(loadingState);
@@ -110,7 +125,7 @@ export const PicklistItemsSummary: FC<PicklistItemsSummaryProps> = memo(({ pickl
     const hasItems = itemCount > 0;
 
     return (
-        <div>
+        <div aria-busy={!isLoaded} aria-live="polite" role="status">
             <div className="picklist-items__header">Sample Counts</div>
             {!isLoaded && <LoadingSpinner />}
             {isLoaded && (
@@ -127,8 +142,11 @@ export const PicklistItemsSummary: FC<PicklistItemsSummaryProps> = memo(({ pickl
                                 <span className="col-md-4 picklist-items__item-count">{countData.ItemCount}</span>
                             </div>
                         ))}
+                    {hasError && !hasCounts && (
+                        <div className="choices-detail__empty-message">Unable to load sample counts.</div>
+                    )}
                     {hasItems && !hasCounts && <div>{Utils.pluralize(itemCount, 'sample', 'samples')}</div>}
-                    {!hasItems && !hasCounts && (
+                    {!hasError && !hasItems && !hasCounts && (
                         <div className="choices-detail__empty-message">This list is empty.</div>
                     )}
                 </>

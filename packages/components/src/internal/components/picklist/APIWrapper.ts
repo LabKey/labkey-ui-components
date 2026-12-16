@@ -9,7 +9,6 @@ import {
     getPicklistCountsBySampleType,
     getPicklistDeleteData,
     getPicklistFromId,
-    getPicklistItemCount,
     PicklistDeletionData,
     SampleTypeCount,
 } from './actions';
@@ -19,14 +18,12 @@ export interface PicklistAPIWrapper {
     getPicklistCountsBySampleType: (listName: string) => Promise<SampleTypeCount[]>;
     getPicklistDeleteData: (model: QueryModel, user: User) => Promise<PicklistDeletionData>;
     getPicklistFromId: (listId: number, loadSampleTypes?: boolean) => Promise<Picklist>;
-    getPicklistItemCount: (listId: number) => Promise<number>;
 }
 
 export class PicklistServerAPIWrapper implements PicklistAPIWrapper {
     getPicklistCountsBySampleType = getPicklistCountsBySampleType;
     getPicklistDeleteData = getPicklistDeleteData;
     getPicklistFromId = getPicklistFromId;
-    getPicklistItemCount = getPicklistItemCount;
 }
 
 /**
@@ -40,7 +37,6 @@ export function getPicklistTestAPIWrapper(
         getPicklistCountsBySampleType: () => Promise.resolve([]),
         getPicklistDeleteData: mockFn(),
         getPicklistFromId: mockFn(),
-        getPicklistItemCount: () => Promise.resolve(0),
         ...overrides,
     };
 }

@@ -131,6 +131,7 @@
 }
 
 .chat-sidebar {
+    --chat-bottom-offset: 0px;
     background-color: white;
     border: 2px solid $blue-border-solid;
     border-radius: 4px;
@@ -138,12 +139,12 @@
     flex-direction: column;
     width: 400px;
     position: fixed;
-    max-height: calc(100dvh - 86px);
+    max-height: calc(100dvh - 86px - var(--chat-bottom-offset));
     z-index: 12; // has to be 12 to appear above react-datepicker
 }
 
 .app-body.with-sub-nav .chat-sidebar {
-    max-height: calc(100dvh - 126px);
+    max-height: calc(100dvh - 126px - var(--chat-bottom-offset));
 }
 
 .sdms-labkey-assistant .chat-sidebar {
@@ -177,7 +178,7 @@
 
 .chat-sidebar--br,
 .chat-sidebar--bl {
-    bottom: 15px;
+    bottom: calc(15px + var(--chat-bottom-offset));
 }
 
 .chat-sidebar--tr,

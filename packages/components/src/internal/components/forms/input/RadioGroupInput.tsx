@@ -2,7 +2,7 @@
  * Copyright (c) 2021-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { ChangeEvent, FC, memo, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ChangeEvent, FC, memo, ReactNode, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import classNames from 'classnames';
 
 import { FormsyInjectedProps, withFormsy } from '../formsy';
@@ -27,6 +27,9 @@ interface RadioGroupOptionImplProps {
 
 const RadioGroupOption: FC<RadioGroupOptionImplProps> = memo(props => {
     const { isSelected, name, option, showDescriptions, onSetValue } = props;
+    const labelId = useId();
+    const descriptionId = useId();
+    const showInlineDescription = showDescriptions && !!option.description;
 
     const onLabelClick = useCallback(() => {
         if (!option.disabled) onSetValue(option.value);
@@ -42,7 +45,8 @@ const RadioGroupOption: FC<RadioGroupOptionImplProps> = memo(props => {
     return (
         <div className="radio-input-wrapper">
             <input
-                aria-label={option.value ?? 'null'}
+                aria-describedby={showInlineDescription ? descriptionId : undefined}
+                aria-labelledby={labelId}
                 checked={isSelected && !option.disabled}
                 className="radioinput-input"
                 disabled={option.disabled}
@@ -53,12 +57,16 @@ const RadioGroupOption: FC<RadioGroupOptionImplProps> = memo(props => {
             />
             <span
                 className={classNames('radioinput-label', { selected: isSelected, disabled: option.disabled })}
+                id={labelId}
                 onClick={onLabelClick}
             >
                 {option.label}
             </span>
-            {showDescriptions && option.description && (
-                <span className="radioinput-description"> - {option.description}</span>
+            {showInlineDescription && (
+                <span className="radioinput-description">
+                    {' - '}
+                    <span id={descriptionId}>{option.description}</span>
+                </span>
             )}
             {!showDescriptions && option.description && <LabelHelpTip>{option.description}</LabelHelpTip>}
         </div>

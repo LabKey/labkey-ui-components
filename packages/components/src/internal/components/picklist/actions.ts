@@ -29,6 +29,8 @@ import { request } from '../../request';
 
 export async function getPicklistsForInsert(): Promise<Picklist[]> {
     const { rows } = await selectRows({
+        // ItemCount is deliberately absent: the server computes it with one COUNT(*) per picklist
+        columns: ['listId', 'name', 'Description', 'Category', 'CreatedBy', 'Created', 'Container'],
         containerFilter: isProductFoldersEnabled() ? Query.ContainerFilter.current : undefined,
         schemaQuery: SCHEMAS.LIST_METADATA_TABLES.PICKLISTS,
         sort: 'Name',
@@ -36,6 +38,16 @@ export async function getPicklistsForInsert(): Promise<Picklist[]> {
     });
 
     return rows.map(row => Picklist.create(row));
+}
+
+export async function getPicklistItemCount(listId: number): Promise<number> {
+    const { rows } = await selectRows({
+        columns: ['ItemCount'],
+        schemaQuery: SCHEMAS.LIST_METADATA_TABLES.PICKLISTS,
+        filterArray: [Filter.create('listId', listId)],
+    });
+
+    return caseInsensitive(rows[0] ?? {}, 'ItemCount')?.value ?? 0;
 }
 
 export function createPicklist(

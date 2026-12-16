@@ -144,13 +144,43 @@ describe('ChoosePicklistModal', () => {
         });
 
         test('empty counts by type, non-zero item count', async () => {
+            // no sample type resolved, so the summary asks for this picklist's own row count
+            const getPicklistItemCount = jest.fn().mockResolvedValue(12);
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, { getPicklistItemCount }),
+                }),
+            };
+
             await act(async () => {
-                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />);
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
             });
+
+            expect(getPicklistItemCount).toHaveBeenCalledWith(PUBLIC_EDITOR_PICKLIST.listId);
             expect(document.querySelectorAll('.choices-detail__empty-message')).toHaveLength(0);
-            expect(document.querySelector('div').textContent).toBe(
-                'Sample Counts' + PUBLIC_EDITOR_PICKLIST.ItemCount + ' samples'
-            );
+            expect(document.querySelector('div').textContent).toBe('Sample Counts12 samples');
+        });
+
+        test('does not fetch the item count when sample type counts resolve', async () => {
+            const getPicklistCountsBySampleType = jest
+                .fn()
+                .mockResolvedValue([{ ItemCount: 7, SampleType: 'Sample Type 1', LabelColor: 'blue' }]);
+            const getPicklistItemCount = jest.fn().mockResolvedValue(99);
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, {
+                        getPicklistCountsBySampleType,
+                        getPicklistItemCount,
+                    }),
+                }),
+            };
+
+            await act(async () => {
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
+            });
+
+            expect(getPicklistItemCount).not.toHaveBeenCalled();
+            expect(document.querySelectorAll('.picklist-items__row')).toHaveLength(1);
         });
 
         test('multiple items', async () => {

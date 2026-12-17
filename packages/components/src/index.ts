@@ -927,6 +927,7 @@ import {
     SQL_SOURCE_TAB,
     XML_METADATA_TAB,
 } from './internal/components/queryeditor/QueryEditor';
+import { addAppPathContextKeys, usePageContextKey } from './internal/routing';
 
 // See Immer docs for why we do this: https://immerjs.github.io/immer/docs/installation#pick-your-immer-version
 enableMapSet();
@@ -1140,6 +1141,7 @@ export {
     ActionMapper,
     ActiveUserLimit,
     ActiveUserLimitMessage,
+    addAppPathContextKeys,
     addColumns,
     AddEntityButton,
     AddEntityElement,
@@ -1809,6 +1811,7 @@ export {
     useAdministrationSubNav,
     useAppContext,
     useAppNavigate,
+    usePageContextKey,
     useAssistantService,
     useContainerPath,
     useContainerUser,

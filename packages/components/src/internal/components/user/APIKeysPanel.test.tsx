@@ -5,6 +5,7 @@
 import React from 'react';
 
 import { waitFor } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
 
@@ -91,6 +92,78 @@ describe('KeyGeneratorModal', () => {
         });
         expect(apiKeyFn).not.toHaveBeenCalled();
     });
+
+    const ROLES = [
+        { uniqueName: 'org.labkey.api.security.roles.ReaderRole', displayName: 'Reader' },
+        { uniqueName: 'org.labkey.api.security.roles.EditorRole', displayName: 'Editor' },
+    ];
+
+    function renderReplace(replacing, security, props = {}) {
+        return renderWithAppContext(
+            <KeyGeneratorModal noun="API Key" onClose={jest.fn()} replacing={replacing} type="apikey" {...props} />,
+            { appContext: { api: { security: { getApiKeyRoles: jest.fn().mockResolvedValue(ROLES), ...security } } } }
+        );
+    }
+
+    function generateButton(): HTMLButtonElement {
+        return document.querySelector('.modal-footer .btn-success');
+    }
+
+    test('replace prefills description and restriction', async () => {
+        const createApiKey = jest.fn().mockResolvedValue('new_key');
+        renderReplace({ rowId: '7', description: 'nightly ETL', role: ROLES[0].uniqueName }, { createApiKey });
+
+        await waitFor(() => expect(document.querySelector('#keyRole')).not.toBeNull());
+        expect(document.querySelector('.modal-title').textContent).toBe('Replace API Key');
+        expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('nightly ETL');
+        expect(document.querySelector<HTMLSelectElement>('#keyRole').value).toBe(ROLES[0].uniqueName);
+
+        await userEvent.click(generateButton());
+        expect(createApiKey).toHaveBeenCalledWith('apikey', 'nightly ETL', ROLES[0].uniqueName);
+    });
+
+    test('replace requires a new choice when the old restriction is unavailable', async () => {
+        const createApiKey = jest.fn().mockResolvedValue('new_key');
+        renderReplace({ rowId: '7', role: 'org.labkey.RetiredRole' }, { createApiKey });
+
+        await waitFor(() => expect(document.querySelector('.api-key__role-unavailable')).not.toBeNull());
+        expect(generateButton()).toBeDisabled();
+
+        await userEvent.selectOptions(document.querySelector('#keyRole'), ROLES[1].uniqueName);
+        expect(generateButton()).toBeEnabled();
+        await userEvent.click(generateButton());
+        expect(createApiKey).toHaveBeenCalledWith('apikey', undefined, ROLES[1].uniqueName);
+    });
+
+    test.each([
+        [false, 0],
+        [true, 1],
+    ])('replace deletes the old key only when asked (checked: %s)', async (checked, deletes) => {
+        const deleteApiKeys = jest.fn().mockResolvedValue({});
+        const afterDeleteReplaced = jest.fn();
+        const onClose = jest.fn();
+        renderReplace(
+            { rowId: '7' },
+            { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
+            { afterDeleteReplaced, onClose }
+        );
+
+        await waitFor(() => expect(generateButton()).toBeEnabled());
+        await userEvent.click(generateButton());
+        const checkbox = await waitFor(() => {
+            const el = document.querySelector<HTMLInputElement>('input[name="deleteReplaced"]');
+            expect(el).not.toBeNull();
+            return el;
+        });
+        expect(checkbox.checked).toBe(false);
+        if (checked) await userEvent.click(checkbox);
+
+        await userEvent.click(document.querySelector('.modal-footer .btn-default'));
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(deleteApiKeys).toHaveBeenCalledTimes(deletes);
+        if (deletes) expect(deleteApiKeys).toHaveBeenCalledWith(new Set(['7']));
+        expect(afterDeleteReplaced).toHaveBeenCalledTimes(deletes);
+    });
 });
 
 describe('APIKeysPanel', () => {
@@ -156,7 +229,7 @@ describe('APIKeysPanel', () => {
         let expectedButtonCount = 0;
         if (!isImpersonating) {
             expectedButtonCount += 1;
-            if (apiKeysEnabled) expectedButtonCount += 1;
+            if (apiKeysEnabled) expectedButtonCount += 2; // Replace and Generate
             if (sessionKeysEnabled) expectedButtonCount += 1;
         }
         if (expectedButtonCount === 0) expect(document.querySelector('button')).toBeNull();

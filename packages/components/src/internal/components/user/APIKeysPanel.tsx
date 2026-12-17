@@ -97,8 +97,9 @@ const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
     }, [api.security, model.selections, model.id, actions, closeDeleteModal, onDelete]);
 
     const noun = model.selections?.size > 1 ? 'Keys' : 'Key';
+    // A fragment, not a btn-group, so the grid's button bar spaces the buttons apart
     return (
-        <div className="btn-group">
+        <>
             <button type="button" className="btn btn-default" disabled={!model.hasSelections} onClick={onDeleteClicked}>
                 <span className="fa fa-trash" /> Delete
             </button>
@@ -134,7 +135,7 @@ const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
                     <strong>Deletion cannot be undone.</strong> Do you want to proceed?
                 </Modal>
             )}
-        </div>
+        </>
     );
 };
 APIKeysButtonsComponent.displayName = 'APIKeysButtonsComponent';

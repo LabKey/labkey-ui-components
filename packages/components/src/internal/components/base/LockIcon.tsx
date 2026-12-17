@@ -22,30 +22,32 @@ interface Props {
 export const LockIcon: FC<Props> = memo(({ id, title, iconCls, body, className, focusable, placement = 'bottom' }) => {
     const labelId = useId();
     return (
-        <OverlayTrigger
-            className={className}
-            overlay={
-                <Popover id={id} placement={placement} title={title}>
-                    {body}
-                </Popover>
-            }
-            showOnFocus={focusable}
-        >
-            <span
-                aria-labelledby={focusable ? labelId : undefined}
-                className={'domain-field-lock-icon' + (iconCls ? ' ' + iconCls : '')}
-                role={focusable ? 'img' : undefined}
-                tabIndex={focusable ? 0 : undefined}
+        <>
+            <OverlayTrigger
+                className={className}
+                overlay={
+                    <Popover id={id} placement={placement} title={title}>
+                        {body}
+                    </Popover>
+                }
+                showOnFocus={focusable}
             >
-                <span aria-hidden="true" className="fa fa-lock" />
-                {/* hidden content still names the icon, so screen readers get the popover text without a visual copy */}
-                {focusable && (
-                    <span hidden id={labelId}>
-                        {title}. {body}
-                    </span>
-                )}
-            </span>
-        </OverlayTrigger>
+                <span
+                    aria-labelledby={focusable ? labelId : undefined}
+                    className={'domain-field-lock-icon' + (iconCls ? ' ' + iconCls : '')}
+                    role={focusable ? 'img' : undefined}
+                    tabIndex={focusable ? 0 : undefined}
+                >
+                    <span aria-hidden="true" className="fa fa-lock" />
+                </span>
+            </OverlayTrigger>
+            {/* names the icon with the popover text without a visual copy; outside the target so its text stays empty */}
+            {focusable && (
+                <span hidden id={labelId}>
+                    {title}. {body}
+                </span>
+            )}
+        </>
     );
 });
 LockIcon.displayName = 'LockIcon';

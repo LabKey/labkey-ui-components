@@ -32,23 +32,26 @@ export const LabelHelpTip: FC<Props> = memo(props => {
 
     // Need to have both icon and overlay inside mouse handlers div so overlay stays visible when moused over
     return (
-        <OverlayTrigger overlay={popover} showOnFocus={focusable}>
-            <span
-                aria-labelledby={focusable ? labelId : undefined}
-                className="label-help-target"
-                role={focusable ? 'img' : undefined}
-                tabIndex={focusable ? 0 : undefined}
-            >
-                {iconComponent ?? <span className="label-help-icon fa fa-question-circle" />}
-                {focusable && (
-                    <span hidden id={labelId}>
-                        {title && `${title}. `}
-                        {children}
-                        {required && ' This field is required.'}
-                    </span>
-                )}
-            </span>
-        </OverlayTrigger>
+        <>
+            <OverlayTrigger overlay={popover} showOnFocus={focusable}>
+                <span
+                    aria-labelledby={focusable ? labelId : undefined}
+                    className="label-help-target"
+                    role={focusable ? 'img' : undefined}
+                    tabIndex={focusable ? 0 : undefined}
+                >
+                    {iconComponent ?? <span className="label-help-icon fa fa-question-circle" />}
+                </span>
+            </OverlayTrigger>
+            {/* outside the target so its text stays the icon's own (Selenium matches it by text) */}
+            {focusable && (
+                <span hidden id={labelId}>
+                    {title && `${title}. `}
+                    {children}
+                    {required && ' This field is required.'}
+                </span>
+            )}
+        </>
     );
 });
 

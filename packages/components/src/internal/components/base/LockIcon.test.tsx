@@ -46,7 +46,9 @@ describe('LockIcon', () => {
         render(<LockIcon {...DEFAULT_PROPS} focusable />);
 
         await userEvent.tab();
-        expect(screen.getByRole('img', { name: 'Jest Testing Lock. Jest testing body' })).toHaveFocus();
+        const icon = screen.getByRole('img', { name: 'Jest Testing Lock. Jest testing body' });
+        expect(icon).toHaveFocus();
+        expect(icon).not.toHaveTextContent('Jest testing body');
         expect(document.querySelector('.popover')).toHaveTextContent('Jest testing body');
         await userEvent.keyboard('{Escape}');
         expect(document.querySelector('.popover')).toBeNull();

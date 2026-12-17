@@ -63,6 +63,7 @@ describe('LabelHelpTip', () => {
 
         const target = screen.getByRole('img', { name: 'Units. Units that hold samples' });
         expect(target).toHaveFocus();
+        expect(target).not.toHaveTextContent('Units that hold samples');
         expect(document.getElementById('label-help-tip-popover')).toHaveTextContent('Units that hold samples');
     });
 });

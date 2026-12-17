@@ -7,7 +7,7 @@ const path = require('path');
 const { rspack } = require('@rspack/core');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
-const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+const { RsdoctorRspackPlugin } = require('@rsdoctor/rspack-plugin');
 
 const cwd = path.resolve('./').split(path.sep);
 const lkModule = cwd[cwd.length - 1];
@@ -403,7 +403,7 @@ module.exports = {
         allPlugins.push(new TsCheckerRspackPlugin(TS_CHECKER_CONFIG));
 
         if (process.env.ANALYZE) {
-            allPlugins.push(new BundleAnalyzerPlugin());
+            allPlugins.push(new RsdoctorRspackPlugin({ output: { mode: 'brief' } }));
         }
 
         return allPlugins;

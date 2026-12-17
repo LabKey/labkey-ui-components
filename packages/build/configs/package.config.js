@@ -6,7 +6,7 @@ const path = require('path');
 const { rspack } = require('@rspack/core');
 const constants = require('./constants');
 const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
-const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+const { RsdoctorRspackPlugin } = require('@rsdoctor/rspack-plugin');
 
 const tsCheckerConfig = {
     ...constants.TS_CHECKER_CONFIG,
@@ -35,7 +35,7 @@ const plugins = [
     }),
 ];
 if (process.env.ANALYZE) {
-    plugins.push(new BundleAnalyzerPlugin());
+    plugins.push(new RsdoctorRspackPlugin({ output: { mode: 'brief' } }));
 }
 
 module.exports = {
@@ -68,10 +68,17 @@ module.exports = {
         // Note: If there is a package (of our own, or 3rd party) that is a dependency of one of our packages AND one of
         // our apps, then it should be in the list of externals.
         '@atlaskit/tree',
+        '@codemirror/commands',
+        '@codemirror/lang-sql',
+        '@codemirror/lang-xml',
+        '@codemirror/language',
+        '@codemirror/state',
+        '@codemirror/view',
         '@hello-pangea/dnd',
         '@labkey/api',
         '@labkey/components',
         '@labkey/premium',
+        '@lezer/highlight',
         '@remirror/pm',
         '@remix-run/router',
         '@testing-library/jest-dom',
@@ -122,6 +129,7 @@ module.exports = {
         '@remirror/pm/tables',
         'ts-jest',
         'use-immer',
+        'vis-data',
         'vis-network',
     ]
 };

@@ -12,7 +12,7 @@ exports[`<PageDetailHeader/> default props 1`] = `
         class="detail__header--image-container"
       >
         <img
-          alt="default-icon"
+          alt=""
           class="detail__header-icon"
           height="100%"
           src="/labkey/_images/default.svg"
@@ -48,7 +48,7 @@ exports[`<PageDetailHeader/> with additional props 1`] = `
         class="detail__header--image-container"
       >
         <img
-          alt="iconSrc-icon"
+          alt=""
           class="detail__header-icon"
           height="100%"
           src="/labkey/iconDir/iconsrc.svg"

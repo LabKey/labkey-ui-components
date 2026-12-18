@@ -6,7 +6,6 @@ import React, { FC } from 'react';
 
 import { screen, waitFor } from '@testing-library/dom';
 import { userEvent } from '@testing-library/user-event';
-import * as rrd from 'react-router';
 
 import { TEST_USER_APP_ADMIN, TEST_USER_GUEST, TEST_USER_READER } from '../../userFixtures';
 
@@ -22,14 +21,14 @@ import { ServerContext } from '../base/ServerContext';
 import { TEST_LKS_STARTER_MODULE_CONTEXT, TEST_LKSM_STARTER_MODULE_CONTEXT } from '../../productFixtures';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
+import { setRouterLocation } from '../../test/reactRouter';
 
 import { NavigationBar } from './NavigationBar';
 import { getNavigationTestAPIWrapper } from './NavigationAPIWrapper';
 import { MenuSectionModel } from './model';
 import { AssistantService, useAssistantService } from '../mcp/AssistantService';
 
-const setPathname = (pathname: string): void =>
-    (rrd as unknown as { __setLocation: (location: Partial<Location>) => void }).__setLocation({ pathname });
+const setPathname = (pathname: string): void => setRouterLocation({ pathname });
 
 describe('NavigationBar', () => {
     function getDefaultAppContext(overrides?: Partial<SecurityAPIWrapper>): Partial<AppContext> {

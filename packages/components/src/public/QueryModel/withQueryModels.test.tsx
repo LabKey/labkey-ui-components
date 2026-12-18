@@ -13,6 +13,7 @@ import { QuerySort, SORT_ASC, SORT_DESC } from '../QuerySort';
 import { SchemaQuery } from '../SchemaQuery';
 import { selectRows } from '../../internal/query/selectRows';
 import { makeQueryInfo, makeTestData } from '../../internal/test/testHelpers';
+import { setRouterSearchParams, setRouterSetSearchParams } from '../../internal/test/reactRouter';
 import { MockQueryModelLoader } from '../../test/MockQueryModelLoader';
 import mixturesQueryInfo from '../../test/data/mixtures-getQueryDetails.json';
 import mixturesQuery from '../../test/data/mixtures-getQueryPaging.json';
@@ -22,10 +23,6 @@ import aminoAcidsQuery from '../../test/data/assayAminoAcidsData-getQuery.json';
 import { DEFAULT_MAX_ROWS, QueryModel } from './QueryModel';
 import { QueryModelLoader, RowsResponse } from './QueryModelLoader';
 import { Actions, ChangeType, InjectedQueryModels, QueryModelMap, RequestManager, withQueryModels } from './withQueryModels';
-
-// require() returns the same __mocks__/react-router.ts instance withQueryModels uses; jest.requireMock does not
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const rrd = require('react-router');
 
 jest.mock('../../internal/query/selectRows', () => ({
     selectRows: jest.fn(),
@@ -343,8 +340,8 @@ describe('withQueryModels request failures', () => {
         const component = (): ReactNode => (
             <ModelStateWithQueryModels autoLoad modelLoader={modelLoader} queryConfigs={queryConfigs} />
         );
-        rrd.__setSearchParams(new URLSearchParams());
-        rrd.__setSetSearchParams(jest.fn());
+        setRouterSearchParams(new URLSearchParams());
+        setRouterSetSearchParams(jest.fn());
         const { rerender } = render(component());
 
         await waitFor(() => {
@@ -352,7 +349,7 @@ describe('withQueryModels request failures', () => {
         });
 
         // e.g. browser back/forward while the slow initial load is in flight
-        rrd.__setSearchParams(new URLSearchParams({ 'query.sort': 'Name' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.sort': 'Name' }));
         rerender(component());
         rejectLoad(1);
 
@@ -676,8 +673,8 @@ describe('withQueryModels actions and URL binding', () => {
     });
 
     beforeEach(() => {
-        rrd.__setSearchParams(new URLSearchParams());
-        rrd.__setSetSearchParams(jest.fn());
+        setRouterSearchParams(new URLSearchParams());
+        setRouterSetSearchParams(jest.fn());
     });
 
     afterEach(() => {
@@ -924,7 +921,7 @@ describe('withQueryModels actions and URL binding', () => {
         const component = (): ReactNode => (
             <WrappedModelCapture autoLoad modelLoader={modelLoader} queryConfigs={queryConfigs} />
         );
-        rrd.__setSearchParams(new URLSearchParams({ 'query.p': '2' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.p': '2' }));
 
         // Act
         const { rerender } = render(component());
@@ -934,7 +931,7 @@ describe('withQueryModels actions and URL binding', () => {
         expect(injectedModel.offset).toEqual(DEFAULT_MAX_ROWS);
 
         // Act
-        rrd.__setSearchParams(new URLSearchParams({ 'query.view': 'noMixtures' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.view': 'noMixtures' }));
         rerender(component());
 
         // Assert - the view is applied and rows reload
@@ -943,7 +940,7 @@ describe('withQueryModels actions and URL binding', () => {
         expect(injectedModel.schemaQuery.viewName).toEqual('noMixtures');
 
         // Act
-        rrd.__setSearchParams(new URLSearchParams({ 'query.Name~eq': 'DMXP' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.Name~eq': 'DMXP' }));
         rerender(component());
 
         // Assert - the filter is parsed onto the model and rows reload
@@ -956,7 +953,7 @@ describe('withQueryModels actions and URL binding', () => {
         await waitForRowsLoaded();
 
         // Act
-        rrd.__setSearchParams(new URLSearchParams({ 'query.sort': 'Name' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.sort': 'Name' }));
         rerender(component());
 
         // Assert - an unprefixed sort is parsed as ascending and rows reload
@@ -967,7 +964,7 @@ describe('withQueryModels actions and URL binding', () => {
         await waitForRowsLoaded();
 
         // Act
-        rrd.__setSearchParams(new URLSearchParams({ 'query.sort': 'Name,-expirationTime' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.sort': 'Name,-expirationTime' }));
         rerender(component());
 
         // Assert - multiple sorts are parsed in order with their directions and rows reload
@@ -978,7 +975,7 @@ describe('withQueryModels actions and URL binding', () => {
         await waitForRowsLoaded();
 
         // Act
-        rrd.__setSearchParams(new URLSearchParams({ 'query.selectedReportIds': 'db:1;db:2' }));
+        setRouterSearchParams(new URLSearchParams({ 'query.selectedReportIds': 'db:1;db:2' }));
         rerender(component());
 
         // Assert - the report ids are split onto the model
@@ -988,7 +985,7 @@ describe('withQueryModels actions and URL binding', () => {
     test('Bind to URL', async () => {
         // Arrange
         const mockSetSearchParams = jest.fn();
-        rrd.__setSetSearchParams(mockSetSearchParams);
+        setRouterSetSearchParams(mockSetSearchParams);
         const modelLoader = new MockQueryModelLoader(MIXTURES_QUERY_INFO, MIXTURES_DATA);
         const queryConfigs = { model: { schemaQuery: MIXTURES_SCHEMA_QUERY, bindURL: true } };
         render(<WrappedModelCapture autoLoad modelLoader={modelLoader} queryConfigs={queryConfigs} />);

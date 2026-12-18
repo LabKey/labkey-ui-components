@@ -620,6 +620,14 @@ import {
 } from './internal/test/testHelpers';
 import { renderWithAppContext } from './internal/test/reactTestLibraryHelpers';
 import {
+    setRouterLocation,
+    setRouterMatch,
+    setRouterNavigate,
+    setRouterParams,
+    setRouterSearchParams,
+    setRouterSetSearchParams,
+} from './internal/test/reactRouter';
+import {
     flattenValuesFromRow,
     QueryModel,
     queryParametersFromSearchParams,
@@ -1763,6 +1771,12 @@ export {
     ServerContextProvider,
     ServerNotificationModel,
     setDomainFields,
+    setRouterLocation,
+    setRouterMatch,
+    setRouterNavigate,
+    setRouterParams,
+    setRouterSearchParams,
+    setRouterSetSearchParams,
     setSelected,
     setSnapshotSelections,
     Setting,

@@ -51,7 +51,7 @@ export interface SourceKey {
 
 interface ButtonsComponentProps extends RequiresModelAndActions {
     canDuplicate: boolean;
-    onError: (error?: string) => void;
+    setError: (error?: string) => void;
 }
 
 const toSourceKey = (rowId: string, row: Row): SourceKey => ({
@@ -62,7 +62,7 @@ const toSourceKey = (rowId: string, row: Row): SourceKey => ({
 
 // exported for jest testing
 export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
-    const { model, actions, canDuplicate, onError } = props;
+    const { model, actions, canDuplicate, setError } = props;
     const { api } = useAppContext<AppContext>();
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
     const [source, setSource] = useState<SourceKey>();
@@ -76,6 +76,7 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             try {
                 const response = await api.query.selectRows({
                     columns: ['RowId', 'Description', 'RestrictionRole'],
+                    containerPath: model.containerPath,
                     filterArray: [Filter.create('RowId', selectedRowId)],
                     schemaQuery: model.schemaQuery,
                 });
@@ -85,12 +86,12 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             }
         }
         if (row) {
-            onError();
+            setError(undefined);
             setSource(toSourceKey(selectedRowId, row));
         } else {
-            onError('Unable to load the selected key. Refresh the page and try again.');
+            setError('Unable to load the selected key. Refresh the page and try again.');
         }
-    }, [api.query, model, onError, selectedRowId]);
+    }, [api.query, model, setError, selectedRowId]);
     const closeDuplicateModal = useCallback(() => setSource(undefined), []);
     const afterDuplicateCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
@@ -106,14 +107,14 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             await api.security.deleteApiKeys(model.selections);
             actions.onModelChange(model.id, { changeType: ChangeType.delete });
             closeDeleteModal();
-            onError();
+            setError(undefined);
         } catch (e) {
             console.error('Unable to delete selected api keys', e);
-            onError(
+            setError(
                 'Unable to delete the selected keys. If the problem persists, please contact your system administrator.'
             );
         }
-    }, [api.security, model.selections, model.id, actions, closeDeleteModal, onError]);
+    }, [api.security, model.selections, model.id, actions, closeDeleteModal, setError]);
 
     const noun = model.selections?.size > 1 ? 'Keys' : 'Key';
     // A fragment, not a btn-group, so the grid's button bar spaces the buttons apart
@@ -270,7 +271,15 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             cancelText={keyValue ? 'Done' : undefined}
             canConfirm={!keyValue && !awaitingRole}
             confirmText={type === 'apikey' ? 'Generate ' + noun : undefined}
-            onCancel={onDone}
+            // Escape, the backdrop, and the header X only close; deleting the source key takes an explicit Done
+            footer={
+                keyValue && source ? (
+                    <button className="btn btn-default" onClick={onDone} type="button">
+                        Done
+                    </button>
+                ) : undefined
+            }
+            onCancel={onClose}
             onConfirm={!keyValue && type === 'apikey' ? onGenerateKey : undefined}
             title={source ? 'Duplicate ' + noun : noun}
         >
@@ -443,19 +452,11 @@ const APIKeysPanelGrid: FC<APIKeysGridProps & InjectedQueryModels> = props => {
     const apiEnabled = isApiKeyGenerationEnabled(moduleContext);
     const sessionEnabled = isSessionKeyGenerationEnabled(moduleContext);
 
-    const onError = useCallback((actionError?: string) => {
-        if (actionError) {
-            setError(actionError);
-        } else {
-            setError(undefined);
-        }
-    }, []);
-
     const onApiKeyCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
 
-    const buttonsProps = useMemo(() => ({ canDuplicate: apiEnabled, onError }), [apiEnabled, onError]);
+    const buttonsProps = useMemo(() => ({ canDuplicate: apiEnabled, setError }), [apiEnabled]);
 
     return (
         <div className="api-keys-panel__grid">

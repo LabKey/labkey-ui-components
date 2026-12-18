@@ -6,7 +6,7 @@ import React, { StrictMode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { EditorView } from '@codemirror/view';
 
-import { CodeEditor, CodeEditorHandle, LegacyCodeMirrorInstance } from './CodeEditor';
+import { CodeEditor, CodeEditorHandle, getCodeEditorMode, LegacyCodeMirrorInstance } from './CodeEditor';
 
 const EDITOR_ID = 'queryText';
 const SQL = 'SELECT "Cell Banks".Name\nFROM "Cell Banks"';
@@ -98,6 +98,47 @@ describe('CodeEditor', () => {
         expect(container.querySelector('.tok-typeName')).toHaveTextContent('tables');
         expect(container.querySelector('.tok-propertyName')).toHaveTextContent('tableName');
         expect(container.querySelector('.tok-string')).toHaveTextContent('"Q"');
+    });
+
+    test.each([
+        ['groovy', 'def x = 1'],
+        ['html', '<div class="x"></div>'],
+        ['java', 'public class X {}'],
+        ['javascript', 'const x = 1;'],
+        ['json', '{"x": 1}'],
+        ['perl', 'my $x = 1;'],
+        ['r', 'x <- function() 1'],
+    ] as const)('highlights %s', (mode, value) => {
+        const { container } = render(<CodeEditor editorId={EDITOR_ID} mode={mode} value={value} />);
+
+        expect(container.querySelector('[class*="tok-"]')).not.toBeNull();
+    });
+
+    test('getCodeEditorMode', () => {
+        expect(getCodeEditorMode('build.gradle')).toBe('groovy');
+        expect(getCodeEditorMode('page.jsp')).toBe('html');
+        expect(getCodeEditorMode('Example.R')).toBe('r');
+        expect(getCodeEditorMode('script.pl')).toBe('perl');
+        expect(getCodeEditorMode('java')).toBe('java');
+        expect(getCodeEditorMode('notes.txt')).toBeUndefined();
+    });
+
+    test('renders plain text without a mode', () => {
+        const { container } = render(<CodeEditor editorId={EDITOR_ID} value={SQL} />);
+
+        expect(editorText()).toBe(SQL);
+        expect(container.querySelector('[class*="tok-"]')).toBeNull();
+    });
+
+    test('wraps lines unless lineWrapping is false', () => {
+        const { container, unmount } = render(<CodeEditor editorId={EDITOR_ID} mode="sql" value={SQL} />);
+        expect(container.querySelector('.cm-content')).toHaveClass('cm-lineWrapping');
+        unmount();
+
+        const { container: unwrapped } = render(
+            <CodeEditor editorId={EDITOR_ID} lineWrapping={false} mode="sql" value={SQL} />
+        );
+        expect(unwrapped.querySelector('.cm-content')).not.toHaveClass('cm-lineWrapping');
     });
 
     // StrictMode double-invokes effects. A view built without cleanup leaves two editors in the DOM and a stale

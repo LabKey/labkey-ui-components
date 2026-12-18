@@ -929,6 +929,7 @@ import { useLoadableState } from './internal/useLoadableState';
 import { UnidentifiedPill } from './internal/UnidentifiedPill';
 import { AssistantButton, AssistantPanel } from './internal/components/mcp/AssistantPanel';
 import { AssistantService, useAssistantService } from './internal/components/mcp/AssistantService';
+import { CodeEditor, getCodeEditorMode } from './internal/components/queryeditor/CodeEditor';
 import {
     PREVIEW_DATA_TAB,
     QueryEditor,
@@ -1233,6 +1234,7 @@ export {
     ColorPickerInput,
     COLUMN_IN_FILTER_TYPE,
     COLUMN_NOT_IN_FILTER_TYPE,
+    CodeEditor,
     ColumnSelectionModal,
     CommentTextArea,
     ConceptModel,
@@ -1388,6 +1390,7 @@ export {
     getAssayDefinitions,
     getAuditQueries,
     getCellKeyColumnMap,
+    getCodeEditorMode,
     getConfirmDeleteMessage,
     getContainerFilter,
     getContainerFilterForFolder,
@@ -1963,6 +1966,7 @@ export type { NotificationsContextProps } from './internal/components/notificati
 export type { PaginationData } from './internal/components/pagination/Pagination';
 export type { UserLimitSettings } from './internal/components/permissions/actions';
 export type { PicklistDeletionData } from './internal/components/picklist/actions';
+export type { CodeEditorHandle, CodeEditorMode, CodeEditorProps } from './internal/components/queryeditor/CodeEditor';
 export type { QueryEditorDefinition, QueryParseError } from './internal/components/queryeditor/models';
 export type { DataPreviewRendererProps, QueryEditorTab } from './internal/components/queryeditor/QueryEditor';
 export type { GroupedSampleDisplayColumns, SampleStorageData } from './internal/components/samples/actions';

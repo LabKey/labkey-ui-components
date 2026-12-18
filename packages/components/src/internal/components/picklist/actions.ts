@@ -4,7 +4,7 @@
  */
 import { Domain, Filter, Query } from '@labkey/api';
 
-import { insertRows, QueryCommandResponse } from '../../query/api';
+import { insertRows, QueryCommandResponse, selectDistinctRows } from '../../query/api';
 import { SchemaQuery } from '../../../public/SchemaQuery';
 import { setSnapshotSelections } from '../../actions';
 import { PICKLIST } from '../domainproperties/list/constants';
@@ -29,6 +29,8 @@ import { request } from '../../request';
 
 export async function getPicklistsForInsert(): Promise<Picklist[]> {
     const { rows } = await selectRows({
+        // ItemCount is deliberately absent: the server computes it with one COUNT(*) per picklist
+        columns: ['listId', 'name', 'Description', 'Category', 'CreatedBy', 'Created', 'Container'],
         containerFilter: isProductFoldersEnabled() ? Query.ContainerFilter.current : undefined,
         schemaQuery: SCHEMAS.LIST_METADATA_TABLES.PICKLISTS,
         sort: 'Name',
@@ -156,16 +158,6 @@ export async function getPicklistCountsBySampleType(listName: string): Promise<S
     }, []);
 }
 
-export async function getPicklistSamples(listName: string): Promise<Set<number>> {
-    try {
-        const { rows } = await selectRows({ schemaQuery: new SchemaQuery(SCHEMAS.PICKLIST_TABLES.SCHEMA, listName) });
-        return new Set(rows.map(row => caseInsensitive(row, PICKLIST_SAMPLE_ID_COLUMN).value));
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
-}
-
 export function getOrderedSelectedPicklistSamples(queryModel: QueryModel, saveSnapshot?: boolean): Promise<number[]> {
     const { queryName, queryParameters, selections, sortString, viewName, selectionKey } = queryModel;
     return getSelectedPicklistSamples(
@@ -213,7 +205,17 @@ export async function getSelectedPicklistSamples(
 }
 
 export async function getSamplesNotInList(listName: string, sampleIds: number[]): Promise<number[]> {
-    const existingSamples = await getPicklistSamples(listName);
+    if (sampleIds.length === 0) return [];
+
+    const { values } = await selectDistinctRows({
+        column: PICKLIST_SAMPLE_ID_COLUMN,
+        filterArray: [Filter.create(PICKLIST_SAMPLE_ID_COLUMN, sampleIds, Filter.Types.IN)],
+        maxRows: sampleIds.length,
+        queryName: listName,
+        schemaName: SCHEMAS.PICKLIST_TABLES.SCHEMA,
+    });
+    const existingSamples = new Set(values);
+
     return sampleIds.filter(id => !existingSamples.has(id));
 }
 

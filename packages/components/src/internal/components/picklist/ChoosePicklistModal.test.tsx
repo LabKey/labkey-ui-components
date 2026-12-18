@@ -62,9 +62,9 @@ describe('ChoosePicklistModal', () => {
                 <PicklistList
                     activeItem={undefined}
                     emptyMessage={emptyMessage}
+                    items={[]}
                     onSelect={jest.fn()}
                     showSharedIcon={false}
-                    items={[]}
                 />
             );
             expect(document.querySelectorAll('.list-group-item')).toHaveLength(0);
@@ -79,9 +79,9 @@ describe('ChoosePicklistModal', () => {
                 <PicklistList
                     activeItem={undefined}
                     emptyMessage="This is empty"
+                    items={items}
                     onSelect={jest.fn()}
                     showSharedIcon={false}
-                    items={items}
                 />
             );
 
@@ -101,9 +101,9 @@ describe('ChoosePicklistModal', () => {
                 <PicklistList
                     activeItem={PUBLIC_EDITOR_PICKLIST}
                     emptyMessage="This is empty"
+                    items={[PUBLIC_EDITOR_PICKLIST, PRIVATE_EDITOR_PICKLIST, EMPTY_EDITOR_PICKLIST]}
                     onSelect={jest.fn()}
                     showSharedIcon
-                    items={[PUBLIC_EDITOR_PICKLIST, PRIVATE_EDITOR_PICKLIST, EMPTY_EDITOR_PICKLIST]}
                 />
             );
             expect(document.querySelectorAll('.active')).toHaveLength(1);
@@ -120,9 +120,9 @@ describe('ChoosePicklistModal', () => {
                 <PicklistList
                     activeItem={PUBLIC_EDITOR_PICKLIST}
                     emptyMessage="This is empty"
+                    items={[PUBLIC_EDITOR_PICKLIST, PRIVATE_EDITOR_PICKLIST, EMPTY_EDITOR_PICKLIST]}
                     onSelect={jest.fn()}
                     showSharedIcon={false}
-                    items={[PUBLIC_EDITOR_PICKLIST, PRIVATE_EDITOR_PICKLIST, EMPTY_EDITOR_PICKLIST]}
                 />
             );
             const listItems = document.querySelectorAll('.list-group-item');
@@ -144,13 +144,81 @@ describe('ChoosePicklistModal', () => {
         });
 
         test('empty counts by type, non-zero item count', async () => {
+            // no sample type resolved, so the summary asks for this picklist's own row count
+            const getPicklistFromId = jest.fn().mockResolvedValue(new Picklist({ ItemCount: 12 }));
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, { getPicklistFromId }),
+                }),
+            };
+
             await act(async () => {
-                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />);
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
             });
+
+            expect(getPicklistFromId).toHaveBeenCalledWith(PUBLIC_EDITOR_PICKLIST.listId, false);
             expect(document.querySelectorAll('.choices-detail__empty-message')).toHaveLength(0);
-            expect(document.querySelector('div').textContent).toBe(
-                'Sample Counts' + PUBLIC_EDITOR_PICKLIST.ItemCount + ' samples'
-            );
+            expect(document.querySelector('.picklist-items__header').textContent).toBe('Sample Counts');
+            expect(document.body.textContent).toContain('12 samples');
+        });
+
+        test('does not fetch the item count when sample type counts resolve', async () => {
+            const getPicklistCountsBySampleType = jest
+                .fn()
+                .mockResolvedValue([{ ItemCount: 7, SampleType: 'Sample Type 1', LabelColor: 'blue' }]);
+            const getPicklistFromId = jest.fn().mockResolvedValue(new Picklist({ ItemCount: 99 }));
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, {
+                        getPicklistCountsBySampleType,
+                        getPicklistFromId,
+                    }),
+                }),
+            };
+
+            await act(async () => {
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
+            });
+
+            expect(getPicklistFromId).not.toHaveBeenCalled();
+            expect(document.querySelectorAll('.picklist-items__row')).toHaveLength(1);
+        });
+
+        test('a failed count is reported as an error, not as an empty list', async () => {
+            const getPicklistFromId = jest.fn().mockRejectedValue('request failed');
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, { getPicklistFromId }),
+                }),
+            };
+
+            await act(async () => {
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
+            });
+
+            const message = document.querySelectorAll('.choices-detail__empty-message');
+            expect(message).toHaveLength(1);
+            expect(message[0].textContent).toBe('Unable to load sample counts.');
+        });
+
+        test('falls back to the item count when the counts query fails', async () => {
+            const getPicklistCountsBySampleType = jest.fn().mockRejectedValue('request failed');
+            const getPicklistFromId = jest.fn().mockResolvedValue(new Picklist({ ItemCount: 5 }));
+            const appContext: Partial<AppContext> = {
+                api: getTestAPIWrapper(jest.fn, {
+                    picklist: getPicklistTestAPIWrapper(jest.fn, {
+                        getPicklistCountsBySampleType,
+                        getPicklistFromId,
+                    }),
+                }),
+            };
+
+            await act(async () => {
+                renderWithAppContext(<PicklistItemsSummary picklist={PUBLIC_EDITOR_PICKLIST} />, { appContext });
+            });
+
+            expect(document.querySelectorAll('.choices-detail__empty-message')).toHaveLength(0);
+            expect(document.body.textContent).toContain('5 samples');
         });
 
         test('multiple items', async () => {
@@ -196,7 +264,7 @@ describe('ChoosePicklistModal', () => {
 
     describe('AddToPicklistNotification', () => {
         test('no samples added', () => {
-            render(<AddedToPicklistNotification picklist={PUBLIC_EDITOR_PICKLIST} numAdded={0} numSelected={4} />);
+            render(<AddedToPicklistNotification numAdded={0} numSelected={4} picklist={PUBLIC_EDITOR_PICKLIST} />);
             expect(document.body.textContent).toBe(
                 `No samples added to picklist ${PUBLIC_EDITOR_PICKLIST.name}. 4 samples were already in the list.`
             );
@@ -204,28 +272,28 @@ describe('ChoosePicklistModal', () => {
         });
 
         test('all samples added', () => {
-            render(<AddedToPicklistNotification picklist={PUBLIC_EDITOR_PICKLIST} numAdded={4} numSelected={4} />);
+            render(<AddedToPicklistNotification numAdded={4} numSelected={4} picklist={PUBLIC_EDITOR_PICKLIST} />);
             expect(document.body.textContent).toBe(
                 `Successfully added 4 samples to picklist ${PUBLIC_EDITOR_PICKLIST.name}.`
             );
         });
 
         test('some samples added', () => {
-            render(<AddedToPicklistNotification picklist={PUBLIC_EDITOR_PICKLIST} numAdded={2} numSelected={4} />);
+            render(<AddedToPicklistNotification numAdded={2} numSelected={4} picklist={PUBLIC_EDITOR_PICKLIST} />);
             expect(document.body.textContent).toBe(
                 `Successfully added 2 samples to picklist ${PUBLIC_EDITOR_PICKLIST.name}. 2 samples were already in the list.`
             );
         });
 
         test('one sample added', () => {
-            render(<AddedToPicklistNotification picklist={PUBLIC_EDITOR_PICKLIST} numAdded={1} numSelected={4} />);
+            render(<AddedToPicklistNotification numAdded={1} numSelected={4} picklist={PUBLIC_EDITOR_PICKLIST} />);
             expect(document.body.textContent).toBe(
                 `Successfully added 1 sample to picklist ${PUBLIC_EDITOR_PICKLIST.name}. 3 samples were already in the list.`
             );
         });
 
         test('one sample not added', () => {
-            render(<AddedToPicklistNotification picklist={PUBLIC_EDITOR_PICKLIST} numAdded={3} numSelected={4} />);
+            render(<AddedToPicklistNotification numAdded={3} numSelected={4} picklist={PUBLIC_EDITOR_PICKLIST} />);
             expect(document.body.textContent).toBe(
                 `Successfully added 3 samples to picklist ${PUBLIC_EDITOR_PICKLIST.name}. 1 sample was already in the list.`
             );
@@ -236,14 +304,14 @@ describe('ChoosePicklistModal', () => {
         test('loading', () => {
             renderWithAppContext(
                 <ChoosePicklistModalDisplay
-                    picklists={[]}
-                    picklistLoadError={undefined}
-                    loading
-                    onCancel={jest.fn()}
                     afterAddToPicklist={jest.fn()}
-                    user={TEST_USER_EDITOR}
-                    sampleIds={['1', '2']}
+                    loading
                     numSelected={2}
+                    onCancel={jest.fn()}
+                    picklistLoadError={undefined}
+                    picklists={[]}
+                    sampleIds={['1', '2']}
+                    user={TEST_USER_EDITOR}
                     validCount={2}
                 />
             );
@@ -257,14 +325,14 @@ describe('ChoosePicklistModal', () => {
             const errorText = "Couldn't get your data";
             renderWithAppContext(
                 <ChoosePicklistModalDisplay
-                    picklists={[]}
-                    picklistLoadError={errorText}
-                    loading={false}
-                    onCancel={jest.fn()}
                     afterAddToPicklist={jest.fn()}
-                    user={TEST_USER_EDITOR}
-                    sampleIds={['1', '2']}
+                    loading={false}
                     numSelected={2}
+                    onCancel={jest.fn()}
+                    picklistLoadError={errorText}
+                    picklists={[]}
+                    sampleIds={['1', '2']}
+                    user={TEST_USER_EDITOR}
                     validCount={2}
                 />
             );
@@ -277,14 +345,14 @@ describe('ChoosePicklistModal', () => {
         test('adding one sample', () => {
             renderWithAppContext(
                 <ChoosePicklistModalDisplay
-                    picklists={[]}
-                    picklistLoadError={undefined}
-                    loading={false}
-                    onCancel={jest.fn()}
                     afterAddToPicklist={jest.fn()}
-                    user={TEST_USER_EDITOR}
-                    sampleIds={['1']}
+                    loading={false}
                     numSelected={1}
+                    onCancel={jest.fn()}
+                    picklistLoadError={undefined}
+                    picklists={[]}
+                    sampleIds={['1']}
+                    user={TEST_USER_EDITOR}
                     validCount={1}
                 />
             );
@@ -297,14 +365,14 @@ describe('ChoosePicklistModal', () => {
         test('with active item', async () => {
             renderWithAppContext(
                 <ChoosePicklistModalDisplay
-                    picklists={[PUBLIC_EDITOR_PICKLIST]}
-                    picklistLoadError={undefined}
-                    loading={false}
-                    onCancel={jest.fn()}
                     afterAddToPicklist={jest.fn()}
-                    user={TEST_USER_EDITOR}
-                    sampleIds={['1']}
+                    loading={false}
                     numSelected={1}
+                    onCancel={jest.fn()}
+                    picklistLoadError={undefined}
+                    picklists={[PUBLIC_EDITOR_PICKLIST]}
+                    sampleIds={['1']}
+                    user={TEST_USER_EDITOR}
                     validCount={1}
                 />
             );

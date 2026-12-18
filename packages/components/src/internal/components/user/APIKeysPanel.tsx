@@ -43,18 +43,18 @@ const CUSTOMIZE_SITE_HREF = ActionURL.buildURL('admin', 'customizeSite.view', '/
 const API_KEYS_DOCS_HREF = getHelpLink('apiKey#usage', undefined, true);
 const CLIENT_APIS_HREF = getHelpLink('viewApis', undefined, true);
 
-export interface ReplacedKey {
+export interface SourceKey {
     description?: string;
     role?: string;
     rowId: string;
 }
 
 interface ButtonsComponentProps extends RequiresModelAndActions {
-    canReplace: boolean;
+    canDuplicate: boolean;
     onError: (error?: string) => void;
 }
 
-const toReplacedKey = (rowId: string, row: Row): ReplacedKey => ({
+const toSourceKey = (rowId: string, row: Row): SourceKey => ({
     rowId,
     description: row.Description?.value ?? undefined,
     role: row.RestrictionRole?.value ?? undefined,
@@ -62,14 +62,14 @@ const toReplacedKey = (rowId: string, row: Row): ReplacedKey => ({
 
 // exported for jest testing
 export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
-    const { model, actions, canReplace, onError } = props;
+    const { model, actions, canDuplicate, onError } = props;
     const { api } = useAppContext<AppContext>();
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
-    const [replacing, setReplacing] = useState<ReplacedKey>();
+    const [source, setSource] = useState<SourceKey>();
 
     const selectedRowId = model.selections?.size === 1 ? Array.from(model.selections)[0] : undefined;
 
-    const onReplaceClicked = useCallback(async () => {
+    const onDuplicateClicked = useCallback(async () => {
         // Selections persist across pages, so the selected key may not be among the loaded rows
         let row = model.getRow(selectedRowId);
         if (!row) {
@@ -86,16 +86,16 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
         }
         if (row) {
             onError();
-            setReplacing(toReplacedKey(selectedRowId, row));
+            setSource(toSourceKey(selectedRowId, row));
         } else {
             onError('Unable to load the selected key. Refresh the page and try again.');
         }
     }, [api.query, model, onError, selectedRowId]);
-    const closeReplaceModal = useCallback(() => setReplacing(undefined), []);
-    const afterReplaceCreate = useCallback(() => {
+    const closeDuplicateModal = useCallback(() => setSource(undefined), []);
+    const afterDuplicateCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
-    const afterReplaceDelete = useCallback(() => {
+    const afterSourceDelete = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.delete });
     }, [actions, model.id]);
 
@@ -122,24 +122,24 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             <button type="button" className="btn btn-default" disabled={!model.hasSelections} onClick={onDeleteClicked}>
                 <span className="fa fa-trash" /> Delete
             </button>
-            {canReplace && (
+            {canDuplicate && (
                 <button
                     className="btn btn-default"
                     disabled={!selectedRowId}
-                    onClick={onReplaceClicked}
+                    onClick={onDuplicateClicked}
                     title="Generate a new key with the selected key's description and permission restriction"
                     type="button"
                 >
-                    <span className="fa fa-refresh" /> Replace
+                    <span className="fa fa-clone" /> Duplicate
                 </button>
             )}
-            {replacing && (
+            {source && (
                 <KeyGeneratorModal
-                    afterCreate={afterReplaceCreate}
-                    afterDeleteReplaced={afterReplaceDelete}
+                    afterCreate={afterDuplicateCreate}
+                    afterDeleteSource={afterSourceDelete}
                     noun="API Key"
-                    onClose={closeReplaceModal}
-                    replacing={replacing}
+                    onClose={closeDuplicateModal}
+                    source={source}
                     type="apikey"
                 />
             )}
@@ -166,32 +166,32 @@ interface KeyGeneratorProps {
 }
 
 interface ModalProps extends KeyGeneratorProps {
-    afterDeleteReplaced?: () => void;
+    afterDeleteSource?: () => void;
     onClose: () => void;
-    replacing?: ReplacedKey;
+    source?: SourceKey;
 }
 
 // exported for jest testing
 export const KeyGeneratorModal: FC<ModalProps> = props => {
-    const { type, afterCreate, afterDeleteReplaced, noun, onClose, replacing } = props;
-    const [description, setDescription] = useState<string>(replacing?.description);
-    const [role, setRole] = useState<string>(replacing?.role);
+    const { type, afterCreate, afterDeleteSource, noun, onClose, source } = props;
+    const [description, setDescription] = useState<string>(source?.description);
+    const [role, setRole] = useState<string>(source?.role);
     const [roles, setRoles] = useState<ApiKeyRole[]>([]);
     const [rolesLoaded, setRolesLoaded] = useState<boolean>(false);
     const [roleChanged, setRoleChanged] = useState<boolean>(false);
     const { api } = useAppContext<AppContext>();
     const [error, setError] = useState<boolean>(false);
     const [deleteError, setDeleteError] = useState<boolean>(false);
-    const [deleteReplaced, setDeleteReplaced] = useState<boolean>(false);
+    const [deleteSource, setDeleteSource] = useState<boolean>(false);
     const [keyValue, setKeyValue] = useState<string>(undefined);
     const deleting = useRef<boolean>(false);
 
-    // A replaced key's restriction may no longer be offered; never fall back to "No Restrictions" silently
-    const replacedRole = replacing?.role;
-    const roleUnavailable = !!replacedRole && rolesLoaded && !roles.some(r => r.uniqueName === replacedRole);
-    const awaitingRole = !!replacedRole && !roleChanged && (!rolesLoaded || roleUnavailable);
+    // The original key's restriction may no longer be offered; never fall back to "No Restrictions" silently
+    const sourceRole = source?.role;
+    const roleUnavailable = !!sourceRole && rolesLoaded && !roles.some(r => r.uniqueName === sourceRole);
+    const awaitingRole = !!sourceRole && !roleChanged && (!rolesLoaded || roleUnavailable);
     // With no roles loaded there is no select to choose from, so the user can only close and retry
-    const rolesMissing = !!replacedRole && rolesLoaded && roles.length === 0;
+    const rolesMissing = !!sourceRole && rolesLoaded && roles.length === 0;
     const showRoleUnavailable = roleUnavailable && !roleChanged;
 
     const onGenerateKey = useCallback(async () => {
@@ -243,18 +243,18 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
         setRoleChanged(true);
     }, []);
 
-    const toggleDeleteReplaced = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-        setDeleteReplaced(event.target.checked);
+    const toggleDeleteSource = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+        setDeleteSource(event.target.checked);
     }, []);
 
     const onDone = useCallback(async () => {
         // After a failed delete, Done just closes; the error tells the user to delete the old key from the list
-        if (keyValue && replacing && deleteReplaced && !deleteError) {
+        if (keyValue && source && deleteSource && !deleteError) {
             if (deleting.current) return;
             deleting.current = true;
             try {
-                await api.security.deleteApiKeys(new Set([replacing.rowId]));
-                afterDeleteReplaced?.();
+                await api.security.deleteApiKeys(new Set([source.rowId]));
+                afterDeleteSource?.();
             } catch (e) {
                 console.error(e);
                 deleting.current = false;
@@ -263,7 +263,7 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             }
         }
         onClose();
-    }, [api.security, afterDeleteReplaced, deleteError, deleteReplaced, keyValue, onClose, replacing]);
+    }, [api.security, afterDeleteSource, deleteError, deleteSource, keyValue, onClose, source]);
 
     return (
         <Modal
@@ -272,7 +272,7 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             confirmText={type === 'apikey' ? 'Generate ' + noun : undefined}
             onCancel={onDone}
             onConfirm={!keyValue && type === 'apikey' ? onGenerateKey : undefined}
-            title={replacing ? 'Replace ' + noun : noun}
+            title={source ? 'Duplicate ' + noun : noun}
         >
             {type === 'apikey' && !keyValue && (
                 <div>
@@ -288,7 +288,7 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                     />
                     {rolesMissing && (
                         <Alert bsStyle="warning" className="margin-top api-key__roles-missing">
-                            Permission restrictions could not be loaded, so the new key can't keep the replaced key's
+                            Permission restrictions could not be loaded, so the new key can't keep the original key's
                             restriction. Close this dialog and try again.
                         </Alert>
                     )}
@@ -297,7 +297,7 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                             <label htmlFor="keyRole">Restrict Permissions</label>
                             {showRoleUnavailable && (
                                 <Alert bsStyle="warning" className="api-key__role-unavailable" id="keyRoleUnavailable">
-                                    The replaced key's permission restriction is no longer available. Choose a
+                                    The original key's permission restriction is no longer available. Choose a
                                     restriction for the new key.
                                 </Alert>
                             )}
@@ -352,13 +352,13 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                         Copy this key value and save it for use in authenticating to the server. This key value will not
                         be shown again.
                     </div>
-                    {replacing && (
+                    {source && (
                         <div className="top-padding checkbox">
                             <label>
                                 <input
-                                    checked={deleteReplaced}
-                                    name="deleteReplaced"
-                                    onChange={toggleDeleteReplaced}
+                                    checked={deleteSource}
+                                    name="deleteSource"
+                                    onChange={toggleDeleteSource}
                                     type="checkbox"
                                 />
                                 Delete the old key when I click Done. Scripts and agents still using it will stop
@@ -455,7 +455,7 @@ const APIKeysPanelGrid: FC<APIKeysGridProps & InjectedQueryModels> = props => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
 
-    const buttonsProps = useMemo(() => ({ canReplace: apiEnabled, onError }), [apiEnabled, onError]);
+    const buttonsProps = useMemo(() => ({ canDuplicate: apiEnabled, onError }), [apiEnabled, onError]);
 
     return (
         <div className="api-keys-panel__grid">

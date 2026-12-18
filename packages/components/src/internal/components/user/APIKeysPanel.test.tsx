@@ -100,9 +100,9 @@ describe('KeyGeneratorModal', () => {
         { uniqueName: 'org.labkey.api.security.roles.EditorRole', displayName: 'Editor' },
     ];
 
-    function renderReplace(replacing, security, props = {}) {
+    function renderDuplicate(source, security, props = {}) {
         return renderWithAppContext(
-            <KeyGeneratorModal noun="API Key" onClose={jest.fn()} replacing={replacing} type="apikey" {...props} />,
+            <KeyGeneratorModal noun="API Key" onClose={jest.fn()} source={source} type="apikey" {...props} />,
             { appContext: { api: { security: { getApiKeyRoles: jest.fn().mockResolvedValue(ROLES), ...security } } } }
         );
     }
@@ -111,12 +111,12 @@ describe('KeyGeneratorModal', () => {
         return document.querySelector('.modal-footer .btn-success');
     }
 
-    test('replace prefills description and restriction', async () => {
+    test('duplicate prefills description and restriction', async () => {
         const createApiKey = jest.fn().mockResolvedValue('new_key');
-        renderReplace({ rowId: '7', description: 'nightly ETL', role: ROLES[0].uniqueName }, { createApiKey });
+        renderDuplicate({ rowId: '7', description: 'nightly ETL', role: ROLES[0].uniqueName }, { createApiKey });
 
         await waitFor(() => expect(document.querySelector('#keyRole')).not.toBeNull());
-        expect(document.querySelector('.modal-title').textContent).toBe('Replace API Key');
+        expect(document.querySelector('.modal-title').textContent).toBe('Duplicate API Key');
         expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('nightly ETL');
         expect(document.querySelector<HTMLSelectElement>('#keyRole').value).toBe(ROLES[0].uniqueName);
 
@@ -124,9 +124,9 @@ describe('KeyGeneratorModal', () => {
         expect(createApiKey).toHaveBeenCalledWith('apikey', 'nightly ETL', ROLES[0].uniqueName);
     });
 
-    test('replace requires a new choice when the old restriction is unavailable', async () => {
+    test('duplicate requires a new choice when the old restriction is unavailable', async () => {
         const createApiKey = jest.fn().mockResolvedValue('new_key');
-        renderReplace({ rowId: '7', role: 'org.labkey.RetiredRole' }, { createApiKey });
+        renderDuplicate({ rowId: '7', role: 'org.labkey.RetiredRole' }, { createApiKey });
 
         await waitFor(() => expect(document.querySelector('.api-key__role-unavailable')).not.toBeNull());
         expect(generateButton()).toBeDisabled();
@@ -144,20 +144,20 @@ describe('KeyGeneratorModal', () => {
     test.each([
         [false, 0],
         [true, 1],
-    ])('replace deletes the old key only when asked (checked: %s)', async (checked, deletes) => {
+    ])('duplicate deletes the old key only when asked (checked: %s)', async (checked, deletes) => {
         const deleteApiKeys = jest.fn().mockResolvedValue({});
-        const afterDeleteReplaced = jest.fn();
+        const afterDeleteSource = jest.fn();
         const onClose = jest.fn();
-        renderReplace(
+        renderDuplicate(
             { rowId: '7' },
             { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
-            { afterDeleteReplaced, onClose }
+            { afterDeleteSource, onClose }
         );
 
         await waitFor(() => expect(generateButton()).toBeEnabled());
         await userEvent.click(generateButton());
         const checkbox = await waitFor(() => {
-            const el = document.querySelector<HTMLInputElement>('input[name="deleteReplaced"]');
+            const el = document.querySelector<HTMLInputElement>('input[name="deleteSource"]');
             expect(el).not.toBeNull();
             return el;
         });
@@ -168,11 +168,11 @@ describe('KeyGeneratorModal', () => {
         await waitFor(() => expect(onClose).toHaveBeenCalled());
         expect(deleteApiKeys).toHaveBeenCalledTimes(deletes);
         if (deletes) expect(deleteApiKeys).toHaveBeenCalledWith(new Set(['7']));
-        expect(afterDeleteReplaced).toHaveBeenCalledTimes(deletes);
+        expect(afterDeleteSource).toHaveBeenCalledTimes(deletes);
     });
 
-    test('replace explains why it cannot keep the restriction when roles fail to load', async () => {
-        renderReplace(
+    test('duplicate explains why it cannot keep the restriction when roles fail to load', async () => {
+        renderDuplicate(
             { rowId: '7', role: ROLES[0].uniqueName },
             { getApiKeyRoles: jest.fn().mockRejectedValue('fail') }
         );
@@ -182,10 +182,10 @@ describe('KeyGeneratorModal', () => {
         expect(generateButton()).toBeDisabled();
     });
 
-    test('replace closes on the next Done after the old key fails to delete', async () => {
+    test('duplicate closes on the next Done after the old key fails to delete', async () => {
         const deleteApiKeys = jest.fn().mockRejectedValue('fail');
         const onClose = jest.fn();
-        renderReplace(
+        renderDuplicate(
             { rowId: '7' },
             { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
             { onClose }
@@ -193,7 +193,7 @@ describe('KeyGeneratorModal', () => {
 
         await waitFor(() => expect(generateButton()).toBeEnabled());
         await userEvent.click(generateButton());
-        await userEvent.click(await waitFor(() => document.querySelector('input[name="deleteReplaced"]')));
+        await userEvent.click(await waitFor(() => document.querySelector('input[name="deleteSource"]')));
         const done = document.querySelector('.modal-footer .btn-default');
 
         await userEvent.click(done);
@@ -221,48 +221,48 @@ describe('APIKeysButtonsComponent', () => {
         );
         const getApiKeyRoles = jest.fn().mockResolvedValue([{ uniqueName: ROW_ROLE, displayName: 'Reader' }]);
         renderWithAppContext(
-            <APIKeysButtonsComponent actions={makeTestActions(jest.fn)} canReplace model={model} onError={onError} />,
+            <APIKeysButtonsComponent actions={makeTestActions(jest.fn)} canDuplicate model={model} onError={onError} />,
             { appContext: { api: { query: { selectRows }, security: { getApiKeyRoles } } } }
         );
     }
 
-    function replaceButton(): HTMLButtonElement {
-        return Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Replace'));
+    function duplicateButton(): HTMLButtonElement {
+        return Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Duplicate'));
     }
 
-    test.each([[[]], [['7', '8']]])('Replace is disabled unless exactly one key is selected (%j)', selections => {
+    test.each([[[]], [['7', '8']]])('Duplicate is disabled unless exactly one key is selected (%j)', selections => {
         renderButtons(selections);
-        expect(replaceButton()).toBeDisabled();
+        expect(duplicateButton()).toBeDisabled();
     });
 
-    test('Replace opens the modal with the selected key prefilled', async () => {
+    test('Duplicate opens the modal with the selected key prefilled', async () => {
         renderButtons(['7']);
-        expect(replaceButton()).toBeEnabled();
+        expect(duplicateButton()).toBeEnabled();
 
-        await userEvent.click(replaceButton());
+        await userEvent.click(duplicateButton());
         await waitFor(() => expect(document.querySelector<HTMLSelectElement>('#keyRole')?.value).toBe(ROW_ROLE));
-        expect(document.querySelector('.modal-title').textContent).toBe('Replace API Key');
+        expect(document.querySelector('.modal-title').textContent).toBe('Duplicate API Key');
         expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('nightly ETL');
     });
 
-    test('Replace loads a selected key that is on another page', async () => {
+    test('Duplicate loads a selected key that is on another page', async () => {
         const selectRows = jest.fn().mockResolvedValue({
             rows: [{ RowId: { value: 9 }, Description: { value: 'page two' }, RestrictionRole: { value: ROW_ROLE } }],
         });
         renderButtons(['9'], selectRows);
-        expect(replaceButton()).toBeEnabled();
+        expect(duplicateButton()).toBeEnabled();
 
-        await userEvent.click(replaceButton());
+        await userEvent.click(duplicateButton());
         await waitFor(() => expect(document.querySelector<HTMLSelectElement>('#keyRole')?.value).toBe(ROW_ROLE));
         expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('page two');
         expect(selectRows).toHaveBeenCalledTimes(1);
     });
 
-    test('Replace reports an error when the selected key cannot be loaded', async () => {
+    test('Duplicate reports an error when the selected key cannot be loaded', async () => {
         const onError = jest.fn();
         renderButtons(['9'], jest.fn().mockRejectedValue('fail'), onError);
 
-        await userEvent.click(replaceButton());
+        await userEvent.click(duplicateButton());
         await waitFor(() => expect(onError).toHaveBeenCalledWith(expect.stringContaining('Unable to load')));
         expect(document.querySelector('.modal-title')).toBeNull();
     });
@@ -331,7 +331,7 @@ describe('APIKeysPanel', () => {
         let expectedButtonCount = 0;
         if (!isImpersonating) {
             expectedButtonCount += 1;
-            if (apiKeysEnabled) expectedButtonCount += 2; // Replace and Generate
+            if (apiKeysEnabled) expectedButtonCount += 2; // Duplicate and Generate
             if (sessionKeysEnabled) expectedButtonCount += 1;
         }
         if (expectedButtonCount === 0) expect(document.querySelector('button')).toBeNull();

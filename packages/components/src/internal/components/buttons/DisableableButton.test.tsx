@@ -4,7 +4,8 @@
  */
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
 import { DisableableButton } from './DisableableButton';
 
@@ -19,8 +20,8 @@ describe('DisableableButton', () => {
         render(
             <DisableableButton
                 bsStyle="primary"
-                onClick={jest.fn()}
                 disabledMsg="An informative message"
+                onClick={jest.fn()}
                 title="the title"
             />
         );
@@ -29,8 +30,45 @@ describe('DisableableButton', () => {
     });
 
     test('With styles', () => {
-        render(<DisableableButton bsStyle="primary" onClick={jest.fn()} className="classname1" />);
+        render(<DisableableButton bsStyle="primary" className="classname1" onClick={jest.fn()} />);
 
         expect(document.querySelector('button').getAttribute('class')).toBe('classname1 btn btn-primary');
+    });
+
+    test('focusableWhenDisabled', async () => {
+        const onClick = jest.fn();
+        render(
+            <DisableableButton disabledMsg="An informative message" focusableWhenDisabled onClick={onClick}>
+                Go
+            </DisableableButton>
+        );
+
+        const button = screen.getByRole('button', { name: 'Go' });
+        expect(button).not.toBeDisabled();
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(button).toHaveClass('disabled');
+        expect(button).toHaveAccessibleDescription('An informative message');
+
+        await userEvent.tab();
+        expect(button).toHaveFocus();
+        expect(document.querySelector('.popover')).toHaveTextContent('An informative message');
+        await userEvent.keyboard('{Escape}');
+        expect(document.querySelector('.popover')).toBeNull();
+
+        await userEvent.click(button);
+        expect(onClick).not.toHaveBeenCalled();
+    });
+
+    test('enabling hides the reason opened by focus', async () => {
+        const { rerender } = render(
+            <DisableableButton disabledMsg="An informative message" focusableWhenDisabled>
+                Go
+            </DisableableButton>
+        );
+        await userEvent.tab();
+        expect(document.querySelector('.popover')).toHaveTextContent('An informative message');
+
+        rerender(<DisableableButton focusableWhenDisabled>Go</DisableableButton>);
+        expect(document.querySelector('.popover')).toBeNull();
     });
 });

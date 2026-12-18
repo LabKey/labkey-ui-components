@@ -2,7 +2,7 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced in
  * any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ActionURL } from '@labkey/api';
 
@@ -53,7 +53,8 @@ interface ButtonsComponentProps extends RequiresModelAndActions {
     onDelete: (error?: string) => void;
 }
 
-const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
+// exported for jest testing
+export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
     const { model, actions, canReplace, onDelete } = props;
     const { api } = useAppContext<AppContext>();
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
@@ -165,11 +166,15 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
     const [deleteError, setDeleteError] = useState<boolean>(false);
     const [deleteReplaced, setDeleteReplaced] = useState<boolean>(false);
     const [keyValue, setKeyValue] = useState<string>(undefined);
+    const deleting = useRef<boolean>(false);
 
     // A replaced key's restriction may no longer be offered; never fall back to "No Restrictions" silently
     const replacedRole = replacing?.role;
     const roleUnavailable = !!replacedRole && rolesLoaded && !roles.some(r => r.uniqueName === replacedRole);
     const awaitingRole = !!replacedRole && !roleChanged && (!rolesLoaded || roleUnavailable);
+    // With no roles loaded there is no select to choose from, so the user can only close and retry
+    const rolesMissing = !!replacedRole && rolesLoaded && roles.length === 0;
+    const showRoleUnavailable = roleUnavailable && !roleChanged;
 
     const onGenerateKey = useCallback(async () => {
         try {
@@ -225,18 +230,22 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
     }, []);
 
     const onDone = useCallback(async () => {
-        if (keyValue && replacing && deleteReplaced) {
+        // After a failed delete, Done just closes; the error tells the user to delete the old key from the list
+        if (keyValue && replacing && deleteReplaced && !deleteError) {
+            if (deleting.current) return;
+            deleting.current = true;
             try {
                 await api.security.deleteApiKeys(new Set([replacing.rowId]));
                 afterDeleteReplaced?.();
             } catch (e) {
                 console.error(e);
+                deleting.current = false;
                 setDeleteError(true);
                 return;
             }
         }
         onClose();
-    }, [api.security, afterDeleteReplaced, deleteReplaced, keyValue, onClose, replacing]);
+    }, [api.security, afterDeleteReplaced, deleteError, deleteReplaced, keyValue, onClose, replacing]);
 
     return (
         <Modal
@@ -259,16 +268,24 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                         placeholder="Enter description of key usage (optional)"
                         value={description ?? ''}
                     />
+                    {rolesMissing && (
+                        <Alert bsStyle="warning" className="margin-top api-key__roles-missing">
+                            Permission restrictions could not be loaded, so the new key can't keep the replaced key's
+                            restriction. Close this dialog and try again.
+                        </Alert>
+                    )}
                     {roles.length > 0 && (
                         <div className="top-padding">
                             <label htmlFor="keyRole">Restrict Permissions</label>
-                            {roleUnavailable && !roleChanged && (
-                                <Alert bsStyle="warning" className="api-key__role-unavailable">
+                            {showRoleUnavailable && (
+                                <Alert bsStyle="warning" className="api-key__role-unavailable" id="keyRoleUnavailable">
                                     The replaced key's permission restriction is no longer available. Choose a
                                     restriction for the new key.
                                 </Alert>
                             )}
                             <select
+                                aria-describedby={showRoleUnavailable ? 'keyRoleUnavailable' : undefined}
+                                aria-invalid={showRoleUnavailable || undefined}
                                 className="form-control"
                                 id="keyRole"
                                 onChange={changeRole}

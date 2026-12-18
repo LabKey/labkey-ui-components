@@ -20,8 +20,10 @@ import {
 
 import { createMockGetQueryDetails, createMockSelectRowsDeprecatedResponse } from '../../../test/MockUtils';
 import { LABKEY_VIS } from '../../constants';
+import { makeTestActions, makeTestQueryModel } from '../../../public/QueryModel/testUtils';
+import { SchemaQuery } from '../../../public/SchemaQuery';
 
-import { APIKeysPanel, KeyGenerator, KeyGeneratorModal } from './APIKeysPanel';
+import { APIKeysButtonsComponent, APIKeysPanel, KeyGenerator, KeyGeneratorModal } from './APIKeysPanel';
 
 LABKEY_VIS = {
     GenericChartHelper: {
@@ -128,9 +130,13 @@ describe('KeyGeneratorModal', () => {
 
         await waitFor(() => expect(document.querySelector('.api-key__role-unavailable')).not.toBeNull());
         expect(generateButton()).toBeDisabled();
+        const select = document.querySelector('#keyRole');
+        expect(select.getAttribute('aria-describedby')).toBe('keyRoleUnavailable');
+        expect(select.getAttribute('aria-invalid')).toBe('true');
 
-        await userEvent.selectOptions(document.querySelector('#keyRole'), ROLES[1].uniqueName);
+        await userEvent.selectOptions(select, ROLES[1].uniqueName);
         expect(generateButton()).toBeEnabled();
+        expect(select.hasAttribute('aria-describedby')).toBe(false);
         await userEvent.click(generateButton());
         expect(createApiKey).toHaveBeenCalledWith('apikey', undefined, ROLES[1].uniqueName);
     });
@@ -163,6 +169,85 @@ describe('KeyGeneratorModal', () => {
         expect(deleteApiKeys).toHaveBeenCalledTimes(deletes);
         if (deletes) expect(deleteApiKeys).toHaveBeenCalledWith(new Set(['7']));
         expect(afterDeleteReplaced).toHaveBeenCalledTimes(deletes);
+    });
+
+    test('replace explains why it cannot keep the restriction when roles fail to load', async () => {
+        renderReplace(
+            { rowId: '7', role: ROLES[0].uniqueName },
+            { getApiKeyRoles: jest.fn().mockRejectedValue('fail') }
+        );
+
+        await waitFor(() => expect(document.querySelector('.api-key__roles-missing')).not.toBeNull());
+        expect(document.querySelector('#keyRole')).toBeNull();
+        expect(generateButton()).toBeDisabled();
+    });
+
+    test('replace closes on the next Done after the old key fails to delete', async () => {
+        const deleteApiKeys = jest.fn().mockRejectedValue('fail');
+        const onClose = jest.fn();
+        renderReplace(
+            { rowId: '7' },
+            { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
+            { onClose }
+        );
+
+        await waitFor(() => expect(generateButton()).toBeEnabled());
+        await userEvent.click(generateButton());
+        await userEvent.click(await waitFor(() => document.querySelector('input[name="deleteReplaced"]')));
+        const done = document.querySelector('.modal-footer .btn-default');
+
+        await userEvent.click(done);
+        await waitFor(() =>
+            expect(document.querySelector('.alert-danger')?.textContent).toContain('deleting the old key')
+        );
+        expect(onClose).not.toHaveBeenCalled();
+
+        await userEvent.click(done);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(deleteApiKeys).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('APIKeysButtonsComponent', () => {
+    const ROW_ROLE = 'org.labkey.api.security.roles.ReaderRole';
+    const rows = {
+        '7': { RowId: { value: 7 }, Description: { value: 'nightly ETL' }, RestrictionRole: { value: ROW_ROLE } },
+        '8': { RowId: { value: 8 }, Description: { value: 'other' }, RestrictionRole: { value: null } },
+    };
+
+    function renderButtons(selections: string[]) {
+        const model = makeTestQueryModel(new SchemaQuery('core', 'UserAPIKeys'), undefined, rows, ['7', '8'], 2).mutate(
+            { selections: new Set(selections) }
+        );
+        const getApiKeyRoles = jest.fn().mockResolvedValue([{ uniqueName: ROW_ROLE, displayName: 'Reader' }]);
+        renderWithAppContext(
+            <APIKeysButtonsComponent
+                actions={makeTestActions(jest.fn)}
+                canReplace
+                model={model}
+                onDelete={jest.fn()}
+            />,
+            { appContext: { api: { security: { getApiKeyRoles } } } }
+        );
+    }
+
+    function replaceButton(): HTMLButtonElement {
+        return Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Replace'));
+    }
+
+    test.each([[[]], [['7', '8']]])('Replace is disabled unless exactly one key is selected (%j)', selections => {
+        renderButtons(selections);
+        expect(replaceButton()).toBeDisabled();
+    });
+
+    test('Replace opens the modal with the selected key prefilled', async () => {
+        renderButtons(['7']);
+        expect(replaceButton()).toBeEnabled();
+
+        await userEvent.click(replaceButton());
+        await waitFor(() => expect(document.querySelector<HTMLSelectElement>('#keyRole')?.value).toBe(ROW_ROLE));
+        expect(document.querySelector('.modal-title').textContent).toBe('Replace API Key');
+        expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('nightly ETL');
     });
 });
 

@@ -1938,6 +1938,7 @@ export type {
 } from './internal/components/entities/models';
 export type { FileAttachmentFormModel, IFile } from './internal/components/files/models';
 export type { UsersLoader } from './internal/components/forms/actions';
+export type { DetailRenderer, RenderOptions } from './internal/components/forms/detail/DetailDisplay';
 export type { WithFormStepsProps } from './internal/components/forms/FormStep';
 export type { DisableableInputProps } from './internal/components/forms/input/DisableableInput';
 export type { FormsySelectOption } from './internal/components/forms/input/FormsyReactComponents';

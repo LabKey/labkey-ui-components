@@ -197,7 +197,7 @@ exports[`ListPropertiesPanel existing list 1`] = `
       </div>
     </div>
     <div
-      id="overlay-trigger-portal-label-help-tip1"
+      id="overlay-trigger-portal-labkey-app-1"
     >
       <div />
     </div>
@@ -653,12 +653,12 @@ exports[`ListPropertiesPanel list with error 1`] = `
       </div>
     </div>
     <div
-      id="overlay-trigger-portal-label-help-tip2"
+      id="overlay-trigger-portal-labkey-app-2"
     >
       <div />
     </div>
     <div
-      id="overlay-trigger-portal-label-help-tip3"
+      id="overlay-trigger-portal-labkey-app-3"
     >
       <div />
     </div>
@@ -1107,7 +1107,7 @@ exports[`ListPropertiesPanel new list 1`] = `
       </div>
     </div>
     <div
-      id="overlay-trigger-portal-label-help-tip0"
+      id="overlay-trigger-portal-labkey-app-0"
     >
       <div />
     </div>

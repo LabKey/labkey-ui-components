@@ -903,7 +903,15 @@ import { getSamplesTestAPIWrapper } from './internal/components/samples/APIWrapp
 import { OverlayTrigger, useOverlayTriggerState } from './internal/OverlayTrigger';
 import { Tooltip } from './internal/Tooltip';
 import { Popover } from './internal/Popover';
-import { DropdownButton, DropdownMenu, MenuDivider, MenuHeader, MenuItem, SplitButton } from './internal/dropdowns';
+import {
+    DropdownButton,
+    DropdownMenu,
+    MenuDivider,
+    MenuHeader,
+    MenuItem,
+    MenuLoadingItem,
+    SplitButton,
+} from './internal/dropdowns';
 import { Icon } from './internal/Icon';
 import { DropdownSection } from './internal/DropdownSection';
 import { isLoginAutoRedirectEnabled, showPremiumFeatures } from './internal/components/administration/utils';
@@ -1596,6 +1604,7 @@ export {
     MenuHeader,
     MenuItem,
     MenuItemModel,
+    MenuLoadingItem,
     MenuSectionModel,
     MessageLevel,
     Modal,
@@ -1811,7 +1820,6 @@ export {
     useAdministrationSubNav,
     useAppContext,
     useAppNavigate,
-    usePageContextKey,
     useAssistantService,
     useContainerPath,
     useContainerUser,
@@ -1828,6 +1836,7 @@ export {
     useNotFound,
     useNotificationsContext,
     useOverlayTriggerState,
+    usePageContextKey,
     usePortalRef,
     User,
     USER_AUDIT_QUERY,

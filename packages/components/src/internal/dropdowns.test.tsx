@@ -4,9 +4,9 @@
  */
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
-import { DropdownMenu } from './dropdowns';
+import { DropdownButton, DropdownMenu, MenuItem, MenuLoadingItem, SplitButton } from './dropdowns';
 
 describe('DropdownMenu', () => {
     test('default props', () => {
@@ -44,5 +44,61 @@ describe('DropdownMenu', () => {
         expect(document.querySelectorAll('.test-class')).toHaveLength(1);
         expect(document.querySelectorAll('.dropdown-menu-right')).toHaveLength(1);
         expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+    });
+});
+
+describe('isLoading', () => {
+    const item = <MenuItem>Item</MenuItem>;
+
+    test.each([
+        [
+            'DropdownButton',
+            (isLoading: boolean) => (
+                <DropdownButton isLoading={isLoading} title="Test title">
+                    {item}
+                </DropdownButton>
+            ),
+        ],
+        [
+            'DropdownMenu',
+            (isLoading: boolean) => (
+                <DropdownMenu isLoading={isLoading} title="Test title">
+                    {item}
+                </DropdownMenu>
+            ),
+        ],
+        [
+            'SplitButton',
+            (isLoading: boolean) => (
+                <SplitButton isLoading={isLoading} onClick={jest.fn()} title="Test title">
+                    {item}
+                </SplitButton>
+            ),
+        ],
+    ])('%s renders a loading item above its children', (_, renderMenu) => {
+        const { rerender } = render(renderMenu(true));
+        const items = document.querySelectorAll('.dropdown-menu > li');
+        expect(items).toHaveLength(2);
+        expect(items[0]).toHaveTextContent('Loading...');
+        expect(items[1]).toHaveTextContent('Item');
+
+        rerender(renderMenu(false));
+        expect(document.querySelectorAll('.lk-menu-loading-item')).toHaveLength(0);
+    });
+});
+
+describe('MenuLoadingItem', () => {
+    test('is a disabled menu item that is not a tab stop', () => {
+        render(
+            <ul role="menu">
+                <MenuLoadingItem msg="Loading plates..." />
+            </ul>
+        );
+
+        const item = screen.getByRole('menuitem');
+        expect(item).toHaveAttribute('aria-disabled', 'true');
+        expect(item).not.toHaveAttribute('tabindex');
+        expect(item).toHaveTextContent('Loading plates...');
+        expect(item.closest('a')).toBeNull();
     });
 });

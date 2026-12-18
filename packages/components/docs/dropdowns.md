@@ -128,6 +128,30 @@ Like the `DropdownButton` our `MenuItem` is also wrapped with `ForwardRef` so yo
 probably consider using those instead of wiring it up yourself (see `SelectionMenuItem.tsx` and
 `DisableableMenuItem.tsx`).
 
+## Loading menus and MenuLoadingItem
+
+When a menu loads its items after it opens, pass `isLoading` to `DropdownButton`, `SplitButton`, or `DropdownMenu` until
+they arrive, not `<MenuItem disabled>Loading...</MenuItem>`. The menu renders a `MenuLoadingItem` above its children. A
+disabled `MenuItem` is still a tab stop, so a keyboard user who tabs onto it loses focus when the loaded items replace
+it. `MenuLoadingItem` is announced as a disabled menu item but can't be focused.
+
+```typescript jsx
+<DropdownButton isLoading={!items} onClick={loadItems} title="Storage">
+    {items}
+</DropdownButton>
+```
+
+You probably should not need to render `MenuLoadingItem` directly; use the menu's `isLoading` prop instead. The
+exception is a component that renders a section of someone else's menu and loads its own items: it
+can't set the menu's `isLoading`, so it renders `<MenuLoadingItem />` itself. Pass `msg` to change its "Loading..."
+text.
+
+```typescript jsx
+if (loading) return <MenuLoadingItem msg="Loading assays..." />;
+```
+
+A disabled item that stays in the menu, such as "No items available", should remain a `MenuItem`.
+
 ## Selenium Tests
 When writing selenium tests you should be able to use the `MultiMenu.MultiMenuFinder` in order to locate a dropdown menu
 on the page. If your search context only has a single menu all you should need to do is something like:

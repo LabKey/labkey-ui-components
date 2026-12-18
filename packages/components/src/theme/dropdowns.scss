@@ -41,3 +41,10 @@
         outline-offset: 2px;
     }
 }
+
+// mirrors the padding of ".dropdown-menu > li > a"
+.lk-menu-loading-item {
+    display: block;
+    padding: 3px 20px;
+    white-space: nowrap;
+}

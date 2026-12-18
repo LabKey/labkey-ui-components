@@ -215,19 +215,14 @@ describe('APIKeysButtonsComponent', () => {
         '8': { RowId: { value: 8 }, Description: { value: 'other' }, RestrictionRole: { value: null } },
     };
 
-    function renderButtons(selections: string[]) {
+    function renderButtons(selections: string[], selectRows = jest.fn(), onError = jest.fn()) {
         const model = makeTestQueryModel(new SchemaQuery('core', 'UserAPIKeys'), undefined, rows, ['7', '8'], 2).mutate(
             { selections: new Set(selections) }
         );
         const getApiKeyRoles = jest.fn().mockResolvedValue([{ uniqueName: ROW_ROLE, displayName: 'Reader' }]);
         renderWithAppContext(
-            <APIKeysButtonsComponent
-                actions={makeTestActions(jest.fn)}
-                canReplace
-                model={model}
-                onDelete={jest.fn()}
-            />,
-            { appContext: { api: { security: { getApiKeyRoles } } } }
+            <APIKeysButtonsComponent actions={makeTestActions(jest.fn)} canReplace model={model} onError={onError} />,
+            { appContext: { api: { query: { selectRows }, security: { getApiKeyRoles } } } }
         );
     }
 
@@ -248,6 +243,28 @@ describe('APIKeysButtonsComponent', () => {
         await waitFor(() => expect(document.querySelector<HTMLSelectElement>('#keyRole')?.value).toBe(ROW_ROLE));
         expect(document.querySelector('.modal-title').textContent).toBe('Replace API Key');
         expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('nightly ETL');
+    });
+
+    test('Replace loads a selected key that is on another page', async () => {
+        const selectRows = jest.fn().mockResolvedValue({
+            rows: [{ RowId: { value: 9 }, Description: { value: 'page two' }, RestrictionRole: { value: ROW_ROLE } }],
+        });
+        renderButtons(['9'], selectRows);
+        expect(replaceButton()).toBeEnabled();
+
+        await userEvent.click(replaceButton());
+        await waitFor(() => expect(document.querySelector<HTMLSelectElement>('#keyRole')?.value).toBe(ROW_ROLE));
+        expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('page two');
+        expect(selectRows).toHaveBeenCalledTimes(1);
+    });
+
+    test('Replace reports an error when the selected key cannot be loaded', async () => {
+        const onError = jest.fn();
+        renderButtons(['9'], jest.fn().mockRejectedValue('fail'), onError);
+
+        await userEvent.click(replaceButton());
+        await waitFor(() => expect(onError).toHaveBeenCalledWith(expect.stringContaining('Unable to load')));
+        expect(document.querySelector('.modal-title')).toBeNull();
     });
 });
 

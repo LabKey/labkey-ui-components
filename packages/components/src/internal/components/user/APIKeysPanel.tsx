@@ -4,7 +4,7 @@
  */
 import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionURL } from '@labkey/api';
+import { ActionURL, Filter } from '@labkey/api';
 
 import {
     getApiExpirationMessage,
@@ -33,6 +33,7 @@ import { getHelpLink, HelpLink } from '../../util/helpLinks';
 import { biologicsIsPrimaryApp } from '../../app/products';
 import { ApiKeyRole } from '../security/APIWrapper';
 import { QuerySort } from '../../../public/QuerySort';
+import { Row } from '../../query/selectRows';
 
 const API_KEYS_QUERY_HREF = ActionURL.buildURL('query', 'executeQuery.view', '/', {
     schemaName: 'core',
@@ -50,29 +51,46 @@ export interface ReplacedKey {
 
 interface ButtonsComponentProps extends RequiresModelAndActions {
     canReplace: boolean;
-    onDelete: (error?: string) => void;
+    onError: (error?: string) => void;
 }
+
+const toReplacedKey = (rowId: string, row: Row): ReplacedKey => ({
+    rowId,
+    description: row.Description?.value ?? undefined,
+    role: row.RestrictionRole?.value ?? undefined,
+});
 
 // exported for jest testing
 export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
-    const { model, actions, canReplace, onDelete } = props;
+    const { model, actions, canReplace, onError } = props;
     const { api } = useAppContext<AppContext>();
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
     const [replacing, setReplacing] = useState<ReplacedKey>();
 
-    const selectedRow = useMemo(() => {
-        if (model.selections?.size !== 1) return undefined;
-        const rowId = Array.from(model.selections)[0];
-        const row = model.getRow(rowId);
-        if (!row) return undefined;
-        return {
-            rowId,
-            description: row.Description?.value ?? undefined,
-            role: row.RestrictionRole?.value ?? undefined,
-        };
-    }, [model]);
+    const selectedRowId = model.selections?.size === 1 ? Array.from(model.selections)[0] : undefined;
 
-    const onReplaceClicked = useCallback(() => setReplacing(selectedRow), [selectedRow]);
+    const onReplaceClicked = useCallback(async () => {
+        // Selections persist across pages, so the selected key may not be among the loaded rows
+        let row = model.getRow(selectedRowId);
+        if (!row) {
+            try {
+                const response = await api.query.selectRows({
+                    columns: ['RowId', 'Description', 'RestrictionRole'],
+                    filterArray: [Filter.create('RowId', selectedRowId)],
+                    schemaQuery: model.schemaQuery,
+                });
+                row = response.rows[0];
+            } catch (e) {
+                console.error('Unable to load the selected api key', e);
+            }
+        }
+        if (row) {
+            onError();
+            setReplacing(toReplacedKey(selectedRowId, row));
+        } else {
+            onError('Unable to load the selected key. Refresh the page and try again.');
+        }
+    }, [api.query, model, onError, selectedRowId]);
     const closeReplaceModal = useCallback(() => setReplacing(undefined), []);
     const afterReplaceCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
@@ -88,14 +106,14 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             await api.security.deleteApiKeys(model.selections);
             actions.onModelChange(model.id, { changeType: ChangeType.delete });
             closeDeleteModal();
-            onDelete();
+            onError();
         } catch (e) {
             console.error('Unable to delete selected api keys', e);
-            onDelete(
+            onError(
                 'Unable to delete the selected keys. If the problem persists, please contact your system administrator.'
             );
         }
-    }, [api.security, model.selections, model.id, actions, closeDeleteModal, onDelete]);
+    }, [api.security, model.selections, model.id, actions, closeDeleteModal, onError]);
 
     const noun = model.selections?.size > 1 ? 'Keys' : 'Key';
     // A fragment, not a btn-group, so the grid's button bar spaces the buttons apart
@@ -107,7 +125,7 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             {canReplace && (
                 <button
                     className="btn btn-default"
-                    disabled={!selectedRow}
+                    disabled={!selectedRowId}
                     onClick={onReplaceClicked}
                     title="Generate a new key with the selected key's description and permission restriction"
                     type="button"
@@ -425,9 +443,9 @@ const APIKeysPanelGrid: FC<APIKeysGridProps & InjectedQueryModels> = props => {
     const apiEnabled = isApiKeyGenerationEnabled(moduleContext);
     const sessionEnabled = isSessionKeyGenerationEnabled(moduleContext);
 
-    const onDelete = useCallback((deleteError?: string) => {
-        if (deleteError) {
-            setError(deleteError);
+    const onError = useCallback((actionError?: string) => {
+        if (actionError) {
+            setError(actionError);
         } else {
             setError(undefined);
         }
@@ -437,7 +455,7 @@ const APIKeysPanelGrid: FC<APIKeysGridProps & InjectedQueryModels> = props => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
 
-    const buttonsProps = useMemo(() => ({ canReplace: apiEnabled, onDelete }), [apiEnabled, onDelete]);
+    const buttonsProps = useMemo(() => ({ canReplace: apiEnabled, onError }), [apiEnabled, onError]);
 
     return (
         <div className="api-keys-panel__grid">

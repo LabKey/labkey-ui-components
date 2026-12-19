@@ -150,49 +150,81 @@ describe('KeyGeneratorModal', () => {
         expect(createApiKey).toHaveBeenCalledWith('apikey', undefined, ROLES[1].uniqueName);
     });
 
+    function keyDisplayed(): Promise<void> {
+        return waitFor(() => expect(document.querySelector('input[name="apikey_token"]')).not.toBeNull());
+    }
+
     test.each([
         [false, 0],
         [true, 1],
-    ])('duplicate deletes the old key only when asked (checked: %s)', async (checked, deletes) => {
+    ])('duplicate deletes the original key only when asked (checked: %s)', async (checked, deletes) => {
         const deleteApiKeys = jest.fn().mockResolvedValue({});
         const afterDeleteSource = jest.fn();
-        const onClose = jest.fn();
         renderDuplicate(
             { rowId: '7' },
             { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
-            { afterDeleteSource, onClose }
+            { afterDeleteSource }
         );
 
         await waitFor(() => expect(generateButton()).toBeEnabled());
-        await userEvent.click(generateButton());
         const checkbox = await findDeleteCheckbox();
         expect(checkbox.checked).toBe(false);
         if (checked) await userEvent.click(checkbox);
+        expect(deleteApiKeys).not.toHaveBeenCalled();
 
-        await userEvent.click(document.querySelector('.modal-footer .btn-default'));
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        await userEvent.click(generateButton());
+        await keyDisplayed();
+        await waitFor(() => expect(afterDeleteSource).toHaveBeenCalledTimes(deletes));
         expect(deleteApiKeys).toHaveBeenCalledTimes(deletes);
         if (deletes) expect(deleteApiKeys).toHaveBeenCalledWith(new Set(['7']));
-        expect(afterDeleteSource).toHaveBeenCalledTimes(deletes);
+        expect(document.body.textContent.includes('The original key was deleted.')).toBe(checked);
+        expect(document.querySelector('input[name="deleteSource"]')).toBeNull();
     });
 
-    test.each(['Escape', 'the header X'])('closing with %s keeps the original key', async closeWith => {
+    test.each([
+        [true, true, 'Delete the expired key'],
+        [false, false, 'Scripts and agents still using it will stop working'],
+        [undefined, false, 'Scripts and agents still using it will stop working'],
+    ])('delete option defaults to checked only for an expired key (%s)', async (expired, checked, label) => {
+        renderDuplicate({ rowId: '7', expired }, { createApiKey: jest.fn() });
+
+        const checkbox = await findDeleteCheckbox();
+        expect(checkbox.checked).toBe(checked);
+        expect(checkbox.closest('label').textContent).toContain(label);
+    });
+
+    test('a failed generate keeps the original key', async () => {
         const deleteApiKeys = jest.fn().mockResolvedValue({});
-        const onClose = jest.fn();
         renderDuplicate(
-            { rowId: '7' },
-            { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
-            { onClose }
+            { rowId: '7', expired: true },
+            { createApiKey: jest.fn().mockRejectedValue('fail'), deleteApiKeys }
         );
 
         await waitFor(() => expect(generateButton()).toBeEnabled());
         await userEvent.click(generateButton());
-        await userEvent.click(await findDeleteCheckbox());
-
-        if (closeWith === 'Escape') await userEvent.keyboard('{Escape}');
-        else await userEvent.click(document.querySelector('.modal-header .close'));
-        expect(onClose).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(document.querySelector('.alert-danger')?.textContent).toContain('generating'));
         expect(deleteApiKeys).not.toHaveBeenCalled();
+    });
+
+    test('a failed delete still shows the new key and explains how to delete the original', async () => {
+        const afterDeleteSource = jest.fn();
+        renderDuplicate(
+            { rowId: '7', expired: true },
+            {
+                createApiKey: jest.fn().mockResolvedValue('new_key'),
+                deleteApiKeys: jest.fn().mockRejectedValue('fail'),
+            },
+            { afterDeleteSource }
+        );
+
+        await waitFor(() => expect(generateButton()).toBeEnabled());
+        await userEvent.click(generateButton());
+        await keyDisplayed();
+        await waitFor(() =>
+            expect(document.querySelector('.alert-danger')?.textContent).toContain('deleting the original key')
+        );
+        expect(document.body.textContent).not.toContain('The original key was deleted.');
+        expect(afterDeleteSource).not.toHaveBeenCalled();
     });
 
     test('duplicate explains why it cannot keep the restriction when roles fail to load', async () => {
@@ -205,38 +237,18 @@ describe('KeyGeneratorModal', () => {
         expect(document.querySelector('#keyRole')).toBeNull();
         expect(generateButton()).toBeDisabled();
     });
-
-    test('duplicate closes on the next Done after the old key fails to delete', async () => {
-        const deleteApiKeys = jest.fn().mockRejectedValue('fail');
-        const onClose = jest.fn();
-        renderDuplicate(
-            { rowId: '7' },
-            { createApiKey: jest.fn().mockResolvedValue('new_key'), deleteApiKeys },
-            { onClose }
-        );
-
-        await waitFor(() => expect(generateButton()).toBeEnabled());
-        await userEvent.click(generateButton());
-        await userEvent.click(await findDeleteCheckbox());
-        const done = document.querySelector('.modal-footer .btn-default');
-
-        await userEvent.click(done);
-        await waitFor(() =>
-            expect(document.querySelector('.alert-danger')?.textContent).toContain('deleting the old key')
-        );
-        expect(onClose).not.toHaveBeenCalled();
-
-        await userEvent.click(done);
-        expect(onClose).toHaveBeenCalledTimes(1);
-        expect(deleteApiKeys).toHaveBeenCalledTimes(1);
-    });
 });
 
 describe('APIKeysButtonsComponent', () => {
     const ROW_ROLE = 'org.labkey.api.security.roles.ReaderRole';
     const rows = {
         '7': { RowId: { value: 7 }, Description: { value: 'nightly ETL' }, RestrictionRole: { value: ROW_ROLE } },
-        '8': { RowId: { value: 8 }, Description: { value: 'other' }, RestrictionRole: { value: null } },
+        '8': {
+            RowId: { value: 8 },
+            Description: { value: 'other' },
+            RestrictionRole: { value: null },
+            Status: { value: 'Expired' },
+        },
     };
 
     function renderButtons(selections: string[], selectRows = jest.fn(), setError = jest.fn(), security = {}) {
@@ -283,11 +295,21 @@ describe('APIKeysButtonsComponent', () => {
         expect(document.querySelector<HTMLInputElement>('#keyDescription').value).toBe('page two');
         expect(selectRows).toHaveBeenCalledTimes(1);
         const { columns, containerPath, filterArray } = selectRows.mock.calls[0][0];
-        expect(columns).toEqual(expect.arrayContaining(['RowId', 'Description', 'RestrictionRole']));
+        expect(columns).toEqual(expect.arrayContaining(['RowId', 'Description', 'RestrictionRole', 'Status']));
         expect(containerPath).toBe('/home');
         expect(filterArray).toHaveLength(1);
         expect(filterArray[0].getColumnName()).toBe('RowId');
         expect(filterArray[0].getValue()).toBe('9');
+    });
+
+    test.each([
+        ['7', false],
+        ['8', true],
+    ])('Duplicate of key %s checks the delete option only when the key is expired', async (rowId, checked) => {
+        renderButtons([rowId]);
+
+        await userEvent.click(duplicateButton());
+        expect((await findDeleteCheckbox()).checked).toBe(checked);
     });
 
     test('Duplicate reports an error when the selected key cannot be loaded', async () => {
@@ -307,9 +329,8 @@ describe('APIKeysButtonsComponent', () => {
 
         await userEvent.click(duplicateButton());
         await waitFor(() => expect(generateButton()).toBeEnabled());
-        await userEvent.click(generateButton());
         await userEvent.click(await findDeleteCheckbox());
-        await userEvent.click(document.querySelector('.modal-footer .btn-default'));
+        await userEvent.click(generateButton());
 
         await waitFor(() => expect(actions.onModelChange).toHaveBeenCalledTimes(2));
         expect(actions.onModelChange).toHaveBeenNthCalledWith(1, 'model', { changeType: ChangeType.add });

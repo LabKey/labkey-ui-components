@@ -2,7 +2,7 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced in
  * any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ActionURL, Filter } from '@labkey/api';
 
@@ -45,6 +45,7 @@ const CLIENT_APIS_HREF = getHelpLink('viewApis', undefined, true);
 
 export interface SourceKey {
     description?: string;
+    expired?: boolean;
     role?: string;
     rowId: string;
 }
@@ -57,6 +58,7 @@ interface ButtonsComponentProps extends RequiresModelAndActions {
 const toSourceKey = (rowId: string, row: Row): SourceKey => ({
     rowId,
     description: row.Description?.value ?? undefined,
+    expired: row.Status?.value === 'Expired',
     role: row.RestrictionRole?.value ?? undefined,
 });
 
@@ -75,7 +77,7 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
         if (!row) {
             try {
                 const response = await api.query.selectRows({
-                    columns: ['RowId', 'Description', 'RestrictionRole'],
+                    columns: ['RowId', 'Description', 'RestrictionRole', 'Status'],
                     containerPath: model.containerPath,
                     filterArray: [Filter.create('RowId', selectedRowId)],
                     schemaQuery: model.schemaQuery,
@@ -183,9 +185,10 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
     const { api } = useAppContext<AppContext>();
     const [error, setError] = useState<boolean>(false);
     const [deleteError, setDeleteError] = useState<boolean>(false);
-    const [deleteSource, setDeleteSource] = useState<boolean>(false);
+    // An expired key can't authenticate anything, so replacing it is the likely intent
+    const [deleteSource, setDeleteSource] = useState<boolean>(!!source?.expired);
+    const [sourceDeleted, setSourceDeleted] = useState<boolean>(false);
     const [keyValue, setKeyValue] = useState<string>(undefined);
-    const deleting = useRef<boolean>(false);
 
     // The original key's restriction may no longer be offered; never fall back to "No Restrictions" silently
     const sourceRole = source?.role;
@@ -202,8 +205,20 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             afterCreate?.();
         } catch (e) {
             setError(true);
+            return;
         }
-    }, [api.security, type, afterCreate, description, role]);
+        // Only after the new key exists, so a failed generate never costs the user the old one
+        if (source && deleteSource) {
+            try {
+                await api.security.deleteApiKeys(new Set([source.rowId]));
+                setSourceDeleted(true);
+                afterDeleteSource?.();
+            } catch (e) {
+                console.error(e);
+                setDeleteError(true);
+            }
+        }
+    }, [api.security, type, afterCreate, afterDeleteSource, deleteSource, description, role, source]);
 
     useEffect(() => {
         (async () => {
@@ -248,37 +263,11 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
         setDeleteSource(event.target.checked);
     }, []);
 
-    const onDone = useCallback(async () => {
-        // After a failed delete, Done just closes; the error tells the user to delete the old key from the list
-        if (keyValue && source && deleteSource && !deleteError) {
-            if (deleting.current) return;
-            deleting.current = true;
-            try {
-                await api.security.deleteApiKeys(new Set([source.rowId]));
-                afterDeleteSource?.();
-            } catch (e) {
-                console.error(e);
-                deleting.current = false;
-                setDeleteError(true);
-                return;
-            }
-        }
-        onClose();
-    }, [api.security, afterDeleteSource, deleteError, deleteSource, keyValue, onClose, source]);
-
     return (
         <Modal
             cancelText={keyValue ? 'Done' : undefined}
             canConfirm={!keyValue && !awaitingRole}
             confirmText={type === 'apikey' ? 'Generate ' + noun : undefined}
-            // Escape, the backdrop, and the header X only close; deleting the source key takes an explicit Done
-            footer={
-                keyValue && source ? (
-                    <button className="btn btn-default" onClick={onDone} type="button">
-                        Done
-                    </button>
-                ) : undefined
-            }
             onCancel={onClose}
             onConfirm={!keyValue && type === 'apikey' ? onGenerateKey : undefined}
             title={source ? 'Duplicate ' + noun : noun}
@@ -332,6 +321,21 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                             </select>
                         </div>
                     )}
+                    {source && (
+                        <div className="top-padding checkbox">
+                            <label>
+                                <input
+                                    checked={deleteSource}
+                                    name="deleteSource"
+                                    onChange={toggleDeleteSource}
+                                    type="checkbox"
+                                />
+                                {source.expired
+                                    ? 'Delete the expired key after generating the new one.'
+                                    : 'Delete the original key after generating the new one. Scripts and agents still using it will stop working.'}
+                            </label>
+                        </div>
+                    )}
                 </div>
             )}
             {!!keyValue && (
@@ -361,26 +365,13 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                         Copy this key value and save it for use in authenticating to the server. This key value will not
                         be shown again.
                     </div>
-                    {source && (
-                        <div className="top-padding checkbox">
-                            <label>
-                                <input
-                                    checked={deleteSource}
-                                    name="deleteSource"
-                                    onChange={toggleDeleteSource}
-                                    type="checkbox"
-                                />
-                                Delete the old key when I click Done. Scripts and agents still using it will stop
-                                working.
-                            </label>
-                        </div>
-                    )}
+                    {sourceDeleted && <div className="top-padding">The original key was deleted.</div>}
                 </>
             )}
             {deleteError && (
                 <Alert className="margin-top">
-                    There was a problem deleting the old key. Your new key was created; you can delete the old key from
-                    the list.
+                    There was a problem deleting the original key. Your new key was created; you can delete the original
+                    key from the list.
                 </Alert>
             )}
             {error && (

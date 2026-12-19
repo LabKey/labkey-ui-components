@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { RouteObject, UIMatch, useMatches } from 'react-router';
-import { __setAction, __setController } from '@labkey/api';
 
 import { addAppPathContextKeys, pathSegmentsToContextKey, usePageContextKey } from './routing';
+import { setTestLocation } from './test/location';
 
 describe('pathSegmentsToContextKey', () => {
     test('root', () => {
@@ -93,8 +93,6 @@ describe('usePageContextKey', () => {
     const matchWithAppPath = (appPath: string): UIMatch => ({ handle: { appPath } }) as UIMatch;
 
     afterEach(() => {
-        __setController('samplemanager');
-        __setAction('app');
         jest.mocked(useMatches).mockReset();
     });
 
@@ -102,13 +100,12 @@ describe('usePageContextKey', () => {
         jest.mocked(useMatches).mockImplementation(() => {
             throw new Error('useMatches must be used within a data router');
         });
-        __setController('core');
-        __setAction('projectBegin');
+        setTestLocation({ action: 'projectBegin', controller: 'core' });
         expect(renderHook(() => usePageContextKey()).result.current).toBe('page-core-projectbegin');
     });
 
     test('appdev is treated as app', () => {
-        __setAction('appDev');
+        setTestLocation({ action: 'appDev' });
         expect(renderHook(() => usePageContextKey()).result.current).toBe('page-samplemanager-app');
     });
 
@@ -118,8 +115,7 @@ describe('usePageContextKey', () => {
     });
 
     test('lowercases the controller and action', () => {
-        __setController('sampleManager');
-        __setAction('App');
+        setTestLocation({ action: 'App', controller: 'sampleManager' });
         jest.mocked(useMatches).mockReturnValue([matchWithAppPath('home')]);
         expect(renderHook(() => usePageContextKey()).result.current).toBe('page-samplemanager-app-home');
     });

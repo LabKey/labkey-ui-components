@@ -20,7 +20,7 @@ import {
 } from './constants';
 import { ProductNavigationItem } from './ProductNavigationItem';
 
-interface ProductLKSDrawerProps {
+export interface ProductLKSDrawerProps {
     api?: ComponentsAPIWrapper;
     disableLKSContainerLink?: boolean;
     showHome: boolean;

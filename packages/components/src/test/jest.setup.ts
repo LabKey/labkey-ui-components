@@ -10,6 +10,11 @@ import { enableMapSet, enablePatches } from 'immer';
 enableMapSet();
 enablePatches();
 
+const DEFAULT_URL = window.location.href;
+afterEach(() => {
+    window.history.replaceState(null, '', DEFAULT_URL);
+});
+
 // JSDom does not provide an implementation for scrollIntoView(). See https://github.com/jsdom/jsdom/issues/1695
 Element.prototype.scrollIntoView = jest.fn();
 Element.prototype.scrollTo = jest.fn();

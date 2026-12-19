@@ -2,9 +2,10 @@
  * Copyright (c) 2020-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { Filter, __setController } from '@labkey/api';
+import { Filter } from '@labkey/api';
 
 import { buildURL, AppURL } from './AppURL';
+import { setTestLocation } from '../test/location';
 
 describe('AppURL', () => {
     let lk;
@@ -19,7 +20,6 @@ describe('AppURL', () => {
                 samplemanagement: {},
             },
         };
-        __setController('samplemanager');
     });
 
     afterEach(() => {
@@ -93,11 +93,11 @@ describe('AppURL', () => {
         expect(url.isAppPath()).toBeTruthy();
 
         // If we change to be in a different app, it should give us a URL for the primary app
-        __setController('freezermanager');
+        setTestLocation({ controller: 'freezermanager' });
         expect(url.toString()).toEqual('/labkey/DefaultTestContainer/samplemanager-app.view#/some/fun/path');
         expect(url.isAppPath()).not.toBeTruthy();
 
-        __setController('samplemanager');
+        setTestLocation({ controller: 'samplemanager' });
         url = url.setProductId('samplemanager');
 
         // If the product id matches the current product id, then we should only get a app path
@@ -212,12 +212,14 @@ describe('AppURL', () => {
 });
 
 describe('buildURL', () => {
+    const returnUrl = 'returnUrl=%2Flabkey%2FDefaultTestContainer%2Fsamplemanager-app.view';
+
     test('controller and action', () => {
-        const expected = '/labkey/DefaultTestContainer/controller-action.view?returnUrl=%2F';
+        const expected = `/labkey/DefaultTestContainer/controller-action.view?${returnUrl}`;
         expect(buildURL('controller', 'action')).toBe(expected);
     });
     test('params', () => {
-        const expected = '/labkey/DefaultTestContainer/controller-action.view?p1=test1&returnUrl=%2F';
+        const expected = `/labkey/DefaultTestContainer/controller-action.view?p1=test1&${returnUrl}`;
         expect(buildURL('controller', 'action', { p1: 'test1' })).toBe(expected);
     });
     test('returnUrl', () => {

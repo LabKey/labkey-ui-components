@@ -73,8 +73,9 @@ describe('<ReportListItem />', () => {
         expect(container.querySelectorAll(createdBySelector)).toHaveLength(1);
         expect(container.textContent).toContain(report.createdBy);
         expect(container.textContent).toContain(report.name);
-        // jsdom prefixes relative URLs with http://localhost
-        const expectedHref = `http://localhost/#${report.appUrl.toString()}`;
+        // jsdom resolves the hash-only href against the test page's URL
+        const pageUrl = 'http://localhost/labkey/DefaultTestContainer/samplemanager-app.view';
+        const expectedHref = `${pageUrl}#${report.appUrl.toString()}`;
         expect(container.querySelector('a')).toHaveProperty('href', expectedHref);
     });
 

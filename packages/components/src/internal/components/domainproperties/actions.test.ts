@@ -4,7 +4,7 @@
  */
 import { List } from 'immutable';
 
-import { __setController, Domain } from '@labkey/api';
+import { Domain } from '@labkey/api';
 
 import { QueryColumn } from '../../../public/QueryColumn';
 
@@ -74,11 +74,11 @@ import {
     STRING_RANGE_URI,
 } from './constants';
 import { getDomainPropertiesTestAPIWrapper } from './APIWrapper';
+import { setTestLocation } from '../../test/location';
 
 describe('domain properties actions', () => {
     const lk = LABKEY;
     afterEach(() => {
-        __setController('samplemanager');
         LABKEY = lk;
     });
 
@@ -340,7 +340,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, all optional allowed', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext(TEST_LKS_STARTER_MODULE_CONTEXT);
         const domain = DomainDesign.create({
             allowFileLinkProperties: true,
@@ -368,7 +368,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, no optional allowed', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext(TEST_LKS_STARTER_MODULE_CONTEXT);
         const domain = DomainDesign.create({
             allowFileLinkProperties: false,
@@ -464,7 +464,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, sampleType Professional', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext({ api: { moduleNames: ['premium', 'professional'] } });
         const domain = DomainDesign.create({
             domainKindName: Domain.KINDS.SAMPLE_TYPE,

@@ -627,6 +627,7 @@ import {
     setRouterSearchParams,
     setRouterSetSearchParams,
 } from './internal/test/reactRouter';
+import { setTestLocation } from './internal/test/location';
 import {
     flattenValuesFromRow,
     QueryModel,
@@ -1779,6 +1780,7 @@ export {
     setRouterSetSearchParams,
     setSelected,
     setSnapshotSelections,
+    setTestLocation,
     Setting,
     SHARED_CONTAINER_PATH,
     showPremiumFeatures,
@@ -2016,6 +2018,7 @@ export type {
 } from './internal/query/selectRows';
 export type { IAttachment } from './internal/renderers/AttachmentCard';
 export type { RequestHandler, RequestOptions } from './internal/request';
+export type { TestLocation } from './internal/test/location';
 export type { AppContextTestProviderProps } from './internal/test/testHelpers';
 export type { QueryParamValue } from './internal/url/AppURL';
 export type { AppRouteResolver } from './internal/url/models';

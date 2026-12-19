@@ -2,7 +2,7 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced in
  * any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ActionURL, Filter } from '@labkey/api';
 
@@ -94,13 +94,21 @@ export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             setError('Unable to load the selected key. Refresh the page and try again.');
         }
     }, [api.query, model, setError, selectedRowId]);
-    const closeDuplicateModal = useCallback(() => setSource(undefined), []);
+    // A delete refresh empties the grid, which unmounts these buttons and the open modal, so it waits for close
+    const sourceDeleted = useRef<boolean>(false);
+    const closeDuplicateModal = useCallback(() => {
+        setSource(undefined);
+        if (sourceDeleted.current) {
+            sourceDeleted.current = false;
+            actions.onModelChange(model.id, { changeType: ChangeType.delete });
+        }
+    }, [actions, model.id]);
     const afterDuplicateCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
     const afterSourceDelete = useCallback(() => {
-        actions.onModelChange(model.id, { changeType: ChangeType.delete });
-    }, [actions, model.id]);
+        sourceDeleted.current = true;
+    }, []);
 
     const onDeleteClicked = useCallback(() => setShowConfirmDelete(true), []);
     const closeDeleteModal = useCallback(() => setShowConfirmDelete(false), []);

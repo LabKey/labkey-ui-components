@@ -321,7 +321,7 @@ describe('APIKeysButtonsComponent', () => {
         expect(document.querySelector('.modal-title')).toBeNull();
     });
 
-    test('Duplicate refreshes the grid after creating the new key and deleting the original', async () => {
+    test('Duplicate refreshes the grid for the new key at once and for the deleted original on close', async () => {
         const actions = renderButtons(['7'], jest.fn(), jest.fn(), {
             createApiKey: jest.fn().mockResolvedValue('new_key'),
             deleteApiKeys: jest.fn().mockResolvedValue({}),
@@ -332,9 +332,14 @@ describe('APIKeysButtonsComponent', () => {
         await userEvent.click(await findDeleteCheckbox());
         await userEvent.click(generateButton());
 
-        await waitFor(() => expect(actions.onModelChange).toHaveBeenCalledTimes(2));
-        expect(actions.onModelChange).toHaveBeenNthCalledWith(1, 'model', { changeType: ChangeType.add });
-        expect(actions.onModelChange).toHaveBeenNthCalledWith(2, 'model', { changeType: ChangeType.delete });
+        await waitFor(() => expect(document.body.textContent).toContain('The original key was deleted.'));
+        expect(actions.onModelChange).toHaveBeenCalledTimes(1);
+        expect(actions.onModelChange).toHaveBeenCalledWith('model', { changeType: ChangeType.add });
+
+        await userEvent.click(document.querySelector('.modal-footer .btn-default'));
+        expect(actions.onModelChange).toHaveBeenCalledTimes(2);
+        expect(actions.onModelChange).toHaveBeenLastCalledWith('model', { changeType: ChangeType.delete });
+        expect(document.querySelector('.modal-title')).toBeNull();
     });
 });
 

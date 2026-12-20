@@ -11,8 +11,8 @@ export interface TestLocation {
 }
 
 /**
- * Points ActionURL's controller, action, and container at another page, keeping any part left out; restore
- * window.location after each test (e.g., in jest.setup.ts).
+ * Sets the page URL's controller, action, and container, keeping any part left out. ActionURL.getContainer() prefers
+ * the server context's container, so containerPath affects only code that parses the URL.
  */
 export function setTestLocation(location: TestLocation): void {
     const current = ActionURL.getPathFromLocation();
@@ -22,4 +22,12 @@ export function setTestLocation(location: TestLocation): void {
         controller = current.controller,
     } = location;
     window.history.replaceState(null, '', ActionURL.buildURL(controller, action, containerPath));
+}
+
+/** Call from a Jest setup file so a setTestLocation() in one test doesn't carry into the next. */
+export function restoreTestLocationAfterEach(): void {
+    const url = window.location.href;
+    afterEach(() => {
+        window.history.replaceState(null, '', url);
+    });
 }

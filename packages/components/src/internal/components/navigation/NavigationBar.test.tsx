@@ -28,8 +28,6 @@ import { getNavigationTestAPIWrapper } from './NavigationAPIWrapper';
 import { MenuSectionModel } from './model';
 import { AssistantService, useAssistantService } from '../mcp/AssistantService';
 
-const setPathname = (pathname: string): void => setRouterLocation({ pathname });
-
 describe('NavigationBar', () => {
     function getDefaultAppContext(overrides?: Partial<SecurityAPIWrapper>): Partial<AppContext> {
         return {
@@ -233,14 +231,14 @@ describe('NavigationBar', () => {
 
     describe('admin pages', () => {
         afterEach(() => {
-            setPathname('');
+            setRouterLocation({ pathname: '' });
         });
 
         test.each([
             ['with findByIds', jest.fn()],
             ['without findByIds', undefined],
         ])('hide search and notifications, %s', async (_, onFindByIds) => {
-            setPathname('/admin/settings');
+            setRouterLocation({ pathname: '/admin/settings' });
             renderWithAppContext(
                 <NavigationBar
                     notificationsConfig={notificationsConfig}

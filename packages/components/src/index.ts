@@ -627,7 +627,7 @@ import {
     setRouterSearchParams,
     setRouterSetSearchParams,
 } from './internal/test/reactRouter';
-import { setTestLocation } from './internal/test/location';
+import { restoreTestLocationAfterEach, setTestLocation } from './internal/test/location';
 import {
     flattenValuesFromRow,
     QueryModel,
@@ -1710,6 +1710,7 @@ export {
     resolveRequestError,
     ResponsiveMenuButton,
     ResponsiveMenuButtonGroup,
+    restoreTestLocationAfterEach,
     runDetailsColumnsForQueryModel,
     SAMPLE_COLOR_COLOR_COLUMN_NAME,
     SAMPLE_COLOR_COLUMN_NAME,
@@ -1954,7 +1955,7 @@ export type {
 } from './internal/components/entities/models';
 export type { FileAttachmentFormModel, IFile } from './internal/components/files/models';
 export type { UsersLoader } from './internal/components/forms/actions';
-export type { DetailRenderer, RenderOptions } from './internal/components/forms/detail/DetailDisplay';
+export type { DetailRenderer } from './internal/components/forms/detail/DetailDisplay';
 export type { WithFormStepsProps } from './internal/components/forms/FormStep';
 export type { DisableableInputProps } from './internal/components/forms/input/DisableableInput';
 export type { FormsySelectOption } from './internal/components/forms/input/FormsyReactComponents';

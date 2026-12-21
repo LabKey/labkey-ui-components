@@ -907,6 +907,7 @@ import { registerModalRenderer } from './internal/ModalRenderFactory';
 import { useIsInModal } from './internal/components/forms/AddEntitiesModal';
 import { ModalButtons } from './internal/ModalButtons';
 import { getSecurityTestAPIWrapper } from './internal/components/security/APIWrapper';
+import { getEntityTestAPIWrapper } from './internal/components/entities/APIWrapper';
 import { getFolderTestAPIWrapper } from './internal/components/container/FolderAPIWrapper';
 import { getLabelsTestAPIWrapper } from './internal/components/labels/APIWrapper';
 import { getSamplesTestAPIWrapper } from './internal/components/samples/APIWrapper';
@@ -1009,6 +1010,7 @@ const App = {
     getFolderDataClassExclusion,
     getFolderSampleTypeExclusion,
     getProjectPath,
+    getEntityTestAPIWrapper,
     getFolderTestAPIWrapper,
     getLabelsTestAPIWrapper,
     getSecurityTestAPIWrapper,
@@ -1944,6 +1946,7 @@ export type {
     UpdatedRowValue,
     ValueDescriptor,
 } from './internal/components/editable/models';
+export type { EntityAPIWrapper } from './internal/components/entities/APIWrapper';
 export type {
     CrossFolderSelectionResult,
     DataTypeEntity,

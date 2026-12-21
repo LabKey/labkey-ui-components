@@ -9,6 +9,17 @@ process.env.TZ = 'UTC';
 const CONTEXT_PATH = '/labkey';
 const CONTAINER_PATH = '/DefaultTestContainer';
 
+let tsJestOptions;
+if (process.env.JEST_TYPE_CHECK === 'false') {
+    tsJestOptions = { tsconfig: 'node_modules/@labkey/build/configs/tsconfig.test.json' };
+} else {
+    const ROOT_DIR = __dirname.replace(/\\/g, '/');
+    tsJestOptions = {
+        tsconfig: 'tsconfig.json',
+        diagnostics: { exclude: [`${ROOT_DIR}/src/test/jest.polyfills.ts`, '**/__mocks__/**'] },
+    };
+}
+
 module.exports = {
     globals: {
         LABKEY: {
@@ -67,9 +78,7 @@ module.exports = {
     transform: {
         '^.+\\.tsx?$': [
             'ts-jest',
-            {
-                tsconfig: 'node_modules/@labkey/build/configs/tsconfig.test.json',
-            }
+            tsJestOptions,
         ],
     },
 };

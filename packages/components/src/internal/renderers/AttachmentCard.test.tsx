@@ -70,14 +70,14 @@ describe('AttachmentCard', () => {
 
     test('onDownload with allowDownload true', async () => {
         const onDownload = jest.fn();
-        render(<AttachmentCard {...DEFAULT_PROPS} onDownload={onDownload} allowDownload />);
+        render(<AttachmentCard {...DEFAULT_PROPS} allowDownload onDownload={onDownload} />);
         await userEvent.click(document.querySelector('.attachment-card__body'));
         expect(onDownload).toHaveBeenCalledTimes(1);
     });
 
     test('onDownload with allowDownload true, but attachment unavailable', async () => {
         const onDownload = jest.fn();
-        render(<AttachmentCard {...UNAVAILABLE_ATTACHMENT} onDownload={onDownload} allowDownload />);
+        render(<AttachmentCard {...UNAVAILABLE_ATTACHMENT} allowDownload onDownload={onDownload} />);
         validate(true, 'fa-test', 0, 0, false, false);
         await userEvent.click(document.querySelector('.attachment-card__body'));
         expect(onDownload).toHaveBeenCalledTimes(0);
@@ -85,7 +85,7 @@ describe('AttachmentCard', () => {
 
     test('onDownload with allowDownload false', async () => {
         const onDownload = jest.fn();
-        render(<AttachmentCard {...DEFAULT_PROPS} onDownload={onDownload} allowDownload={false} />);
+        render(<AttachmentCard {...DEFAULT_PROPS} allowDownload={false} onDownload={onDownload} />);
         await userEvent.click(document.querySelector('.attachment-card__body'));
         expect(onDownload).toHaveBeenCalledTimes(0);
     });
@@ -151,8 +151,8 @@ describe('AttachmentCard', () => {
             <AttachmentCard
                 {...DEFAULT_PROPS}
                 attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png' }}
-                imageURL="testurl"
                 imageCls="testcls"
+                imageURL="testurl"
             />
         );
         validate(true, null);
@@ -166,8 +166,8 @@ describe('AttachmentCard', () => {
             <AttachmentCard
                 {...DEFAULT_PROPS}
                 attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png' }}
-                imageURL="testurl"
                 imageCls="testcls"
+                imageURL="testurl"
                 onCopyLink={jest.fn()}
             />
         );
@@ -181,10 +181,10 @@ describe('AttachmentCard', () => {
         render(
             <AttachmentCard
                 {...DEFAULT_PROPS}
-                attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
-                imageURL="testurl"
-                imageCls="testcls"
                 allowDownload
+                attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
+                imageCls="testcls"
+                imageURL="testurl"
             />
         );
         validate(true, 'fa-test', 0, 0, false, false);
@@ -197,10 +197,10 @@ describe('AttachmentCard', () => {
         render(
             <AttachmentCard
                 {...DEFAULT_PROPS}
-                attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
-                imageURL="testurl"
-                imageCls="testcls"
                 allowDownload
+                attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
+                imageCls="testcls"
+                imageURL="testurl"
                 onCopyLink={jest.fn()}
             />
         );

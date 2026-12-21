@@ -14,7 +14,7 @@ describe('CommentTextArea', () => {
     });
 
     test('not required, disabled', () => {
-        render(<CommentTextArea actionName="Action" onChange={jest.fn()} disabled containerClassName="my-spacing" />);
+        render(<CommentTextArea actionName="Action" containerClassName="my-spacing" disabled onChange={jest.fn()} />);
         expect(document.querySelector('textarea').getAttribute('placeholder')).toBe('Enter reason (optional)');
         expect(document.querySelector('textarea').getAttribute('disabled')).toBe('');
         expect(document.querySelector('label').textContent).toBe('Reason for Action');
@@ -28,13 +28,13 @@ describe('CommentTextArea', () => {
     });
 
     test('inline', () => {
-        render(<CommentTextArea actionName="Update" onChange={jest.fn()} inline />);
+        render(<CommentTextArea actionName="Update" inline onChange={jest.fn()} />);
         expect(document.querySelector('label').getAttribute('class')).toContain('inline-comment-label');
         expect(document.querySelector('textarea').getAttribute('rows')).toBe('1');
     });
 
     test('pass-through props', () => {
-        render(<CommentTextArea actionName="Update" onChange={jest.fn()} maxLength={41} value="initial" />);
+        render(<CommentTextArea actionName="Update" maxLength={41} onChange={jest.fn()} value="initial" />);
         const textarea = document.querySelector('textarea');
         expect(textarea.getAttribute('maxLength')).toBe('42');
         expect(textarea.value).toBe('initial');

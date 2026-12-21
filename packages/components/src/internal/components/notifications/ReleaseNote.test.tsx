@@ -91,8 +91,8 @@ describe('ReleaseNote', () => {
                         productId: FREEZER_MANAGER_APP_PROPERTIES.productId,
                     },
                     core: {
-                        primaryApplicationId: FREEZER_MANAGER_PRODUCT_ID
-                    }
+                        primaryApplicationId: FREEZER_MANAGER_PRODUCT_ID,
+                    },
                 },
             },
             appContext: {},

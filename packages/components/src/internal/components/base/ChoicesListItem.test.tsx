@@ -44,8 +44,8 @@ describe('ChoicesListItem', () => {
         render(
             <ChoicesListItem
                 {...DEFAULT_PROPS}
-                subLabel="Type"
                 componentRight={<div className="component-right">TEST</div>}
+                subLabel="Type"
             />
         );
         validate(false, true, 'AvailableTypeTEST');

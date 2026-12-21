@@ -53,8 +53,8 @@ export const ProductLKSDrawer: FC<ProductLKSDrawerProps> = memo(props => {
                         'lk-text-theme-dark': !isHomeContainer,
                         clickable: !isHomeContainer,
                     })}
-                    onClick={!isHomeContainer ? onHomeClick : undefined}
                     href={getProjectBeginUrl(homeContainer)}
+                    onClick={!isHomeContainer ? onHomeClick : undefined}
                 >
                     <i className="fa fa-home container-icon" />
                     LabKey Home
@@ -66,8 +66,8 @@ export const ProductLKSDrawer: FC<ProductLKSDrawerProps> = memo(props => {
                         'lk-text-theme-dark': !disableLKSContainerLink,
                         clickable: !disableLKSContainerLink,
                     })}
-                    onClick={disableLKSContainerLink ? undefined : onContainerClick}
                     href={getProjectBeginUrl(container.path)}
+                    onClick={disableLKSContainerLink ? undefined : onContainerClick}
                 >
                     <i className="fa fa-folder-o container-icon" />
                     {container.title}
@@ -76,7 +76,7 @@ export const ProductLKSDrawer: FC<ProductLKSDrawerProps> = memo(props => {
             <div className="container-tabs">
                 {visibleTabs.length > 1 &&
                     visibleTabs.map(({ href, id, text }) => (
-                        <ProductNavigationItem key={id} id={id} onClick={onTabClick} url={href}>
+                        <ProductNavigationItem id={id} key={id} onClick={onTabClick} url={href}>
                             {text}
                         </ProductNavigationItem>
                     ))}
@@ -84,7 +84,7 @@ export const ProductLKSDrawer: FC<ProductLKSDrawerProps> = memo(props => {
                     <div className="empty">
                         No tabs have been added to this folder.
                         {user.isAdmin && (
-                            <a className="how-to" href={LK_DOC_FOLDER_TABS} target="_blank" rel="noopener noreferrer">
+                            <a className="how-to" href={LK_DOC_FOLDER_TABS} rel="noopener noreferrer" target="_blank">
                                 How to use tabs in LabKey
                             </a>
                         )}

@@ -49,14 +49,16 @@ const uniqueIdField2 = {
 
 describe('UniqueIdBanner', () => {
     test('new, in properties panel, no uniqueID fields', () => {
-        renderWithAppContext(<UniqueIdBanner model={newSampleTypeModel} isFieldsPanel={false} onAddField={jest.fn()} />);
+        renderWithAppContext(
+            <UniqueIdBanner isFieldsPanel={false} model={newSampleTypeModel} onAddField={jest.fn()} />
+        );
         expect(document.querySelector('.uniqueid-msg')).toHaveTextContent(NEW_TYPE_NO_BARCODE_FIELDS_MSG);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
     });
 
     test('new in fields panel, no uniqueID fields', () => {
-        renderWithAppContext(<UniqueIdBanner model={newSampleTypeModel} isFieldsPanel onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel model={newSampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelector('.uniqueid-alert')).toHaveTextContent(ADD_NEW_UNIQUE_ID_MSG);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(1);
         expect(document.querySelectorAll('button')).toHaveLength(1);
@@ -68,7 +70,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, uniqueIdField],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel={false} onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel={false} model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
         expect(document.querySelector('.uniqueid-msg')).toHaveTextContent(
@@ -82,7 +84,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, uniqueIdField, uniqueIdField2],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel={false} onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel={false} model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
         expect(document.querySelector('.uniqueid-msg')).toHaveTextContent(
@@ -96,7 +98,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, uniqueIdField],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
         expect(document.querySelector('.uniqueid-msg')).toBeNull();
@@ -111,7 +113,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, stringField],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel={false} onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel={false} model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(1);
         expect(document.querySelectorAll('button')).toHaveLength(1);
         expect(document.querySelector('.uniqueid-alert')).toHaveTextContent(ADD_NEW_UNIQUE_ID_MSG);
@@ -126,7 +128,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, stringField],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(1);
         expect(document.querySelectorAll('button')).toHaveLength(1);
         expect(document.querySelector('.uniqueid-alert')).toHaveTextContent(ADD_NEW_UNIQUE_ID_MSG);
@@ -141,7 +143,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, stringField, uniqueIdField, uniqueIdField2],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel={false} onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel={false} model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
         expect(document.querySelector('.uniqueid-msg')).toHaveTextContent(
@@ -158,7 +160,7 @@ describe('UniqueIdBanner', () => {
                 fields: [intField, stringField, uniqueIdField, uniqueIdField2],
             }),
         } as DomainDetails);
-        renderWithAppContext(<UniqueIdBanner model={sampleTypeModel} isFieldsPanel onAddField={jest.fn()} />);
+        renderWithAppContext(<UniqueIdBanner isFieldsPanel model={sampleTypeModel} onAddField={jest.fn()} />);
         expect(document.querySelectorAll('.uniqueid-alert')).toHaveLength(0);
         expect(document.querySelectorAll('button')).toHaveLength(0);
         expect(document.querySelector('.uniqueid-msg')).toBeNull();

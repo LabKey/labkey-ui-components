@@ -49,7 +49,7 @@ describe('AssayPropertiesInput', () => {
     test('default properties', () => {
         render(
             <AssayPropertiesInput label="TestProperty">
-                <input type="checkbox" id="checkbox-test-id" />
+                <input id="checkbox-test-id" type="checkbox" />
             </AssayPropertiesInput>
         );
         validate('TestProperty');
@@ -59,7 +59,7 @@ describe('AssayPropertiesInput', () => {
     test('with custom props', () => {
         render(
             <AssayPropertiesInput colSize={5} helpTipBody={<div>testing</div>} label="TestProperty" required>
-                <input type="checkbox" id="checkbox-test-id" />
+                <input id="checkbox-test-id" type="checkbox" />
             </AssayPropertiesInput>
         );
         validate('TestProperty', true, true);
@@ -73,13 +73,13 @@ describe('AssayPropertiesInput', () => {
     });
 
     test('NameInput, existing protocol canRename false', () => {
-        render(<NameInput model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} canRename={false} />);
+        render(<NameInput canRename={false} model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} />);
         validate('Name', true);
         expect(document.querySelector('input').getAttribute('disabled')).toBe('');
     });
 
     test('NameInput, existing protocol canRename true', () => {
-        render(<NameInput model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} canRename />);
+        render(<NameInput canRename model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} />);
         validate('Name', true);
         expect(document.querySelector('input').getAttribute('disabled')).toBe(null);
     });

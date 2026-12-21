@@ -39,8 +39,8 @@ const CONTEXT: AppContextTestProviderProps = {
 function verifyInputs(
     type: string,
     inherit: boolean,
-    date: string = 'yyyy-MM-dd',
-    time: string = 'HH:mm',
+    date = 'yyyy-MM-dd',
+    time = 'HH:mm',
     dateInvalid?: boolean,
     timeInvalid?: boolean
 ): void {

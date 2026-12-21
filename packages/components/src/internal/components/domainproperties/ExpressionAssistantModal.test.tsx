@@ -322,7 +322,7 @@ describe('ExpressionAssistantModal', () => {
 
             // Assert - abort fired, no new message appended
             expect(abortRequest).toHaveBeenCalledTimes(1);
-            expect((chatModalProps.messages as ChatMessage[])).toHaveLength(initialCount);
+            expect(chatModalProps.messages as ChatMessage[]).toHaveLength(initialCount);
         });
     });
 

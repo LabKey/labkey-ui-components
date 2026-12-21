@@ -23,14 +23,14 @@ describe('<DomainFieldLabel/>', () => {
     });
 
     test('label and helpTip', () => {
-        const component = <DomainFieldLabel label="Field Label" helpTipBody="Help tip body" />;
+        const component = <DomainFieldLabel helpTipBody="Help tip body" label="Field Label" />;
 
         const { container } = render(component);
         expect(container).toMatchSnapshot();
     });
 
     test('label, required, and helpTip', () => {
-        const component = <DomainFieldLabel label="Field Label" required helpTipBody="Help tip body" />;
+        const component = <DomainFieldLabel helpTipBody="Help tip body" label="Field Label" required />;
 
         const { container } = render(component);
         expect(container).toMatchSnapshot();

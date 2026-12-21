@@ -24,9 +24,7 @@ describe('ConceptPathDisplay', () => {
     });
 
     test('Path set', async () => {
-        const { container } = render(
-            <ConceptPathDisplay isSelected path={TEST_CONCEPT_PATH} title="test title" />
-        );
+        const { container } = render(<ConceptPathDisplay isSelected path={TEST_CONCEPT_PATH} title="test title" />);
         await waitFor(() => {
             expect(container.querySelector('.concept-path-container.selected')).not.toBeNull();
         });

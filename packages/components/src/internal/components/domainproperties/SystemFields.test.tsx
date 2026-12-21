@@ -58,9 +58,9 @@ describe('SystemFields', () => {
     test('With disabled fields', () => {
         render(
             <SystemFields
+                disabledSystemFields={['MaterialExpDate']}
                 fields={SAMPLE_DOMAIN_DEFAULT_SYSTEM_FIELDS}
                 onSystemFieldEnable={jest.fn()}
-                disabledSystemFields={['MaterialExpDate']}
             />
         );
         const enableCheckboxes = document.querySelectorAll('input[type="checkbox"]');
@@ -70,9 +70,9 @@ describe('SystemFields', () => {
     test('With disabled fields, case insenstive', () => {
         render(
             <SystemFields
+                disabledSystemFields={['materialexpdate']}
                 fields={SAMPLE_DOMAIN_DEFAULT_SYSTEM_FIELDS}
                 onSystemFieldEnable={jest.fn()}
-                disabledSystemFields={['materialexpdate']}
             />
         );
         const enableCheckboxes = document.querySelectorAll('input[type="checkbox"]');

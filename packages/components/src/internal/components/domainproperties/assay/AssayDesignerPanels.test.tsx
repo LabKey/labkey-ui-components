@@ -127,9 +127,9 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
                 currentPanelIndex={0}
                 firstState
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -153,9 +153,9 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                hideEmptyBatchDomain
                 currentPanelIndex={0}
                 firstState
+                hideEmptyBatchDomain
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -179,10 +179,10 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
-                hideEmptyBatchDomain
                 currentPanelIndex={0}
                 firstState
+                hideEmptyBatchDomain
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -206,6 +206,7 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
+                allowFolderExclusion
                 appPropertiesOnly
                 currentPanelIndex={0}
                 firstState
@@ -215,7 +216,6 @@ describe('AssayDesignerPanels', () => {
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -233,6 +233,7 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
+                allowFolderExclusion={false}
                 appPropertiesOnly
                 currentPanelIndex={0}
                 firstState
@@ -242,7 +243,6 @@ describe('AssayDesignerPanels', () => {
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={false}
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -260,17 +260,17 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
+                allowFolderExclusion
                 appPropertiesOnly
                 currentPanelIndex={0}
                 firstState
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -368,8 +368,8 @@ describe('AssayDesignerPanels', () => {
         const component = (
             <AssayDesignerPanels
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
                 appDomainHeaders={Map({ Data: mockAppHeader })}
+                initModel={EXISTING_MODEL}
             />
         );
 

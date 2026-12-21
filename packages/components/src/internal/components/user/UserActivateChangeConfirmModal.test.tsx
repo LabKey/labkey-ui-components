@@ -11,12 +11,7 @@ import { UserActivateChangeConfirmModal } from './UserActivateChangeConfirmModal
 describe('UserActivateChangeConfirmModal', () => {
     test('reactivate single user selected', () => {
         const component = (
-            <UserActivateChangeConfirmModal
-                userIds={[1]}
-                reactivate
-                onCancel={jest.fn()}
-                onComplete={jest.fn()}
-            />
+            <UserActivateChangeConfirmModal onCancel={jest.fn()} onComplete={jest.fn()} reactivate userIds={[1]} />
         );
 
         render(component);
@@ -33,10 +28,10 @@ describe('UserActivateChangeConfirmModal', () => {
     test('reactivate multiple users selected', () => {
         const component = (
             <UserActivateChangeConfirmModal
-                userIds={[1, 2, 3]}
-                reactivate
                 onCancel={jest.fn()}
                 onComplete={jest.fn()}
+                reactivate
+                userIds={[1, 2, 3]}
             />
         );
 
@@ -54,10 +49,10 @@ describe('UserActivateChangeConfirmModal', () => {
     test('deactivate single user selected', () => {
         const component = (
             <UserActivateChangeConfirmModal
-                userIds={[1]}
-                reactivate={false}
                 onCancel={jest.fn()}
                 onComplete={jest.fn()}
+                reactivate={false}
+                userIds={[1]}
             />
         );
 
@@ -75,10 +70,10 @@ describe('UserActivateChangeConfirmModal', () => {
     test('deactivate multiple users selected', () => {
         const component = (
             <UserActivateChangeConfirmModal
-                userIds={[1, 2, 3]}
-                reactivate={false}
                 onCancel={jest.fn()}
                 onComplete={jest.fn()}
+                reactivate={false}
+                userIds={[1, 2, 3]}
             />
         );
 

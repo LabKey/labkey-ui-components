@@ -57,6 +57,7 @@ describe('LookupFieldOptions', () => {
         render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -66,13 +67,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -116,6 +116,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -124,13 +125,12 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: 'Data',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container1}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -147,6 +147,7 @@ describe('LookupFieldOptions', () => {
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -155,13 +156,12 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: '',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container2}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -190,6 +190,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -198,13 +199,12 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: 'Data',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -220,6 +220,7 @@ describe('LookupFieldOptions', () => {
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -229,13 +230,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -264,6 +264,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -273,13 +274,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container1}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -291,6 +291,7 @@ describe('LookupFieldOptions', () => {
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -300,13 +301,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container2}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -377,6 +377,7 @@ describe('LookupFieldOptions', () => {
         render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -386,13 +387,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: false,
                         })
                     }
+                    index={_index}
+                    label="Lookup Field Options"
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer="/StudyVerifyProject"
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label="Lookup Field Options"
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );

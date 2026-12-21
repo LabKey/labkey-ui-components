@@ -47,9 +47,9 @@ describe('Controls', () => {
         render(
             <AddRowsControl
                 initialCount={6}
+                invalidCountMsg="A max of 10 rows are allowed"
                 maxCount={10}
                 onAdd={addFn}
-                invalidCountMsg="A max of 10 rows are allowed"
             />
         );
         const inputWrapper = document.querySelector('input');
@@ -61,7 +61,7 @@ describe('Controls', () => {
 
     test('invalid row count with maxTotalCount', async () => {
         const addFn = jest.fn();
-        render(<AddRowsControl initialCount={6} maxTotalCount={50} maxCount={10} onAdd={addFn} />);
+        render(<AddRowsControl initialCount={6} maxCount={10} maxTotalCount={50} onAdd={addFn} />);
         const inputWrapper = document.querySelector('input');
         await userEvent.type(inputWrapper, '100');
         expect(document.querySelectorAll('.text-danger')).toHaveLength(1);
@@ -72,7 +72,7 @@ describe('Controls', () => {
 
     test('invalid row count with large maxTotalCount', async () => {
         const addFn = jest.fn();
-        render(<AddRowsControl initialCount={6} maxTotalCount={5000} maxCount={10} onAdd={addFn} />);
+        render(<AddRowsControl initialCount={6} maxCount={10} maxTotalCount={5000} onAdd={addFn} />);
         const inputWrapper = document.querySelector('input');
         await userEvent.type(inputWrapper, '100');
         expect(document.querySelectorAll('.text-danger')).toHaveLength(1);

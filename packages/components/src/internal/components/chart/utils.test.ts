@@ -426,15 +426,7 @@ describe('createHorizontalBarLegendData', () => {
                 'Green',
             ]);
             // only the two section headers carry a rule -- the leading unsectioned row does not
-            expect(legend.map(l => !!l.separatorAbove)).toStrictEqual([
-                false,
-                true,
-                false,
-                false,
-                true,
-                false,
-                false,
-            ]);
+            expect(legend.map(l => !!l.separatorAbove)).toStrictEqual([false, true, false, false, true, false, false]);
         });
 
         test('same section label split by another section is not merged', () => {
@@ -543,9 +535,9 @@ describe('getDefaultBarChartAxisLabel', () => {
 
     test('with aggregate', () => {
         expect(getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test' } } } as ChartConfig)).toBe('Sum of Test');
-        expect(getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test', aggregate: undefined } } } as ChartConfig)).toBe(
-            'Sum of Test'
-        );
+        expect(
+            getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test', aggregate: undefined } } } as ChartConfig)
+        ).toBe('Sum of Test');
         expect(
             getDefaultBarChartAxisLabel({
                 measures: { y: { label: 'Test', aggregate: 'Min' } },

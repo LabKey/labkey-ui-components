@@ -10,7 +10,7 @@ import { UserDeleteConfirmModal } from './UserDeleteConfirmModal';
 
 describe('UserDeleteConfirmModal', () => {
     test('single user selected', () => {
-        const component = <UserDeleteConfirmModal userIds={[1]} onCancel={jest.fn()} onComplete={jest.fn()} />;
+        const component = <UserDeleteConfirmModal onCancel={jest.fn()} onComplete={jest.fn()} userIds={[1]} />;
 
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
@@ -23,7 +23,7 @@ describe('UserDeleteConfirmModal', () => {
     });
 
     test('multiple users selected', () => {
-        const component = <UserDeleteConfirmModal userIds={[1, 2, 3]} onCancel={jest.fn()} onComplete={jest.fn()} />;
+        const component = <UserDeleteConfirmModal onCancel={jest.fn()} onComplete={jest.fn()} userIds={[1, 2, 3]} />;
 
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);

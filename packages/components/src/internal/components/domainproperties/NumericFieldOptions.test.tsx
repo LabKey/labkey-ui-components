@@ -66,13 +66,13 @@ describe('NumericFieldOptions', () => {
         };
 
         // All cases below should not display the field
-        render(<NumericFieldOptions {...props} showScannableOption={false} appPropertiesOnly={false} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly={false} showScannableOption={false} />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
 
-        render(<NumericFieldOptions {...props} showScannableOption appPropertiesOnly={false} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly={false} showScannableOption />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
 
-        render(<NumericFieldOptions {...props} showScannableOption={false} appPropertiesOnly />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly showScannableOption={false} />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
     });
 

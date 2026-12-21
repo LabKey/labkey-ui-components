@@ -21,11 +21,11 @@ describe('<TimelineView />', () => {
         const component = (
             <TimelineView
                 events={events}
-                showRecentFirst={false}
-                selectionDisabled
                 onEventSelection={jest.fn()}
-                selectedEvent={null}
                 selectedEntityConnectionInfo={null}
+                selectedEvent={null}
+                selectionDisabled
+                showRecentFirst={false}
             />
         );
 
@@ -37,11 +37,11 @@ describe('<TimelineView />', () => {
         const component = (
             <TimelineView
                 events={events}
-                showRecentFirst={false}
-                selectionDisabled
                 onEventSelection={jest.fn()}
-                selectedEvent={null}
                 selectedEntityConnectionInfo={null}
+                selectedEvent={null}
+                selectionDisabled
+                showRecentFirst={false}
             />
         );
 
@@ -53,11 +53,11 @@ describe('<TimelineView />', () => {
         const component = (
             <TimelineView
                 events={events}
-                showRecentFirst={false}
-                selectionDisabled
                 onEventSelection={jest.fn()}
-                selectedEvent={events[1]}
                 selectedEntityConnectionInfo={[{ firstEvent: events[1], lastEvent: events[5], isCompleted: true }]}
+                selectedEvent={events[1]}
+                selectionDisabled
+                showRecentFirst={false}
             />
         );
 
@@ -69,11 +69,11 @@ describe('<TimelineView />', () => {
         const component = (
             <TimelineView
                 events={events}
-                showRecentFirst={false}
-                selectionDisabled
                 onEventSelection={jest.fn()}
-                selectedEvent={events[7]}
                 selectedEntityConnectionInfo={[{ firstEvent: events[2], lastEvent: events[7], isCompleted: false }]}
+                selectedEvent={events[7]}
+                selectionDisabled
+                showRecentFirst={false}
             />
         );
 
@@ -92,12 +92,12 @@ describe('<TimelineView />', () => {
         renderWithAppContext(
             <TimelineView
                 events={events}
-                showRecentFirst={false}
-                selectionDisabled
-                onEventSelection={jest.fn()}
-                selectedEvent={events[7]}
-                selectedEntityConnectionInfo={null}
                 getInfoBubbleContent={getInfoBubbleContent}
+                onEventSelection={jest.fn()}
+                selectedEntityConnectionInfo={null}
+                selectedEvent={events[7]}
+                selectionDisabled
+                showRecentFirst={false}
             />,
             { serverContext: { user: TEST_USER_APP_ADMIN } }
         );

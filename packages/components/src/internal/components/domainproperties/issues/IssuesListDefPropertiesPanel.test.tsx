@@ -46,11 +46,11 @@ describe('IssuesListDefPropertiesPanel', () => {
             renderWithAppContext(
                 <IssuesListDefPropertiesPanelImpl
                     {...BASE_PROPS}
-                    model={IssuesListDefModel.create(getDomainDetailsJSON)}
                     controlledCollapse
-                    togglePanel={jest.fn()}
-                    panelStatus="TODO"
+                    model={IssuesListDefModel.create(getDomainDetailsJSON)}
                     onChange={jest.fn()}
+                    panelStatus="TODO"
+                    togglePanel={jest.fn()}
                 />
             );
         });

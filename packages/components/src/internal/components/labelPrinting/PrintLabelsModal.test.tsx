@@ -23,7 +23,7 @@ describe('PrintLabelsModal', () => {
     const TEST_SCHEMA = 'testSchema';
     const TEST_QUERY = 'testQuery';
 
-    const DEFAULT_PROPS = (): PrintModalProps & InjectedQueryModels => {
+    const DEFAULT_PROPS = (): InjectedQueryModels & PrintModalProps => {
         return {
             defaultLabel: undefined,
             api: getTestAPIWrapper(),
@@ -63,7 +63,7 @@ describe('PrintLabelsModal', () => {
 
     test('single sample with selection', async () => {
         await act(async () => {
-            renderWithAppContext(<PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1']} defaultLabel={0} />);
+            renderWithAppContext(<PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1']} />);
         });
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 1 Sample with BarTender');
@@ -77,7 +77,7 @@ describe('PrintLabelsModal', () => {
     test('single sample without selection', async () => {
         await act(async () => {
             renderWithAppContext(
-                <PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1']} showSelection={false} defaultLabel={0} />
+                <PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1']} showSelection={false} />
             );
         });
 
@@ -92,7 +92,7 @@ describe('PrintLabelsModal', () => {
     test('multiple labels', async () => {
         await act(async () => {
             renderWithAppContext(
-                <PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1', '2', '3']} defaultLabel={0} />
+                <PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1', '2', '3']} />
             );
         });
 

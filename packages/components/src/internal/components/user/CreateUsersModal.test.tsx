@@ -33,7 +33,7 @@ describe('CreateUsersModal', () => {
     });
 
     test('with roleOptions', () => {
-        const component = <CreateUsersModal roleOptions={ROLE_OPTIONS} onCancel={jest.fn()} onComplete={jest.fn()} />;
+        const component = <CreateUsersModal onCancel={jest.fn()} onComplete={jest.fn()} roleOptions={ROLE_OPTIONS} />;
 
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
@@ -50,9 +50,9 @@ describe('CreateUsersModal', () => {
     test('with userLimitSettings', () => {
         const component = (
             <CreateUsersModal
-                userLimitSettings={{ userLimit: true, remainingUsers: 2 }}
                 onCancel={jest.fn()}
                 onComplete={jest.fn()}
+                userLimitSettings={{ userLimit: true, remainingUsers: 2 }}
             />
         );
 

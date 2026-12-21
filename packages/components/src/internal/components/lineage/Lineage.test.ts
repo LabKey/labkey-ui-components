@@ -15,7 +15,7 @@ import {
 
 import { LoadingState } from '../../../public/LoadingState';
 
-import { LineageFilter, LINEAGE_GROUPING_GENERATIONS } from './types';
+import { LINEAGE_GROUPING_GENERATIONS, LineageFilter } from './types';
 import { generate, Lineage, LineageResult, VisGraphCombinedNode } from './models';
 
 describe('Lineage Graph', () => {

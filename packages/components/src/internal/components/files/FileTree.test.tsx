@@ -10,7 +10,7 @@ import { waitFor } from '@testing-library/dom';
 
 import { userEvent } from '@testing-library/user-event';
 
-import { FileTree, EMPTY_FILE_NAME, LOADING_FILE_NAME } from './FileTree';
+import { EMPTY_FILE_NAME, FileTree, LOADING_FILE_NAME } from './FileTree';
 import { fetchFileTestTree } from './FileTreeTest';
 import { FileNodeIcon, Header } from './FileTreeHeader';
 
@@ -94,7 +94,7 @@ describe('FileNodeIcon', () => {
     });
 
     test('useFileIconCls and iconFontCls', () => {
-        render(<FileNodeIcon {...DEFAULT_PROPS} useFileIconCls node={{ data: { iconFontCls: 'test-cls' } }} />);
+        render(<FileNodeIcon {...DEFAULT_PROPS} node={{ data: { iconFontCls: 'test-cls' } }} useFileIconCls />);
         expect(document.querySelectorAll('i')).toHaveLength(1);
         expect(document.querySelectorAll('.fa')).toHaveLength(0);
         expect(document.querySelector('i').getAttribute('class')).toBe('test-cls filetree-folder-icon');
@@ -167,8 +167,8 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
-                node={{ id: 'test-id', active: true, children: undefined, name: 'test name' }}
                 allowMultiSelect
+                node={{ id: 'test-id', active: true, children: undefined, name: 'test name' }}
             />
         );
         validate();
@@ -192,6 +192,7 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
+                customStyles={{ header: { title: customTitle } }}
                 node={{
                     id: 'test-id',
                     active: false,
@@ -200,7 +201,6 @@ describe('Header', () => {
                     selected: false,
                 }}
                 style={{ base: {}, title }}
-                customStyles={{ header: { title: customTitle } }}
             />
         );
         validate();
@@ -213,6 +213,7 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
+                customStyles={{ header: { title: customTitle } }}
                 node={{
                     id: 'test-id',
                     active: false,
@@ -221,7 +222,6 @@ describe('Header', () => {
                     selected: true,
                     style: { base: {}, title },
                 }}
-                customStyles={{ header: { title: customTitle } }}
             />
         );
         validate();

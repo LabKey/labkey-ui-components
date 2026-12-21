@@ -37,19 +37,19 @@ describe('<ReportList />', () => {
     });
 
     test('Render with no data', () => {
-        const { container } = render(<ReportList loading={false} reports={[]} onReportClicked={noop} />);
+        const { container } = render(<ReportList loading={false} onReportClicked={noop} reports={[]} />);
         expect(container.querySelectorAll('.fa-spinner')).toHaveLength(0);
         expect(container.querySelector(messageSelector)).toHaveTextContent('No reports');
     });
 
     test('Render loading', () => {
-        const { container } = render(<ReportList loading reports={[]} onReportClicked={noop} />);
+        const { container } = render(<ReportList loading onReportClicked={noop} reports={[]} />);
         expect(container.querySelectorAll('.fa-spinner')).toHaveLength(1);
     });
 
     test('Render with data', () => {
         const reports = flattenBrowseDataTreeResponse(exampleData, urlMapper);
-        const { container } = render(<ReportList loading={false} reports={reports} onReportClicked={noop} />);
+        const { container } = render(<ReportList loading={false} onReportClicked={noop} reports={reports} />);
         expect(container.querySelectorAll('.fa-spinner')).toHaveLength(0);
         expect(container.querySelectorAll('.report-list-item')).toHaveLength(reports.length);
     });
@@ -58,7 +58,7 @@ describe('<ReportList />', () => {
         const reports = flattenBrowseDataTreeResponse(exampleData, urlMapper).slice(0, 1);
         const onReportClicked = jest.fn();
         const { container } = render(
-            <ReportList loading={false} reports={reports} onReportClicked={onReportClicked} />
+            <ReportList loading={false} onReportClicked={onReportClicked} reports={reports} />
         );
         fireEvent.click(container.querySelector('.report-list-item'));
         expect(onReportClicked).toHaveBeenCalledTimes(1);
@@ -69,7 +69,7 @@ describe('<ReportListItem />', () => {
     test('ReportListItem renders', () => {
         const report = flattenBrowseDataTreeResponse(exampleData, urlMapper)[1];
         const onClick = jest.fn();
-        const { container } = render(<ReportListItem report={report} onClick={onClick} />);
+        const { container } = render(<ReportListItem onClick={onClick} report={report} />);
         expect(container.querySelectorAll(createdBySelector)).toHaveLength(1);
         expect(container).toHaveTextContent(report.createdBy);
         expect(container).toHaveTextContent(report.name);
@@ -83,14 +83,14 @@ describe('<ReportListItem />', () => {
         const reports = flattenBrowseDataTreeResponse(exampleData, urlMapper);
         const report = reports[1];
         report.createdBy = undefined;
-        const { container } = render(<ReportListItem report={report} onClick={noop} />);
+        const { container } = render(<ReportListItem onClick={noop} report={report} />);
         expect(container.querySelectorAll(createdBySelector)).toHaveLength(0);
     });
 
     test('ReportListItem calls onClick when clicked', () => {
         const report = flattenBrowseDataTreeResponse(exampleData, urlMapper)[0];
         const onClick = jest.fn();
-        const { container } = render(<ReportListItem report={report} onClick={onClick} />);
+        const { container } = render(<ReportListItem onClick={onClick} report={report} />);
         fireEvent.click(container.querySelector('.report-list-item'));
         expect(onClick).toHaveBeenCalledTimes(1);
         // Test that we pass the report to onClick. If this test fails that means we'll need to fix any callbacks that
@@ -106,7 +106,7 @@ describe('<ReportItemModal />', () => {
         const onClose = jest.fn();
 
         // Act
-        render(<ReportItemModal report={report} onClose={onClose} />);
+        render(<ReportItemModal onClose={onClose} report={report} />);
 
         // Assert
         // Verify modal displays properly (Modal uses a portal, so use document.querySelector)

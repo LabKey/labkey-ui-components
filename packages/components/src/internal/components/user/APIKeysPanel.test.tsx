@@ -41,7 +41,7 @@ beforeAll(() => {
 describe('KeyGenerator', () => {
     test('text display', () => {
         const { container } = renderWithAppContext(
-            <KeyGenerator type="apikey" afterCreate={jest.fn()} noun="Goodwill" />
+            <KeyGenerator afterCreate={jest.fn()} noun="Goodwill" type="apikey" />
         );
         const buttons = container.querySelectorAll('button');
         expect(buttons).toHaveLength(1);
@@ -54,7 +54,7 @@ describe('KeyGeneratorModal', () => {
         const keyValue = 'session_key';
         const apiKeyFn = jest.fn().mockResolvedValue(keyValue);
         renderWithAppContext(
-            <KeyGeneratorModal type="session" afterCreate={jest.fn()} noun="Session" onClose={jest.fn()} />,
+            <KeyGeneratorModal afterCreate={jest.fn()} noun="Session" onClose={jest.fn()} type="session" />,
             {
                 appContext: {
                     api: {
@@ -74,7 +74,7 @@ describe('KeyGeneratorModal', () => {
     test('apiKey shows description', async () => {
         const apiKeyFn = jest.fn();
         renderWithAppContext(
-            <KeyGeneratorModal type="apikey" afterCreate={jest.fn()} noun="Session" onClose={jest.fn()} />,
+            <KeyGeneratorModal afterCreate={jest.fn()} noun="Session" onClose={jest.fn()} type="apikey" />,
             {
                 appContext: {
                     api: {
@@ -144,8 +144,8 @@ describe('APIKeysPanel', () => {
     function validate(
         isAdmin: boolean,
         apiKeysEnabled: boolean,
-        isImpersonating: boolean = false,
-        sessionKeysEnabled: boolean = false
+        isImpersonating = false,
+        sessionKeysEnabled = false
     ): void {
         const adminMsg = document.querySelector('#admin-msg');
         if (isAdmin) {

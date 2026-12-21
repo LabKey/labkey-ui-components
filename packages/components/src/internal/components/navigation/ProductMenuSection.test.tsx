@@ -83,7 +83,6 @@ describe('ProductMenuSection', () => {
         },
     ]);
 
-
     test('empty section no text', () => {
         const section = MenuSectionModel.create({
             label: 'Sample Sets',
@@ -93,14 +92,14 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct/images/samples.svg',
                     })
                 }
-            />,
+                containerPath="/test/path"
+                section={section}
+            />
         );
 
         expect(document.querySelectorAll('li')).toHaveLength(2); // header and hr
@@ -183,8 +182,6 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct/images/samples.svg',
@@ -192,6 +189,8 @@ describe('ProductMenuSection', () => {
                         headerText: 'Custom Sample Sets',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
@@ -210,13 +209,13 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct3Columns/images/samples.svg',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
         expect(document.querySelectorAll('ul')).toHaveLength(2);
@@ -241,7 +240,7 @@ describe('ProductMenuSection', () => {
         });
 
         renderWithAppContext(
-            <ProductMenuSection section={section} containerPath="/test/path" config={sectionConfig} />
+            <ProductMenuSection config={sectionConfig} containerPath="/test/path" section={section} />
         );
 
         expect(document.querySelectorAll('ul')).toHaveLength(2);
@@ -263,13 +262,13 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         showActiveJobIcon: false,
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
@@ -285,13 +284,13 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         activeJobIconCls: 'job-running-icon',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
@@ -308,8 +307,6 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/DefaultTestContainer"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         emptyText: 'Testing empty',
@@ -317,6 +314,8 @@ describe('ProductMenuSection', () => {
                         emptyURLText: 'Create it',
                     })
                 }
+                containerPath="/DefaultTestContainer"
+                section={section}
             />
         );
 
@@ -338,13 +337,13 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/sub"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         useOriginalURL: true,
                     })
                 }
+                containerPath="/test/sub"
+                section={section}
             />
         );
 

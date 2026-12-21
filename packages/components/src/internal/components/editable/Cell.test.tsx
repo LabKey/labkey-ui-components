@@ -81,10 +81,10 @@ describe('Cell', () => {
                 {...defaultProps()}
                 col={queryColumn}
                 colIdx={2}
+                focused
                 placeholder="placeholder text"
                 rowIdx={3}
                 selected
-                focused
             />
         );
         expect(document.querySelectorAll('div.cellular-display')).toHaveLength(0);
@@ -252,7 +252,7 @@ describe('Cell', () => {
                 raw: '2022-08-05 00:00:00.000',
             },
         ]);
-        render(<Cell {...defaultProps()} col={dateCol} values={values} focused selected />);
+        render(<Cell {...defaultProps()} col={dateCol} focused selected values={values} />);
         await waitForDatePicker();
         expectDate(true, '2022-08-05 00:00');
     });
@@ -264,7 +264,7 @@ describe('Cell', () => {
                 raw: '13:14:00',
             },
         ]);
-        render(<Cell {...defaultProps()} col={timeCol} values={values} focused selected />);
+        render(<Cell {...defaultProps()} col={timeCol} focused selected values={values} />);
         await waitForDatePicker();
         expectDate(true, '');
     });

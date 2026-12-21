@@ -78,8 +78,8 @@ describe('ThreadBlock', () => {
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 onToggleResponses={onToggleResponses}
-                thread={THREAD_WITH_RESPONSE}
                 showResponses
+                thread={THREAD_WITH_RESPONSE}
                 user={COMMENTER}
             />,
             { serverContext: { user: COMMENTER } }

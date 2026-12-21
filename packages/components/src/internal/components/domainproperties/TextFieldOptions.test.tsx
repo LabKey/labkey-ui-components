@@ -71,49 +71,36 @@ describe('TextFieldOptions', () => {
 
     test('Scannable Option field not shown - showScannableOption false, appPropertiesOnly false', () => {
         renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={false} appPropertiesOnly={false} />
+            <TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly={false} showScannableOption={false} />
         );
         expect(document.querySelectorAll(SCANNABLE_OPTION_SELECTOR)).toHaveLength(0);
     });
 
     test('Scannable Option field not shown - showScannableOption true, appPropertiesOnly false', () => {
-        renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption appPropertiesOnly={false} />
-        );
+        renderWithAppContext(<TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly={false} showScannableOption />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_SELECTOR)).toHaveLength(0);
     });
 
     test('Scannable Option field not shown - showScannableOption false, appPropertiesOnly true', () => {
-        renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={false} appPropertiesOnly />
-        );
+        renderWithAppContext(<TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly showScannableOption={false} />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_SELECTOR)).toHaveLength(0);
     });
 
     test('Scannable Option field shown and default false', () => {
-        renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly showScannableOption />
-        );
+        renderWithAppContext(<TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly showScannableOption />);
         const scannable = document.querySelector(SCANNABLE_OPTION_SELECTOR);
         expect(scannable).toBeInTheDocument();
         expect(scannable).not.toBeChecked();
     });
 
     test('Scannable Option value - scannable true', () => {
-        renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption appPropertiesOnly scannable />
-        );
+        renderWithAppContext(<TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly scannable showScannableOption />);
         expect(document.querySelector(SCANNABLE_OPTION_SELECTOR)).toBeChecked();
     });
 
     test('Scannable Option value - scannable false', () => {
         renderWithAppContext(
-            <TextFieldOptions
-                {...DEFAULT_PROPS}
-                showScannableOption
-                appPropertiesOnly
-                scannable={false}
-            />
+            <TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly scannable={false} showScannableOption />
         );
         expect(document.querySelector(SCANNABLE_OPTION_SELECTOR)).not.toBeChecked();
     });

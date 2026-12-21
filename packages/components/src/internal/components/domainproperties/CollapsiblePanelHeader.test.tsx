@@ -11,13 +11,13 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('default properties', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
                 collapsed
                 collapsible
                 controlledCollapse
-                panelStatus="NONE"
+                id="test-id"
                 isValid
+                panelStatus="NONE"
+                title="Test Title"
                 togglePanel={jest.fn()}
             />
         );
@@ -29,16 +29,16 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('custom properties', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
                 collapsed
                 collapsible
                 controlledCollapse
-                isValid
-                togglePanel={jest.fn()}
-                titlePrefix="Test Prefix"
                 headerDetails="N Fields"
+                id="test-id"
+                isValid
                 panelStatus="COMPLETE"
+                title="Test Title"
+                titlePrefix="Test Prefix"
+                togglePanel={jest.fn()}
             />
         );
 
@@ -49,15 +49,15 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('not controlledCollapse', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
-                isValid
-                togglePanel={jest.fn()}
                 collapsed
                 collapsible={false}
                 controlledCollapse={false}
                 headerDetails="N Fields"
+                id="test-id"
+                isValid
                 panelStatus="COMPLETE"
+                title="Test Title"
+                togglePanel={jest.fn()}
             />
         );
 
@@ -68,14 +68,14 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('not collapsible', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
-                panelStatus="NONE"
-                isValid
-                togglePanel={jest.fn()}
                 collapsed={false}
                 collapsible={false}
                 controlledCollapse={false}
+                id="test-id"
+                isValid
+                panelStatus="NONE"
+                title="Test Title"
+                togglePanel={jest.fn()}
             />
         );
 
@@ -86,15 +86,15 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('invalid, iconHelpMsg, and expanded', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
                 collapsed={false}
                 collapsible
                 controlledCollapse
-                togglePanel={jest.fn()}
+                iconHelpMsg="Test icon help message"
+                id="test-id"
                 isValid
                 panelStatus="INPROGRESS"
-                iconHelpMsg="Test icon help message"
+                title="Test Title"
+                togglePanel={jest.fn()}
             />
         );
 
@@ -105,15 +105,15 @@ describe('<CollapsiblePanelHeader/>', () => {
     test('panelStatus TODO and help tip', () => {
         const component = (
             <CollapsiblePanelHeader
-                id="test-id"
-                title="Test Title"
                 collapsed
                 collapsible
                 controlledCollapse
+                id="test-id"
                 isValid
-                togglePanel={jest.fn()}
                 panelStatus="TODO"
+                title="Test Title"
                 todoIconHelpMsg="Some other TODO message goes here."
+                togglePanel={jest.fn()}
             >
                 <div>Test help tip message</div>
             </CollapsiblePanelHeader>

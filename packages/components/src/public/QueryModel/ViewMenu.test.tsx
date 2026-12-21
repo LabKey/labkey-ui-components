@@ -158,9 +158,9 @@ describe('ViewMenu', () => {
                 allowViewCustomization={false}
                 hideEmptyViewMenu
                 model={model}
-                onViewSelect={onViewSelect}
-                onSaveView={jest.fn()}
                 onManageViews={jest.fn()}
+                onSaveView={jest.fn()}
+                onViewSelect={onViewSelect}
             />
         );
         const items = container.querySelectorAll('.lk-menu-item');

@@ -20,7 +20,7 @@ jest.mock('./actions', () => ({
 
 describe('ChangePasswordModal', () => {
     test('default props', async () => {
-        render(<ChangePasswordModal user={TEST_USER_READER} onSuccess={jest.fn()} onHide={jest.fn()} />);
+        render(<ChangePasswordModal onHide={jest.fn()} onSuccess={jest.fn()} user={TEST_USER_READER} />);
         await waitFor(() => {
             expect(document.querySelector('.modal-dialog')).toBeVisible();
         });

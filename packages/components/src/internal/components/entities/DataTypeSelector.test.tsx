@@ -17,8 +17,8 @@ import { AssayRunDataType, DataClassDataType, SampleTypeDataType } from './const
 import {
     DataTypeSelector,
     DataTypeSelectorProps,
-    getUncheckedEntityWarning,
     filterDataTypeHiddenEntity,
+    getUncheckedEntityWarning,
 } from './DataTypeSelector';
 import { DataTypeEntity } from './models';
 
@@ -340,8 +340,8 @@ describe('DataTypeSelector', () => {
         renderWithAppContext(
             <DataTypeSelector
                 {...defaultProps()}
-                allDataTypes={allDataTypes}
                 allDataCounts={allDataCounts}
+                allDataTypes={allDataTypes}
                 dataTypeLabel="storage"
             />,
             defaultContext()

@@ -24,7 +24,7 @@ const newDatasetModel = DatasetModel.create(NEW_DATASET_MODEL_WITHOUT_DATASPACE,
 describe('Dataset Advanced Settings', () => {
     test('button render', async () => {
         render(
-            <AdvancedSettings title="Advanced Settings" model={newDatasetModel} applyAdvancedProperties={jest.fn()} />
+            <AdvancedSettings applyAdvancedProperties={jest.fn()} model={newDatasetModel} title="Advanced Settings" />
         );
 
         await waitFor(() => {
@@ -36,15 +36,15 @@ describe('Dataset Advanced Settings', () => {
     test('DatasetSettingsInput', async () => {
         render(
             <DatasetSettingsInput
-                required
-                name="name"
-                label="Name"
-                value={name}
-                helpTip="Help tip"
-                placeholder="Enter a name for this dataset"
                 disabled={false}
+                helpTip="Help tip"
+                label="Name"
+                name="name"
                 onValueChange={jest.fn()}
+                placeholder="Enter a name for this dataset"
+                required
                 showInAdvancedSettings={false}
+                value={name}
             />
         );
 
@@ -59,12 +59,12 @@ describe('Dataset Advanced Settings', () => {
     test('DatasetSettingsSelect', async () => {
         render(
             <DatasetSettingsSelect
-                name="visitDateColumn"
-                label="Visit Date Column"
                 helpTip={<>Help tip</>}
-                selectOptions={[{ label: 'A', value: 1 }]}
-                selectedValue={1}
+                label="Visit Date Column"
+                name="visitDateColumn"
                 onSelectChange={jest.fn()}
+                selectedValue={1}
+                selectOptions={[{ label: 'A', value: 1 }]}
             />
         );
 

@@ -116,10 +116,10 @@ describe('SampleStatusInput', () => {
     });
 
     test('change to consumed status, editor', async () => {
-        renderWithAppContext(
-            <SampleStatusInput {...DEFAULT_PROPS} formsy={false} allowDisable />,
-            { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_EDITOR } }
-        );
+        renderWithAppContext(<SampleStatusInput {...DEFAULT_PROPS} allowDisable formsy={false} />, {
+            appContext: COMMENTS_NOT_REQUIRED,
+            serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_EDITOR },
+        });
         await waitFor(() => {
             expect(document.querySelectorAll('option')).toHaveLength(3);
         });
@@ -128,10 +128,10 @@ describe('SampleStatusInput', () => {
     });
 
     test('change to consumed status, storage editor, allow disable (bulk edit)', async () => {
-        renderWithAppContext(
-            <SampleStatusInput {...DEFAULT_PROPS} formsy={false} allowDisable />,
-            { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR } }
-        );
+        renderWithAppContext(<SampleStatusInput {...DEFAULT_PROPS} allowDisable formsy={false} />, {
+            appContext: COMMENTS_NOT_REQUIRED,
+            serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR },
+        });
         await waitFor(() => {
             expect(document.querySelectorAll('option')).toHaveLength(3);
         });
@@ -141,10 +141,10 @@ describe('SampleStatusInput', () => {
     });
 
     test('change to consumed status, storage editor, no allowDisable', async () => {
-        renderWithAppContext(
-            <SampleStatusInput {...DEFAULT_PROPS} formsy={false} />,
-            { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR } }
-        );
+        renderWithAppContext(<SampleStatusInput {...DEFAULT_PROPS} formsy={false} />, {
+            appContext: COMMENTS_NOT_REQUIRED,
+            serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR },
+        });
         await waitFor(() => {
             expect(document.querySelectorAll('option')).toHaveLength(3);
         });
@@ -154,10 +154,9 @@ describe('SampleStatusInput', () => {
     });
 
     test('change to not consumed, storage editor', async () => {
-        renderWithAppContext(
-            <SampleStatusInput {...DEFAULT_PROPS} formsy={false} />,
-            { serverContext: { user: TEST_USER_STORAGE_EDITOR } }
-        );
+        renderWithAppContext(<SampleStatusInput {...DEFAULT_PROPS} formsy={false} />, {
+            serverContext: { user: TEST_USER_STORAGE_EDITOR },
+        });
         await waitFor(() => {
             expect(document.querySelectorAll('option')).toHaveLength(3);
         });

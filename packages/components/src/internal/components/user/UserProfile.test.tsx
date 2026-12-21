@@ -30,10 +30,10 @@ describe('UserProfile', () => {
         render(
             <UserProfile
                 api={API}
-                user={TEST_USER_READER}
-                userProperties={{}}
                 onSuccess={jest.fn()}
                 setIsDirty={jest.fn()}
+                user={TEST_USER_READER}
+                userProperties={{}}
             />
         );
 

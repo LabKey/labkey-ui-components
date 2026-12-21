@@ -431,7 +431,7 @@ describe('getValidatedEditableGridValue', () => {
 
         const invalidArray = [{ display: 'alpha' }, { display: 'alpha' }];
         expect(getValidatedEditableGridValue(invalidArray, multiChoiceCol)).toStrictEqual({
-            message: { message: "Duplicate values not allowed: alpha." },
+            message: { message: 'Duplicate values not allowed: alpha.' },
             value: invalidArray,
         });
     });

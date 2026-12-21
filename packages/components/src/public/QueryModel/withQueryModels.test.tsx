@@ -22,7 +22,14 @@ import aminoAcidsQuery from '../../test/data/assayAminoAcidsData-getQuery.json';
 
 import { DEFAULT_MAX_ROWS, QueryModel } from './QueryModel';
 import { QueryModelLoader, RowsResponse } from './QueryModelLoader';
-import { Actions, ChangeType, InjectedQueryModels, QueryModelMap, RequestManager, withQueryModels } from './withQueryModels';
+import {
+    Actions,
+    ChangeType,
+    InjectedQueryModels,
+    QueryModelMap,
+    RequestManager,
+    withQueryModels,
+} from './withQueryModels';
 
 jest.mock('../../internal/query/selectRows', () => ({
     selectRows: jest.fn(),

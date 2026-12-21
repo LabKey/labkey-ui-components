@@ -114,13 +114,22 @@ describe('CodeEditor', () => {
         expect(container.querySelector('[class*="tok-"]')).not.toBeNull();
     });
 
-    test('getCodeEditorMode', () => {
-        expect(getCodeEditorMode('build.gradle')).toBe('groovy');
-        expect(getCodeEditorMode('page.jsp')).toBe('html');
-        expect(getCodeEditorMode('Example.R')).toBe('r');
-        expect(getCodeEditorMode('script.pl')).toBe('perl');
-        expect(getCodeEditorMode('java')).toBe('java');
-        expect(getCodeEditorMode('notes.txt')).toBeUndefined();
+    test.each([
+        ['build.gradle', 'groovy'],
+        ['index.html', 'html'],
+        ['page.jsp', 'html'],
+        ['Example.java', 'java'],
+        ['java', 'java'],
+        ['script.js', 'javascript'],
+        ['config.json', 'json'],
+        ['script.pl', 'perl'],
+        ['Example.R', 'r'],
+        ['query.sql', 'sql'],
+        ['module.xml', 'xml'],
+        ['notes.txt', undefined],
+        ['image.png', undefined],
+    ])('getCodeEditorMode(%s)', (fileName, mode) => {
+        expect(getCodeEditorMode(fileName)).toBe(mode);
     });
 
     test('renders plain text without a mode', () => {

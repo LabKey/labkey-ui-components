@@ -21,7 +21,7 @@ import { r } from '@codemirror/legacy-modes/mode/r';
 export type CodeEditorMode = 'groovy' | 'html' | 'java' | 'javascript' | 'json' | 'perl' | 'r' | 'sql' | 'xml';
 
 /** The mode for a file name or bare extension, or undefined when the file type has no highlighting. */
-export function getCodeEditorMode(fileName: string): CodeEditorMode {
+export function getCodeEditorMode(fileName: string): CodeEditorMode | undefined {
     switch (fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase()) {
         case 'gradle':
             return 'groovy';

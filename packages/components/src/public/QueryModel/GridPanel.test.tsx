@@ -348,7 +348,7 @@ describe('GridPanel', () => {
         paginationButtons = document.querySelectorAll(PAGINATION_SELECTOR + ' button');
         expect(paginationButtons[0].classList.contains(DISABLED_BUTTON_CLASS)).toEqual(true);
         expect(paginationButtons[paginationButtons.length - 1].classList.contains(DISABLED_BUTTON_CLASS)).toEqual(true);
-        expect(document.querySelector(GRID_INFO_SELECTOR).textContent).toContain('Loading data...');
+        expect(document.querySelector(GRID_INFO_SELECTOR)).toHaveTextContent('Loading data...');
 
         // Should render TestButtons component in the left part of the grid bar.
         rerender(<GridPanel actions={actions} ButtonsComponent={TestButtons} model={model} />);
@@ -477,28 +477,28 @@ describe('GridPanel', () => {
         model = model.mutate({ filterArray: [nameFilter] });
         rerender(<GridPanel actions={actions} model={model} />);
         filterStatus = document.querySelector(FILTER_STATUS_SELECTOR);
-        expect(filterStatus.textContent).toContain('Name = DMXP');
+        expect(filterStatus).toHaveTextContent('Name = DMXP');
 
         // Change filter
         model = model.mutate({ filterArray: [expirFilter] });
         rerender(<GridPanel actions={actions} model={model} />);
         filterStatus = document.querySelector(FILTER_STATUS_SELECTOR);
-        expect(filterStatus.textContent).not.toContain('Name = DMXP');
-        expect(filterStatus.textContent).toContain('Expiration Time = 1');
+        expect(filterStatus).not.toHaveTextContent('Name = DMXP');
+        expect(filterStatus).toHaveTextContent('Expiration Time = 1');
 
         // Change view
         model = model.mutate({ schemaQuery: noMixturesSQ });
         rerender(<GridPanel actions={actions} model={model} />);
         filterStatus = document.querySelector(FILTER_STATUS_SELECTOR);
-        expect(filterStatus.textContent).toContain('Expiration Time = 1');
+        expect(filterStatus).toHaveTextContent('Expiration Time = 1');
         // View change itself doesn't clear filters unless model logic dictates it
 
         // Add search
         model = model.mutate({ filterArray: [expirFilter, search] });
         rerender(<GridPanel actions={actions} model={model} />);
         filterStatus = document.querySelector(FILTER_STATUS_SELECTOR);
-        expect(filterStatus.textContent).toContain('Expiration Time = 1');
-        expect(filterStatus.textContent).toContain('foobar');
+        expect(filterStatus).toHaveTextContent('Expiration Time = 1');
+        expect(filterStatus).toHaveTextContent('foobar');
 
         // Clear all
         model = model.mutate({ sorts: [], filterArray: [], schemaQuery: SCHEMA_QUERY });
@@ -531,7 +531,7 @@ describe('GridPanel', () => {
         rerender(<GridPanel actions={actions} model={model} />);
 
         const filterTags = document.querySelectorAll(FILTER_STATUS_VALUE);
-        expect(filterTags.length).toBe(3);
+        expect(filterTags).toHaveLength(3);
         expect(filterTags[0]).toHaveTextContent('Expiration Time = 1');
         expect(filterTags[0].classList).toContain('is-readonly');
         expect(filterTags[1]).toHaveTextContent('Expiration Time = 2');

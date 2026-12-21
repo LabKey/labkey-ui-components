@@ -22,7 +22,7 @@ describe('SpecialtyAssayPanel', () => {
         // verify the options for the select
         expect(document.querySelector('select')).toHaveTextContent('Other One');
         const options = document.querySelectorAll('option');
-        expect(options.length).toBe(2);
+        expect(options).toHaveLength(2);
         expect(options[0]).toHaveTextContent('Other One');
         expect(options[1]).toHaveTextContent('Other Two');
 

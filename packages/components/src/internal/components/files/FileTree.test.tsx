@@ -20,16 +20,16 @@ describe('FileTree', () => {
         render(component);
 
         await waitFor(() => {
-            expect(document.querySelectorAll('.filetree-checkbox-container').length).toBe(1);
+            expect(document.querySelectorAll('.filetree-checkbox-container')).toHaveLength(1);
         });
 
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(1);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(1);
         await userEvent.click(document.querySelector('.filetree-resource-row'));
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(5);
-        expect(document.querySelectorAll('.filetree-folder-icon').length).toBe(5);
-        expect(document.querySelectorAll('input[type = checkbox]').length).toBe(5);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(5);
+        expect(document.querySelectorAll('.filetree-folder-icon')).toHaveLength(5);
+        expect(document.querySelectorAll('input[type = checkbox]')).toHaveLength(5);
         const dirNames = document.querySelectorAll('.filetree-directory-name');
-        expect(dirNames.length).toBe(5);
+        expect(dirNames).toHaveLength(5);
         expect(dirNames[0].textContent).toBe('root');
         expect(dirNames[1].textContent).toBe('parent1');
         expect(dirNames[2].textContent).toBe('loading parent');
@@ -44,16 +44,16 @@ describe('FileTree', () => {
         render(component);
 
         await waitFor(() => {
-            expect(document.querySelectorAll('.filetree-checkbox-container').length).toBe(1);
+            expect(document.querySelectorAll('.filetree-checkbox-container')).toHaveLength(1);
         });
 
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(1);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(1);
         await userEvent.click(document.querySelector('.filetree-resource-row'));
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(5);
-        expect(document.querySelectorAll('.filetree-folder-icon').length).toBe(5);
-        expect(document.querySelectorAll('input[type = checkbox]').length).toBe(0);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(5);
+        expect(document.querySelectorAll('.filetree-folder-icon')).toHaveLength(5);
+        expect(document.querySelectorAll('input[type = checkbox]')).toHaveLength(0);
         const dirNames = document.querySelectorAll('.filetree-directory-name');
-        expect(dirNames.length).toBe(5);
+        expect(dirNames).toHaveLength(5);
         expect(dirNames[0].textContent).toBe('root');
         expect(dirNames[1].textContent).toBe('parent1');
         expect(dirNames[2].textContent).toBe('loading parent');
@@ -76,7 +76,7 @@ describe('FileNodeIcon', () => {
     });
 
     test('isDirectory', () => {
-        render(<FileNodeIcon {...DEFAULT_PROPS} isDirectory={true} />);
+        render(<FileNodeIcon {...DEFAULT_PROPS} isDirectory />);
         expect(document.querySelectorAll('i')).toHaveLength(0);
         expect(document.querySelectorAll('.fa-folder')).toHaveLength(1);
     });
@@ -177,12 +177,12 @@ describe('Header', () => {
     });
 
     test('empty node', () => {
-        render(<Header {...DEFAULT_PROPS} isEmpty={true} node={{ id: 'test|' + EMPTY_FILE_NAME }} />);
+        render(<Header {...DEFAULT_PROPS} isEmpty node={{ id: 'test|' + EMPTY_FILE_NAME }} />);
         validate(true);
     });
 
     test('loading node', () => {
-        render(<Header {...DEFAULT_PROPS} isLoading={true} node={{ id: 'test|' + LOADING_FILE_NAME }} />);
+        render(<Header {...DEFAULT_PROPS} isLoading node={{ id: 'test|' + LOADING_FILE_NAME }} />);
         validate(true, true);
     });
 

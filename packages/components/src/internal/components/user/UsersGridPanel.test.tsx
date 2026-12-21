@@ -200,7 +200,7 @@ describe('UsersGridPanel', () => {
         const buttons = document.querySelectorAll('.grid-panel__button-bar-left button');
         expect(buttons).toHaveLength(4);
         expect(buttons[0].textContent).toBe('Create');
-        expect(buttons[0].hasAttribute('disabled')).toBe(true);
+        expect(buttons[0]).toBeDisabled();
 
         const menuItems = document.querySelectorAll('.lk-menu-item');
         expect(menuItems).toHaveLength(13);
@@ -222,7 +222,7 @@ describe('UsersGridPanel', () => {
         const buttons = document.querySelectorAll('.grid-panel__button-bar-left button');
         expect(buttons).toHaveLength(4);
         expect(buttons[0].textContent).toBe('Create');
-        expect(buttons[0].hasAttribute('disabled')).toBe(false);
+        expect(buttons[0]).not.toBeDisabled();
 
         const menuItems = document.querySelectorAll('.lk-menu-item');
         expect(menuItems).toHaveLength(13);
@@ -240,7 +240,7 @@ describe('UsersGridPanel', () => {
         const buttons = document.querySelectorAll('.grid-panel__button-bar-left button');
         expect(buttons).toHaveLength(4);
         expect(buttons[0].textContent).toBe('Create');
-        expect(buttons[0].hasAttribute('disabled')).toBe(false);
+        expect(buttons[0]).not.toBeDisabled();
     });
 
     test('showDetailsPanel false', () => {

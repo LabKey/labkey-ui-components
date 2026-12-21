@@ -53,7 +53,7 @@ describe('DataClassPropertiesPanel', () => {
                     nameExpressionInfoUrl="https://www.labkey.org/Documentation"
                     nameExpressionPlaceholder="name expression placeholder test"
                     headerText="header text test"
-                    appPropertiesOnly={true}
+                    appPropertiesOnly
                     panelStatus="COMPLETE"
                 />
             );

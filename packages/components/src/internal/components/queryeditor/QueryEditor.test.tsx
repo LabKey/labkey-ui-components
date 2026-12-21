@@ -655,7 +655,7 @@ describe('QueryEditor chrome', () => {
         const { container } = renderEditor();
         await ready();
         const header = container.querySelector('.query-editor__header');
-        expect(header.textContent).toContain('Help');
+        expect(header).toHaveTextContent('Help');
 
         await userEvent.click(screen.getByRole('button', { name: /Help/ }));
 

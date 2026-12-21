@@ -35,7 +35,7 @@ describe('Dataset Properties Panel', () => {
                 <DatasetPropertiesPanel
                     initCollapsed={false}
                     model={DatasetModel.create(NEW_DATASET_MODEL_WITHOUT_DATASPACE)}
-                    controlledCollapse={true}
+                    controlledCollapse
                     panelStatus="COMPLETE"
                     validate={false}
                     studyProperties={studyProperties}
@@ -56,7 +56,7 @@ describe('Dataset Properties Panel', () => {
                 <DatasetPropertiesPanel
                     initCollapsed={false}
                     model={DatasetModel.create(null, getDatasetDesign)}
-                    controlledCollapse={true}
+                    controlledCollapse
                     panelStatus="COMPLETE"
                     validate={false}
                     studyProperties={studyProperties}

@@ -28,7 +28,7 @@ describe('Dataset Advanced Settings', () => {
         );
 
         await waitFor(() => {
-            expect(document.querySelectorAll('button').length).toBe(1);
+            expect(document.querySelectorAll('button')).toHaveLength(1);
             expect(document.querySelector('button').textContent).toBe('Advanced Settings');
         });
     });
@@ -36,7 +36,7 @@ describe('Dataset Advanced Settings', () => {
     test('DatasetSettingsInput', async () => {
         render(
             <DatasetSettingsInput
-                required={true}
+                required
                 name="name"
                 label="Name"
                 value={name}

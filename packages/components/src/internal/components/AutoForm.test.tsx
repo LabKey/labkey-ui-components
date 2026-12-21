@@ -14,7 +14,7 @@ describe('AutoForm', () => {
         const fieldEl = document.querySelectorAll('.auto-form-field')[index];
 
         const label = fieldEl.querySelectorAll('label')[0];
-        expect(label.textContent).toContain(field.label + (field.required ? '*' : ''));
+        expect(label).toHaveTextContent(field.label + (field.required ? '*' : ''));
 
         if (field.helpText) {
             // Can't assert text content of help icon at the moment, so just assert it exists.

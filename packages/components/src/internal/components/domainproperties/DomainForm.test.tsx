@@ -233,7 +233,7 @@ describe('DomainForm', () => {
         expect(document.querySelectorAll('.domain-field-delete-icon')).toHaveLength(10);
 
         expect(document.querySelectorAll('.domain-field-details')).toHaveLength(10);
-        expect(document.querySelectorAll('.domain-field-details')[0].textContent).toContain('');
+        expect(document.querySelectorAll('.domain-field-details')[0]).toHaveTextContent('');
     });
 
     test('domain form with updated fields', async () => {
@@ -281,7 +281,7 @@ describe('DomainForm', () => {
         expect(document.querySelectorAll('.domain-field-row')).toHaveLength(4);
         expect(document.querySelectorAll('.domain-field-delete-icon')).toHaveLength(3);
         expect(document.querySelectorAll('.domain-field-details')).toHaveLength(3);
-        expect(document.querySelectorAll('.domain-field-details')[0].textContent).toContain('Updated');
+        expect(document.querySelectorAll('.domain-field-details')[0]).toHaveTextContent('Updated');
     });
 
     test('domain form updated field, cleared details', async () => {
@@ -313,7 +313,7 @@ describe('DomainForm', () => {
         expect(document.querySelectorAll('.domain-field-row')).toHaveLength(2);
         expect(document.querySelectorAll('.domain-field-delete-icon')).toHaveLength(1);
         expect(document.querySelectorAll('.domain-field-details')).toHaveLength(1);
-        expect(document.querySelectorAll('.domain-field-details')[0].textContent).toContain('');
+        expect(document.querySelectorAll('.domain-field-details')[0]).toHaveTextContent('');
     });
 
     test('domain form initCollapsed', async () => {
@@ -588,7 +588,7 @@ describe('DomainForm', () => {
         });
 
         expect(document.getElementsByClassName('domain-form-manual-section').length).toEqual(1);
-        expect(document.querySelector('.file-form-formats').textContent).toContain('.json');
+        expect(document.querySelector('.file-form-formats')).toHaveTextContent('.json');
         expect(document.getElementsByClassName('domain-toolbar-export-btn').length).toEqual(0);
         expect(document.getElementsByClassName('domain-field-top-noBuffer').length).toEqual(0);
     });
@@ -627,7 +627,7 @@ describe('DomainForm', () => {
         expect(document.getElementsByClassName('domain-field-top-noBuffer').length).toEqual(1);
 
         const actionButtons = document.getElementsByClassName('container--action-button');
-        expect(actionButtons.length).toBe(4);
+        expect(actionButtons).toHaveLength(4);
         expect(actionButtons[2].getAttribute('disabled')).toBeNull(); // export button
     });
 
@@ -666,7 +666,7 @@ describe('DomainForm', () => {
         expect(document.getElementsByClassName('domain-field-top-noBuffer').length).toEqual(1);
 
         const actionButtons = document.getElementsByClassName('container--action-button');
-        expect(actionButtons.length).toBe(3);
+        expect(actionButtons).toHaveLength(3);
     });
 
     test('with summaryViewMode', async () => {
@@ -714,7 +714,7 @@ describe('DomainForm', () => {
             await userEvent.click(toggles[0]);
         });
 
-        expect(document.querySelector('.table-responsive').textContent).toContain('Is Primary Key');
+        expect(document.querySelector('.table-responsive')).toHaveTextContent('Is Primary Key');
     });
 
     test('with summaryViewMode isPrimaryKey column, IntList', async () => {
@@ -733,7 +733,7 @@ describe('DomainForm', () => {
             await userEvent.click(toggles[0]);
         });
 
-        expect(document.querySelector('.table-responsive').textContent).toContain('Is Primary Key');
+        expect(document.querySelector('.table-responsive')).toHaveTextContent('Is Primary Key');
     });
 
     test('with systemFields', async () => {

@@ -63,7 +63,7 @@ describe('ViewMenu', () => {
     test('Render', () => {
         // Renders nothing
         let model = makeTestQueryModel(SCHEMA_QUERY, QUERY_INFO_NO_VIEWS, {}, []);
-        let { container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu={true} model={model} />);
+        let { container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu model={model} />);
         expect(container.querySelectorAll('.lk-menu-item')).toHaveLength(0);
         unmount();
 
@@ -74,7 +74,7 @@ describe('ViewMenu', () => {
 
         // "No Extra Column" view shows up under "Shared Saved Views"
         model = makeTestQueryModel(SCHEMA_QUERY, QUERY_INFO_PUBLIC_VIEWS, {}, []);
-        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu={true} model={model} />));
+        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu model={model} />));
         expect(container.querySelector('.lk-dropdown-header').textContent).toBe('Shared Saved Views');
         let items = container.querySelectorAll('.lk-menu-item');
         expect(items).toHaveLength(3);
@@ -83,7 +83,7 @@ describe('ViewMenu', () => {
 
         // "No Extra Column" view shows up under "My Saved Views"
         model = makeTestQueryModel(SCHEMA_QUERY, QUERY_INFO_PRIVATE_VIEWS, {}, []);
-        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu={true} model={model} />));
+        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu model={model} />));
         expect(container.querySelector('.lk-dropdown-header').textContent).toBe('Your Saved Views');
         items = container.querySelectorAll('.lk-menu-item');
         expect(items[1].textContent.trim()).toBe('No Extra Column');
@@ -93,7 +93,7 @@ describe('ViewMenu', () => {
         model = model.mutate({
             schemaQuery: new SchemaQuery(SCHEMA_QUERY.schemaName, SCHEMA_QUERY.queryName, 'noExtraColumn'),
         });
-        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu={true} model={model} />));
+        ({ container, unmount } = render(<ViewMenu {...DEFAULT_PROPS} hideEmptyViewMenu model={model} />));
         expect(container.querySelector('.lk-dropdown-header').textContent).toBe('Your Saved Views');
         items = container.querySelectorAll('.lk-menu-item');
         expect(items[1].textContent.trim()).toBe('No Extra Column');
@@ -115,7 +115,7 @@ describe('ViewMenu', () => {
         };
         const model = makeTestQueryModel(SCHEMA_QUERY, QUERY_INFO_HIDDEN_VIEWS, {}, []);
         const { container } = render(
-            <ViewMenu {...DEFAULT_PROPS} allowViewCustomization={true} hideEmptyViewMenu={false} model={model} />
+            <ViewMenu {...DEFAULT_PROPS} allowViewCustomization hideEmptyViewMenu={false} model={model} />
         );
         const items = container.querySelectorAll('.lk-menu-item');
         expect(items).toHaveLength(4);
@@ -141,7 +141,7 @@ describe('ViewMenu', () => {
 
         const model = makeTestQueryModel(SCHEMA_QUERY, QUERY_INFO_NO_VIEWS, {}, []);
         const { container } = render(
-            <ViewMenu {...DEFAULT_PROPS} allowViewCustomization={true} hideEmptyViewMenu={false} model={model} />
+            <ViewMenu {...DEFAULT_PROPS} allowViewCustomization hideEmptyViewMenu={false} model={model} />
         );
         const items = container.querySelectorAll('.lk-menu-item');
         expect(items).toHaveLength(3);
@@ -156,7 +156,7 @@ describe('ViewMenu', () => {
         const { container } = render(
             <ViewMenu
                 allowViewCustomization={false}
-                hideEmptyViewMenu={true}
+                hideEmptyViewMenu
                 model={model}
                 onViewSelect={onViewSelect}
                 onSaveView={jest.fn()}

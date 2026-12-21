@@ -11,6 +11,7 @@ import { ViewInfo } from '../../internal/ViewInfo';
 
 import { renderWithAppContext } from '../../internal/test/reactTestLibraryHelpers';
 import { TEST_USER_PROJECT_ADMIN, TEST_USER_READER } from '../../internal/userFixtures';
+import { TEST_FOLDER_CONTAINER, TEST_PROJECT_CONTAINER } from '../../internal/containerFixtures';
 
 import { getTestAPIWrapper } from '../../internal/APIWrapper';
 import { getQueryTestAPIWrapper } from '../../internal/query/APIWrapper';
@@ -68,7 +69,7 @@ const SHARED_VIEW = ViewInfo.fromJson({
 
 // as the server reports it from a subfolder: inheritable and owned by the home folder
 const INHERITED_VIEW = ViewInfo.fromJson({
-    containerPath: '/project',
+    containerPath: TEST_PROJECT_CONTAINER.path,
     default: false,
     inherit: true,
     label: 'View 4',
@@ -81,27 +82,27 @@ const FOLDERS_ON = { query: { isProductFoldersEnabled: true } };
 describe('ViewLabel', () => {
     test('default view', () => {
         const { container } = render(<ViewLabel view={SYSTEM_DEFAULT_VIEW} />);
-        expect(container.textContent).toBe('Default View');
+        expect(container).toHaveTextContent('Default View');
     });
 
     test('own default view', () => {
         const { container } = render(<ViewLabel view={MY_DEFAULT_VIEW} />);
-        expect(container.textContent).toBe('My Default View');
+        expect(container).toHaveTextContent('My Default View');
     });
 
     test('shared default view', () => {
         const { container } = render(<ViewLabel view={SHARED_DEFAULT_VIEW} />);
-        expect(container.textContent).toBe('Default View (shared)');
+        expect(container).toHaveTextContent('Default View (shared)');
     });
 
     test('default view, edited', () => {
         const { container } = render(<ViewLabel view={ViewInfo.fromJson({ default: true, session: true })} />);
-        expect(container.textContent).toBe('Default View (edited)');
+        expect(container).toHaveTextContent('Default View (edited)');
     });
 
     test('shared view', () => {
         const { container } = render(<ViewLabel view={SHARED_VIEW} />);
-        expect(container.textContent).toBe('View 3 (shared)');
+        expect(container).toHaveTextContent('View 3 (shared)');
     });
 
     test('shared view, edited', () => {
@@ -114,7 +115,7 @@ describe('ViewLabel', () => {
                 })}
             />
         );
-        expect(container.textContent).toBe('View 3 (edited)');
+        expect(container).toHaveTextContent('View 3 (edited)');
     });
 
     test('inherited view', () => {
@@ -128,7 +129,7 @@ describe('ViewLabel', () => {
                 })}
             />
         );
-        expect(container.textContent).toBe('View 4 (inherited)');
+        expect(container).toHaveTextContent('View 4 (inherited)');
     });
 
     test('inherited view, edited', () => {
@@ -143,7 +144,7 @@ describe('ViewLabel', () => {
                 })}
             />
         );
-        expect(container.textContent).toBe('View 4 (edited)');
+        expect(container).toHaveTextContent('View 4 (edited)');
     });
 
     test('shared, inherited view', () => {
@@ -157,7 +158,7 @@ describe('ViewLabel', () => {
                 })}
             />
         );
-        expect(container.textContent).toBe('View 5 (inherited, shared)');
+        expect(container).toHaveTextContent('View 5 (inherited, shared)');
     });
 
     test('edited, shared, inherited view', () => {
@@ -172,24 +173,39 @@ describe('ViewLabel', () => {
                 })}
             />
         );
-        expect(container.textContent).toBe('View 5 (edited)');
+        expect(container).toHaveTextContent('View 5 (edited)');
     });
 });
 
 describe('ManageViewsModal', () => {
+    async function waitForLoaded(): Promise<void> {
+        expect(document.querySelector('.fa-spinner')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(document.querySelector('.fa-spinner')).not.toBeInTheDocument();
+        });
+    }
+
+    function getRows(): NodeListOf<Element> {
+        return document.querySelectorAll('.row.small-margin-bottom');
+    }
+
+    function verifyRow(row: Element, label: string, canEdit: boolean, actionCount: number): void {
+        const iconCount = canEdit ? 1 : 0;
+        expect(row.querySelector('.col-xs-8').textContent.trim()).toBe(label);
+        expect(row.querySelectorAll('.fa-pencil')).toHaveLength(iconCount);
+        expect(row.querySelectorAll('.fa-trash-o')).toHaveLength(iconCount);
+        expect(row.querySelectorAll('.clickable-text')).toHaveLength(actionCount);
+    }
+
     test('no views', async () => {
         renderWithAppContext(<ManageViewsModal currentView={null} onDone={jest.fn()} schemaQuery={null} />, {
             appContext: { api: getQueryAPI([]) },
             serverContext: { user: TEST_USER_READER },
         });
 
-        expect(document.querySelector('.fa-spinner')).not.toBeNull();
-        await waitFor(() => {
-            expect(document.querySelector('.fa-spinner')).toBeNull();
-        });
+        await waitForLoaded();
 
-        const rows = document.querySelectorAll('.row.small-margin-bottom');
-        expect(rows).toHaveLength(0);
+        expect(getRows()).toHaveLength(0);
     });
 
     test('multiple saved views: default, named, shared and session view', async () => {
@@ -198,42 +214,27 @@ describe('ManageViewsModal', () => {
             serverContext: { user: TEST_USER_PROJECT_ADMIN },
         });
 
-        expect(document.querySelector('.fa-spinner')).not.toBeNull();
-        await waitFor(() => {
-            expect(document.querySelector('.fa-spinner')).toBeNull();
-        });
+        await waitForLoaded();
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Manage Saved Views');
+        expect(document.querySelector('.modal-title')).toHaveTextContent('Manage Saved Views');
 
-        const rows = document.querySelectorAll('.row.small-margin-bottom');
+        const rows = getRows();
         expect(rows).toHaveLength(4);
 
-        expect(rows[0].querySelector('.col-xs-8').textContent.trim()).toBe('Default View (shared)');
-        expect(rows[0].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.clickable-text')).toHaveLength(1);
-        expect(rows[0].querySelector('.clickable-text').textContent).toBe('Revert');
+        verifyRow(rows[0], 'Default View (shared)', false, 1);
+        expect(rows[0].querySelector('.clickable-text')).toHaveTextContent('Revert');
 
-        expect(rows[1].querySelector('.col-xs-8').textContent.trim()).toBe('View 1');
-        expect(rows[1].querySelectorAll('.fa-pencil')).toHaveLength(1);
-        expect(rows[1].querySelectorAll('.fa-trash-o')).toHaveLength(1);
-        expect(rows[1].querySelectorAll('.clickable-text')).toHaveLength(3);
-        expect(rows[1].querySelector('.clickable-text').textContent).toBe('Make default');
+        verifyRow(rows[1], 'View 1', true, 3);
+        expect(rows[1].querySelector('.clickable-text')).toHaveTextContent('Make default');
 
-        expect(rows[2].querySelector('.col-xs-8').textContent.trim()).toBe('View 2 (edited)');
-        expect(rows[2].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[2].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[2].querySelectorAll('.clickable-text')).toHaveLength(1);
-        expect(rows[2].querySelector('.clickable-text').textContent).toBe('Make default');
+        verifyRow(rows[2], 'View 2 (edited)', false, 1);
+        expect(rows[2].querySelector('.clickable-text')).toHaveTextContent('Make default');
 
-        expect(rows[3].querySelector('.col-xs-8').textContent.trim()).toBe('View 3 (shared)');
-        expect(rows[3].querySelectorAll('.fa-pencil')).toHaveLength(1);
-        expect(rows[3].querySelectorAll('.fa-trash-o')).toHaveLength(1);
-        expect(rows[0].querySelectorAll('.gray-text')).toHaveLength(0);
-        expect(rows[3].querySelectorAll('.clickable-text')).toHaveLength(3);
-        expect(rows[3].querySelector('.clickable-text').textContent).toBe('Make default');
+        verifyRow(rows[3], 'View 3 (shared)', true, 3);
+        expect(rows[3].querySelectorAll('.gray-text')).toHaveLength(0);
+        expect(rows[3].querySelector('.clickable-text')).toHaveTextContent('Make default');
 
-        expect(document.querySelector('button.btn-default').textContent).toEqual('Done');
+        expect(document.querySelector('button.btn-default')).toHaveTextContent('Done');
     });
 
     test('system default view', async () => {
@@ -244,18 +245,15 @@ describe('ManageViewsModal', () => {
             serverContext: { user: TEST_USER_PROJECT_ADMIN },
         });
         await waitFor(() => {
-            expect(document.querySelectorAll('.row.small-margin-bottom')).toHaveLength(4);
+            expect(getRows()).toHaveLength(4);
         });
 
-        const rows = document.querySelectorAll('.row.small-margin-bottom');
+        const rows = getRows();
         expect(rows).toHaveLength(4);
 
-        expect(rows[0].querySelector('.col-xs-8').textContent.trim()).toBe('Default View');
-        expect(rows[0].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.clickable-text')).toHaveLength(0);
+        verifyRow(rows[0], 'Default View', false, 0);
         expect(rows[0].querySelectorAll('.gray-text')).toHaveLength(1);
-        expect(rows[0].querySelector('.gray-text').textContent).toBe('Revert');
+        expect(rows[0].querySelector('.gray-text')).toHaveTextContent('Revert');
     });
 
     // GitHub Issue #899
@@ -265,7 +263,7 @@ describe('ManageViewsModal', () => {
             appContext: { api },
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: { path: '/project/a', type: 'folder' },
+                container: TEST_FOLDER_CONTAINER,
                 moduleContext: FOLDERS_ON,
             },
         });
@@ -296,7 +294,7 @@ describe('ManageViewsModal', () => {
             appContext: { api },
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: { path: '/project', type: 'project' },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext: FOLDERS_ON,
             },
         });
@@ -325,36 +323,18 @@ describe('ManageViewsModal', () => {
             serverContext: { user: TEST_USER_READER },
         });
 
-        expect(document.querySelector('.fa-spinner')).not.toBeNull();
-        await waitFor(() => {
-            expect(document.querySelector('.fa-spinner')).toBeNull();
-        });
+        await waitForLoaded();
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Manage Saved Views');
+        expect(document.querySelector('.modal-title')).toHaveTextContent('Manage Saved Views');
 
-        const rows = document.querySelectorAll('.row.small-margin-bottom');
+        const rows = getRows();
         expect(rows).toHaveLength(4);
 
-        expect(rows[0].querySelector('.col-xs-8').textContent.trim()).toBe('My Default View');
-        expect(rows[0].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[0].querySelectorAll('.clickable-text')).toHaveLength(0);
+        verifyRow(rows[0], 'My Default View', false, 0);
+        verifyRow(rows[1], 'View 1', true, 2);
+        verifyRow(rows[2], 'View 2 (edited)', false, 0);
+        verifyRow(rows[3], 'View 3 (shared)', false, 0);
 
-        expect(rows[1].querySelector('.col-xs-8').textContent.trim()).toBe('View 1');
-        expect(rows[1].querySelectorAll('.fa-pencil')).toHaveLength(1);
-        expect(rows[1].querySelectorAll('.fa-trash-o')).toHaveLength(1);
-        expect(rows[1].querySelectorAll('.clickable-text')).toHaveLength(2);
-
-        expect(rows[2].querySelector('.col-xs-8').textContent.trim()).toBe('View 2 (edited)');
-        expect(rows[2].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[2].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[2].querySelectorAll('.clickable-text')).toHaveLength(0);
-
-        expect(rows[3].querySelector('.col-xs-8').textContent.trim()).toBe('View 3 (shared)');
-        expect(rows[3].querySelectorAll('.fa-pencil')).toHaveLength(0);
-        expect(rows[3].querySelectorAll('.fa-trash-o')).toHaveLength(0);
-        expect(rows[3].querySelectorAll('.clickable-text')).toHaveLength(0);
-
-        expect(document.querySelector('button.btn-default').textContent).toEqual('Done');
+        expect(document.querySelector('button.btn-default')).toHaveTextContent('Done');
     });
 });

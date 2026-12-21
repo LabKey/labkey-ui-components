@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`<SectionHeading/> title and cls 1`] = `
+exports[`SectionHeading title and cls 1`] = `
 <div>
   <h3
     class="domain-field-section-heading section-heading-cls"
@@ -10,7 +10,7 @@ exports[`<SectionHeading/> title and cls 1`] = `
 </div>
 `;
 
-exports[`<SectionHeading/> title only 1`] = `
+exports[`SectionHeading title only 1`] = `
 <div>
   <h3
     class="domain-field-section-heading"

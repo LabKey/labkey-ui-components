@@ -238,7 +238,7 @@ describe('search actions', () => {
             expect(resolveIconSrc({ sampleSet: { name: 'testSampleSet' } }, undefined)).toBe('samples');
             expect(resolveIconSrc({ type: undefined }, undefined)).toBeUndefined();
             expect(resolveIconSrc({ type: 'sampleSet' }, undefined)).toBe('sample_set');
-            expect(resolveIconSrc({ type: 'dataClassTest' }, undefined)).toBe(undefined);
+            expect(resolveIconSrc({ type: 'dataClassTest' }, undefined)).toBeUndefined();
             expect(resolveIconSrc({ type: 'test' }, undefined)).toBe('test');
         });
     });

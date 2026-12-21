@@ -25,7 +25,7 @@ describe('ConceptPathDisplay', () => {
 
     test('Path set', async () => {
         const { container } = render(
-            <ConceptPathDisplay isSelected={true} path={TEST_CONCEPT_PATH} title="test title" />
+            <ConceptPathDisplay isSelected path={TEST_CONCEPT_PATH} title="test title" />
         );
         await waitFor(() => {
             expect(container.querySelector('.concept-path-container.selected')).not.toBeNull();
@@ -94,7 +94,7 @@ describe('ConceptPathDisplayImpl', () => {
     test('Selected set', () => {
         const title = 'Long title to show';
         const { container } = render(
-            <ConceptPathDisplayImpl isSelected={true} parentPaths={[]} path={TEST_CONCEPT_PATH} title={title} />
+            <ConceptPathDisplayImpl isSelected parentPaths={[]} path={TEST_CONCEPT_PATH} title={title} />
         );
         expect(container.querySelector('.concept-path-container.selected')).not.toBeNull();
         expect(container.querySelector('.title').textContent).toBe(title);

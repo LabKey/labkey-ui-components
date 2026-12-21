@@ -64,7 +64,7 @@ describe('DomainPropertiesGrid', () => {
                 search="searchStr"
                 actions={ACTIONS}
                 selectAll={false}
-                appPropertiesOnly={true}
+                appPropertiesOnly
                 hasOntologyModule={false}
             />
         );
@@ -90,7 +90,7 @@ describe('DomainPropertiesGrid', () => {
                 actions={ACTIONS}
                 selectAll={false}
                 appPropertiesOnly={false}
-                hasOntologyModule={true}
+                hasOntologyModule
             />
         );
         const text = document.body.textContent;

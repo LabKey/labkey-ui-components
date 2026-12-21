@@ -22,7 +22,6 @@ describe('ThreadEditor', () => {
         const createThread = jest.fn().mockResolvedValue(THREAD);
         const expectedBody = '### I have been created!';
         const expectedIdentifier = 'abc-123';
-        const expectedParent = 'parent-1';
         const expectedContainerPath = '/FolderOne';
 
         const expectedCreateThread = {

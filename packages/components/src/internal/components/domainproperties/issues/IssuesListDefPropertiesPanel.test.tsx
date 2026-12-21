@@ -35,8 +35,8 @@ describe('IssuesListDefPropertiesPanel', () => {
             container = renderWithAppContext(issuesPropertiesPanel);
         });
 
-        expect(document.getElementsByClassName('domain-panel-header').length).toBe(1);
-        expect(document.getElementsByClassName('alert').length).toBe(0);
+        expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
+        expect(document.getElementsByClassName('alert')).toHaveLength(0);
 
         expect(container).toMatchSnapshot();
     });
@@ -55,9 +55,9 @@ describe('IssuesListDefPropertiesPanel', () => {
             );
         });
 
-        expect(document.getElementsByClassName('domain-panel-header').length).toBe(1);
-        expect(document.getElementsByClassName('alert').length).toBe(0);
-        expect(document.getElementsByClassName('fa-exclamation-circle').length).toBe(1);
-        expect(document.getElementsByClassName('fa-check-circle').length).toBe(0);
+        expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
+        expect(document.getElementsByClassName('alert')).toHaveLength(0);
+        expect(document.getElementsByClassName('fa-exclamation-circle')).toHaveLength(1);
+        expect(document.getElementsByClassName('fa-check-circle')).toHaveLength(0);
     });
 });

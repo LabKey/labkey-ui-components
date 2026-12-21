@@ -55,7 +55,7 @@ describe('DomainFieldHelpTipContents', () => {
 
     test('type and required, no column', () => {
         render(
-            <DomainFieldHelpTipContents type="boolean" required={true}>
+            <DomainFieldHelpTipContents type="boolean" required>
                 <div className="testing-loc">Testing</div>
             </DomainFieldHelpTipContents>
         );

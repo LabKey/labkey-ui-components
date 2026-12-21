@@ -103,7 +103,7 @@ describe('AssayDesignerPanels', () => {
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -129,7 +129,7 @@ describe('AssayDesignerPanels', () => {
                 {...getDefaultProps()}
                 initModel={EXISTING_MODEL}
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -155,7 +155,7 @@ describe('AssayDesignerPanels', () => {
                 {...getDefaultProps()}
                 hideEmptyBatchDomain
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -182,7 +182,7 @@ describe('AssayDesignerPanels', () => {
                 initModel={EXISTING_MODEL}
                 hideEmptyBatchDomain
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -208,14 +208,14 @@ describe('AssayDesignerPanels', () => {
                 {...getDefaultProps()}
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={true}
+                allowFolderExclusion
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -235,7 +235,7 @@ describe('AssayDesignerPanels', () => {
                 {...getDefaultProps()}
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -263,14 +263,14 @@ describe('AssayDesignerPanels', () => {
                 initModel={EXISTING_MODEL}
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={true}
+                allowFolderExclusion
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -316,7 +316,7 @@ describe('AssayDesignerPanels', () => {
         });
         setAssayName('Foo');
         expect(document.querySelectorAll('.file-upload__container')).toHaveLength(1);
-        expect(document.querySelector('.file-form-formats').textContent).toContain(
+        expect(document.querySelector('.file-form-formats')).toHaveTextContent(
             shouldInfer ? 'include: .csv, .tsv, .txt, .xls, .xlsx, .json' : 'include: .json'
         );
     }

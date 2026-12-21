@@ -100,7 +100,7 @@ describe('SampleStatusInput', () => {
             serverContext: { user: TEST_USER_STORAGE_EDITOR },
         });
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(0);
     });
@@ -110,7 +110,7 @@ describe('SampleStatusInput', () => {
             serverContext: { user: TEST_USER_STORAGE_EDITOR },
         });
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(0);
     });
@@ -121,7 +121,7 @@ describe('SampleStatusInput', () => {
             { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_EDITOR } }
         );
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         await selectValue('200');
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(0);
@@ -133,7 +133,7 @@ describe('SampleStatusInput', () => {
             { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR } }
         );
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         await selectValue('200');
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(1);
@@ -146,7 +146,7 @@ describe('SampleStatusInput', () => {
             { appContext: COMMENTS_NOT_REQUIRED, serverContext: { container: TEST_FOLDER_CONTAINER, user: TEST_USER_STORAGE_EDITOR } }
         );
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         await selectValue('200');
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(1);
@@ -159,7 +159,7 @@ describe('SampleStatusInput', () => {
             { serverContext: { user: TEST_USER_STORAGE_EDITOR } }
         );
         await waitFor(() => {
-            expect(document.querySelectorAll('option').length).toBe(3);
+            expect(document.querySelectorAll('option')).toHaveLength(3);
         });
         await selectValue('100');
         expect(document.querySelectorAll('.discard-consumed-title')).toHaveLength(0);

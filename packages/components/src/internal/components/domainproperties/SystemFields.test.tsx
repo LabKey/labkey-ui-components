@@ -17,19 +17,19 @@ describe('SystemFields', () => {
         expect(enableCheckboxes.length).toEqual(8 * 2);
         const nameCheckbox = enableCheckboxes[0];
         expect(nameCheckbox.hasAttribute('checked')).toBeTruthy();
-        expect(nameCheckbox.hasAttribute('disabled')).toBeTruthy();
+        expect(nameCheckbox).toBeDisabled();
         const statusCheckbox = enableCheckboxes[2];
         expect(statusCheckbox.hasAttribute('checked')).toBeTruthy();
-        expect(statusCheckbox.hasAttribute('disabled')).toBeTruthy();
+        expect(statusCheckbox).toBeDisabled();
         const descCheckbox = enableCheckboxes[4];
         expect(descCheckbox.hasAttribute('checked')).toBeTruthy();
-        expect(descCheckbox.hasAttribute('disabled')).toBeFalsy();
+        expect(descCheckbox).not.toBeDisabled();
         const sampleColorCheckbox = enableCheckboxes[6];
         expect(sampleColorCheckbox.hasAttribute('checked')).toBeTruthy();
-        expect(sampleColorCheckbox.hasAttribute('disabled')).toBeTruthy();
+        expect(sampleColorCheckbox).toBeDisabled();
         const expCheckbox = enableCheckboxes[8];
         expect(expCheckbox.hasAttribute('checked')).toEqual(!isExpDateDisabled);
-        expect(expCheckbox.hasAttribute('disabled')).toBeFalsy();
+        expect(expCheckbox).not.toBeDisabled();
     }
 
     test('Default', () => {

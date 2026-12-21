@@ -176,7 +176,7 @@ describe('APIKeysPanel', () => {
         }
 
         if (apiKeysEnabled) {
-            expect(configMsg.textContent).toContain('API keys are currently configured');
+            expect(configMsg).toHaveTextContent('API keys are currently configured');
         } else {
             expect(configMsg).toHaveTextContent('API key generation is currently not enabled on this server.');
         }
@@ -277,7 +277,7 @@ describe('APIKeysPanel', () => {
     });
 
     test('Include session keys, session enabled, not impersonating', async () => {
-        renderWithAppContext(<APIKeysPanel includeSessionKeys={true} />, {
+        renderWithAppContext(<APIKeysPanel includeSessionKeys />, {
             serverContext: defaultServerContext({
                 user: TEST_USER_EDITOR,
                 moduleContext: {
@@ -291,7 +291,7 @@ describe('APIKeysPanel', () => {
     });
 
     test('Include session keys, both enabled, not impersonating', async () => {
-        renderWithAppContext(<APIKeysPanel includeSessionKeys={true} />, {
+        renderWithAppContext(<APIKeysPanel includeSessionKeys />, {
             serverContext: defaultServerContext({
                 user: TEST_USER_EDITOR,
                 moduleContext: {
@@ -305,7 +305,7 @@ describe('APIKeysPanel', () => {
     });
 
     test('Include session keys, session enabled, impersonating', async () => {
-        renderWithAppContext(<APIKeysPanel includeSessionKeys={true} />, {
+        renderWithAppContext(<APIKeysPanel includeSessionKeys />, {
             serverContext: defaultServerContext({
                 impersonatingUser: TEST_USER_EDITOR,
                 user: TEST_USER_APP_ADMIN,
@@ -320,7 +320,7 @@ describe('APIKeysPanel', () => {
     });
 
     test('Include session keys, both enabled, impersonating', async () => {
-        renderWithAppContext(<APIKeysPanel includeSessionKeys={true} />, {
+        renderWithAppContext(<APIKeysPanel includeSessionKeys />, {
             serverContext: defaultServerContext({
                 impersonatingUser: TEST_USER_EDITOR,
                 user: TEST_USER_APP_ADMIN,

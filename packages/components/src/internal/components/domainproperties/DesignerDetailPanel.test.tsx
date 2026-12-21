@@ -86,7 +86,7 @@ describe('DesignerDetailPanel', () => {
         );
 
         // verify table contents, description should be filtered out
-        expect(document.getElementsByTagName('tr').length).toBe(3);
+        expect(document.getElementsByTagName('tr')).toHaveLength(3);
         expect(document.getElementsByTagName('table')[0].innerHTML).toContain('rowId');
         expect(document.getElementsByTagName('table')[0].innerHTML).not.toContain('description');
         expect(document.getElementsByTagName('table')[0].innerHTML).toContain('nameExpression');

@@ -46,11 +46,11 @@ describe('UserProfile', () => {
 
         const inputs = document.querySelectorAll('input');
         expect(inputs).toHaveLength(6); // 1 file and 5 text inputs
-        expect(inputs[0].hasAttribute('disabled')).toBe(false);
-        expect(inputs[1].hasAttribute('disabled')).toBe(true); // email
-        expect(inputs[2].hasAttribute('disabled')).toBe(false);
-        expect(inputs[3].hasAttribute('disabled')).toBe(false);
-        expect(inputs[4].hasAttribute('disabled')).toBe(false);
-        expect(inputs[5].hasAttribute('disabled')).toBe(false);
+        expect(inputs[0]).not.toBeDisabled();
+        expect(inputs[1]).toBeDisabled(); // email
+        expect(inputs[2]).not.toBeDisabled();
+        expect(inputs[3]).not.toBeDisabled();
+        expect(inputs[4]).not.toBeDisabled();
+        expect(inputs[5]).not.toBeDisabled();
     });
 });

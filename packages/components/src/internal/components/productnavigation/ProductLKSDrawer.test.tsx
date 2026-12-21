@@ -56,7 +56,7 @@ describe('ProductLKSDrawer', () => {
         expect(document.querySelectorAll('.container-tabs')).toHaveLength(1);
         expect(document.querySelectorAll('.clickable-item')).toHaveLength(tabItemCount);
         if (tabItemCount <= 1) {
-            expect(document.querySelector('.empty').textContent).toContain('No tabs have been added to this folder.');
+            expect(document.querySelector('.empty')).toHaveTextContent('No tabs have been added to this folder.');
         }
     }
 

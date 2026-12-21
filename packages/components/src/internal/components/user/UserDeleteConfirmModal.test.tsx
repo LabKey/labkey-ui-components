@@ -15,11 +15,11 @@ describe('UserDeleteConfirmModal', () => {
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
         expect(document.querySelector('.modal-title').textContent).toBe('Delete 1 User?');
-        expect(document.querySelector('.modal-body').textContent).toContain('Deletion of a user is');
-        expect(document.querySelector('.modal-body').textContent).toContain('1 user will be deleted.');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('Deletion of a user is');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('1 user will be deleted.');
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-danger')).toHaveLength(1);
-        expect(document.querySelector('.btn-danger').hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector('.btn-danger')).not.toBeDisabled();
     });
 
     test('multiple users selected', () => {
@@ -28,10 +28,10 @@ describe('UserDeleteConfirmModal', () => {
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
         expect(document.querySelector('.modal-title').textContent).toBe('Delete 3 Users?');
-        expect(document.querySelector('.modal-body').textContent).toContain('Deletion of a user is');
-        expect(document.querySelector('.modal-body').textContent).toContain('3 users will be deleted.');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('Deletion of a user is');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('3 users will be deleted.');
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-danger')).toHaveLength(1);
-        expect(document.querySelector('.btn-danger').hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector('.btn-danger')).not.toBeDisabled();
     });
 });

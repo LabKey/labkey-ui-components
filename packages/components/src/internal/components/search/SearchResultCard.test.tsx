@@ -60,7 +60,7 @@ describe('<SearchResultCard/>', () => {
                 summary="Card Summary"
                 url="#card"
                 isTopResult={false}
-                archived={true}
+                archived
             />
         );
 

@@ -628,6 +628,7 @@ import {
     setTestRouterSetSearchParams,
 } from './internal/test/reactRouter';
 import { restoreTestLocationAfterEach, setTestLocation } from './internal/test/location';
+import { restoreTestServerContextAfterEach, setTestServerContext } from './internal/test/serverContext';
 import {
     flattenValuesFromRow,
     QueryModel,
@@ -1711,6 +1712,7 @@ export {
     ResponsiveMenuButton,
     ResponsiveMenuButtonGroup,
     restoreTestLocationAfterEach,
+    restoreTestServerContextAfterEach,
     runDetailsColumnsForQueryModel,
     SAMPLE_COLOR_COLOR_COLUMN_NAME,
     SAMPLE_COLOR_COLUMN_NAME,
@@ -1782,6 +1784,7 @@ export {
     setSelected,
     setSnapshotSelections,
     setTestLocation,
+    setTestServerContext,
     Setting,
     SHARED_CONTAINER_PATH,
     showPremiumFeatures,

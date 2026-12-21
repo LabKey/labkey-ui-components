@@ -24,7 +24,7 @@ describe('DefaultRenderer', () => {
     });
 
     test('boolean', () => {
-        const component = <DefaultRenderer data={true} />;
+        const component = <DefaultRenderer data />;
         const { container } = render(component);
         expect(container).toMatchSnapshot();
     });

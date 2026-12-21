@@ -15,9 +15,9 @@ import { getProcessedSearchHits } from './actions';
 
 describe('<SearchResultsPanel/>', () => {
     function verifyPanel(loadingCount: number, alertCount: number, cardCount: number) {
-        expect(document.getElementsByClassName('fa-spinner').length).toBe(loadingCount);
-        expect(document.getElementsByClassName('alert').length).toBe(alertCount);
-        expect(document.getElementsByClassName('search-result__card-container').length).toBe(cardCount);
+        expect(document.getElementsByClassName('fa-spinner')).toHaveLength(loadingCount);
+        expect(document.getElementsByClassName('alert')).toHaveLength(alertCount);
+        expect(document.getElementsByClassName('search-result__card-container')).toHaveLength(cardCount);
     }
 
     test('loading', async () => {

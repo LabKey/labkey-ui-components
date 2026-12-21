@@ -16,7 +16,7 @@ describe('<DomainFieldLabel/>', () => {
     });
 
     test('label and required', () => {
-        const component = <DomainFieldLabel label="Field Label" required={true} />;
+        const component = <DomainFieldLabel label="Field Label" required />;
 
         const { container } = render(component);
         expect(container).toMatchSnapshot();
@@ -30,7 +30,7 @@ describe('<DomainFieldLabel/>', () => {
     });
 
     test('label, required, and helpTip', () => {
-        const component = <DomainFieldLabel label="Field Label" required={true} helpTipBody="Help tip body" />;
+        const component = <DomainFieldLabel label="Field Label" required helpTipBody="Help tip body" />;
 
         const { container } = render(component);
         expect(container).toMatchSnapshot();

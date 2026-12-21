@@ -14,7 +14,7 @@ describe('getDatasetSystemFields', () => {
             SubjectColumnName: 'Mouse',
             TimepointType: 'TIMEPOINT',
         } as StudyProperties);
-        expect(fields.length).toBe(5);
+        expect(fields).toHaveLength(5);
         expect(fields[0].Name).toBe('Mouse');
         expect(fields[0].Label).toBe('Mouse');
         expect(fields[1].Required).toBe(false);
@@ -25,7 +25,7 @@ describe('getDatasetSystemFields', () => {
             SubjectColumnName: 'Mouse',
             TimepointType: 'VISIT',
         } as StudyProperties);
-        expect(fields.length).toBe(3);
+        expect(fields).toHaveLength(3);
         expect(fields[0].Name).toBe('Mouse');
         expect(fields[0].Label).toBe('Mouse');
         expect(fields[1].Required).toBe(true);
@@ -34,7 +34,7 @@ describe('getDatasetSystemFields', () => {
 
 describe('allowAsManagedField', () => {
     test('without type', () => {
-        expect(allowAsManagedField(undefined)).toBe(undefined);
+        expect(allowAsManagedField(undefined)).toBeUndefined();
         expect(allowAsManagedField(DomainField.create({}))).toBe(true);
     });
 

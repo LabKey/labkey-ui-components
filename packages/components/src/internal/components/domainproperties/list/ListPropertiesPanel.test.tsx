@@ -113,7 +113,7 @@ describe('ListPropertiesPanel', () => {
         expect(document.getElementsByClassName('domain-field-float-right')).toHaveLength(2);
         expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
         expect(document.getElementsByClassName('alert')).toHaveLength(0);
-        expect(document.getElementsByClassName('fa-exclamation-circle').length).toBe(1);
+        expect(document.getElementsByClassName('fa-exclamation-circle')).toHaveLength(1);
         expect(document.getElementsByClassName('fa-check-circle')).toHaveLength(0);
     });
 

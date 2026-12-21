@@ -29,7 +29,7 @@ describe('CreateUsersModal', () => {
         expect(document.querySelectorAll('.select-input')).toHaveLength(0);
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(true); // no emailText
+        expect(document.querySelector('.btn-success')).toBeDisabled(); // no emailText
     });
 
     test('with roleOptions', () => {
@@ -44,7 +44,7 @@ describe('CreateUsersModal', () => {
         expect(document.querySelectorAll('.select-input')).toHaveLength(1);
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(true); // no emailText
+        expect(document.querySelector('.btn-success')).toBeDisabled(); // no emailText
     });
 
     test('with userLimitSettings', () => {

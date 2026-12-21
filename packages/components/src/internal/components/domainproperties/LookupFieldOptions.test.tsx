@@ -88,12 +88,12 @@ describe('LookupFieldOptions', () => {
         expect(folderOptions).toContain('/StudyVerifyProject/My Study');
 
         // Schema: wait for 5 schemas to load for /StudyVerifyProject/My Study (sorted by fullyQualifiedName)
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(5));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(5));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[4].value).toBe('study');
 
         // Query: wait for 3 queries to load for exp schema
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(3));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(3));
         const queryOptions = Array.from(getQuerySelect(_domainIndex, _index).options).map(o => o.text);
         expect(queryOptions[1]).toContain('DataInputs');
     });
@@ -136,7 +136,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Wait for initial schemas to load for /StudyVerifyProject/My Study (5 schemas)
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(5));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(5));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('exp.data');
         expect(getSchemaSelect(_domainIndex, _index).options[2].value).toBe('exp.materials');
@@ -167,7 +167,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Schema count should update to 1 for /StudyVerifyProject (only 'lists')
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(2));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(2));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('lists');
     });
@@ -210,7 +210,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Wait for initial query options (4: 3 from exp + 1 prepended for invalid lookup since lookupIsValid is not set)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(4));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(4));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('exp.data');
         expect(getSchemaSelect(_domainIndex, _index).options[2].value).toBe('exp.materials');
@@ -241,7 +241,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Query options should update to 1 (study schema has 1 query: Treatment)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(2));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(2));
         expect(getQuerySelect(_domainIndex, _index).options[0].text).toContain('');
         expect(getQuerySelect(_domainIndex, _index).options[1].text).toContain('Treatment');
     });
@@ -285,7 +285,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Wait for initial query options (3 queries for exp in /StudyVerifyProject/My Study)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(3));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(3));
 
         // Re-render with the new container and empty schema/query
         rerender(
@@ -398,7 +398,7 @@ describe('LookupFieldOptions', () => {
         );
 
         // Wait for queries to load: exp queries plus the invalid/unknown query prepended = 4 total
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(4));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(4));
 
         // The invalid lookup entry is prepended with 'Unknown' label
         const firstOption = getQuerySelect(_domainIndex, _index).options[0].text;

@@ -28,7 +28,7 @@ describe('ChangePasswordModal', () => {
         expect(modal.querySelectorAll('.alert')).toHaveLength(0);
         expect(modal.querySelectorAll('input')).toHaveLength(3);
         expect(modal.querySelectorAll('.btn')).toHaveLength(2);
-        expect(modal.querySelectorAll('.btn')[0].hasAttribute('disabled')).toBe(false);
-        expect(modal.querySelectorAll('.btn')[1].hasAttribute('disabled')).toBe(false);
+        expect(modal.querySelectorAll('.btn')[0]).not.toBeDisabled();
+        expect(modal.querySelectorAll('.btn')[1]).not.toBeDisabled();
     });
 });

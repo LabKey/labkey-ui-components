@@ -11,7 +11,7 @@ import { ExpandableContainer } from './ExpandableContainer';
 describe('<ExpandableContainer/>', () => {
     test('default props', () => {
         const component = (
-            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable={true} iconSrc="test">
+            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable iconSrc="test">
                 <div>Body</div>
             </ExpandableContainer>
         );
@@ -26,7 +26,7 @@ describe('<ExpandableContainer/>', () => {
                 clause={<div>Clause</div>}
                 links={<div>links</div>}
                 isExpandable={false}
-                initExpanded={true}
+                initExpanded
                 iconFaCls="fa-test"
                 containerCls="test-container-cls"
             >
@@ -44,7 +44,7 @@ describe('<ExpandableContainer/>', () => {
                 clause={<div>Clause</div>}
                 links={<div>links</div>}
                 isExpandable={false}
-                initExpanded={true}
+                initExpanded
                 noIcon
                 rowCls="XY"
                 iconFaCls="fa-test"
@@ -60,7 +60,7 @@ describe('<ExpandableContainer/>', () => {
 
     test('with state', async () => {
         render(
-            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable={true}>
+            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable>
                 <div className="expanded-body-cls">Body</div>
             </ExpandableContainer>
         );

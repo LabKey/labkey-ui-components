@@ -4,26 +4,17 @@
  */
 import { Filter } from '@labkey/api';
 
-import { buildURL, AppURL } from './AppURL';
+import { AppURL, buildURL } from './AppURL';
 import { setTestLocation } from '../test/location';
+import { setTestServerContext } from '../test/serverContext';
 
 describe('AppURL', () => {
-    let lk;
     beforeEach(() => {
-        lk = LABKEY;
-        LABKEY = {
-            ...LABKEY,
+        setTestServerContext(ctx => ({
             devMode: true,
-            moduleContext: {
-                ...LABKEY.moduleContext,
-                // Force isSampleManagerEnabled to be true
-                samplemanagement: {},
-            },
-        };
-    });
-
-    afterEach(() => {
-        LABKEY = lk;
+            // Force isSampleManagerEnabled to be true
+            moduleContext: { ...ctx.moduleContext, samplemanagement: {} },
+        }));
     });
 
     test('Empty values dev mode', () => {
@@ -137,11 +128,7 @@ describe('AppURL', () => {
     });
 
     test('fromMenuUrl with multiple query params', () => {
-        const url = AppURL.fromMenuUrl(
-            '#/samples/blood?foo=bar&baz=qux',
-            'samplemanager',
-            '/DefaultTestContainer'
-        );
+        const url = AppURL.fromMenuUrl('#/samples/blood?foo=bar&baz=qux', 'samplemanager', '/DefaultTestContainer');
         expect(url).toBeDefined();
         const actual = url.toString();
         expect(actual.startsWith('/samples/blood?')).toBeTruthy();
@@ -150,11 +137,7 @@ describe('AppURL', () => {
     });
 
     test('fromMenuUrl with repeated query param key', () => {
-        const url = AppURL.fromMenuUrl(
-            '#/samples?tag=a&tag=b',
-            'samplemanager',
-            '/DefaultTestContainer'
-        );
+        const url = AppURL.fromMenuUrl('#/samples?tag=a&tag=b', 'samplemanager', '/DefaultTestContainer');
         expect(url).toBeDefined();
         // Repeated keys should be preserved as an array of values
         expect(url.toString()).toEqual('/samples?tag=a&tag=b');
@@ -171,11 +154,7 @@ describe('AppURL', () => {
 
     test('fromMenuUrl with different containerPath', () => {
         // containerPath differs from the current container, so the URL is rendered as a full URL
-        const url = AppURL.fromMenuUrl(
-            '#/samples/blood',
-            'samplemanager',
-            '/DefaultTestContainer/ChildFolder'
-        );
+        const url = AppURL.fromMenuUrl('#/samples/blood', 'samplemanager', '/DefaultTestContainer/ChildFolder');
         expect(url).toBeDefined();
         expect(url.getContainerPath()).toEqual('/DefaultTestContainer/ChildFolder');
         expect(url.isAppPath()).not.toBeTruthy();

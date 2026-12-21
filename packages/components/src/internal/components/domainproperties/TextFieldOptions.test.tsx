@@ -78,21 +78,21 @@ describe('TextFieldOptions', () => {
 
     test('Scannable Option field not shown - showScannableOption true, appPropertiesOnly false', () => {
         renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={true} appPropertiesOnly={false} />
+            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption appPropertiesOnly={false} />
         );
         expect(document.querySelectorAll(SCANNABLE_OPTION_SELECTOR)).toHaveLength(0);
     });
 
     test('Scannable Option field not shown - showScannableOption false, appPropertiesOnly true', () => {
         renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={false} appPropertiesOnly={true} />
+            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={false} appPropertiesOnly />
         );
         expect(document.querySelectorAll(SCANNABLE_OPTION_SELECTOR)).toHaveLength(0);
     });
 
     test('Scannable Option field shown and default false', () => {
         renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly={true} showScannableOption={true} />
+            <TextFieldOptions {...DEFAULT_PROPS} appPropertiesOnly showScannableOption />
         );
         const scannable = document.querySelector(SCANNABLE_OPTION_SELECTOR);
         expect(scannable).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('TextFieldOptions', () => {
 
     test('Scannable Option value - scannable true', () => {
         renderWithAppContext(
-            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption={true} appPropertiesOnly={true} scannable={true} />
+            <TextFieldOptions {...DEFAULT_PROPS} showScannableOption appPropertiesOnly scannable />
         );
         expect(document.querySelector(SCANNABLE_OPTION_SELECTOR)).toBeChecked();
     });
@@ -110,8 +110,8 @@ describe('TextFieldOptions', () => {
         renderWithAppContext(
             <TextFieldOptions
                 {...DEFAULT_PROPS}
-                showScannableOption={true}
-                appPropertiesOnly={true}
+                showScannableOption
+                appPropertiesOnly
                 scannable={false}
             />
         );

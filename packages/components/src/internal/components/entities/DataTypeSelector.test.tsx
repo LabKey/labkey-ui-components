@@ -275,7 +275,7 @@ describe('DataTypeSelector', () => {
         expect(document.querySelectorAll('.col-md-6')).toHaveLength(2);
 
         const archivedSectionHeader = document.querySelectorAll('.container-expandable');
-        expect(archivedSectionHeader.length).toBe(1);
+        expect(archivedSectionHeader).toHaveLength(1);
         await userEvent.click(document.querySelector('.container-expandable__inactive'));
         expect(document.querySelectorAll('.folder-faceted-data-type')).toHaveLength(3);
         expect(document.querySelectorAll('.folder-faceted-data-type')[2]).toHaveTextContent('PBMC');

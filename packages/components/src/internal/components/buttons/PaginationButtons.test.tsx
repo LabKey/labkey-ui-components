@@ -25,8 +25,8 @@ describe('PaginationButtons', () => {
         expect(document.querySelector(totalSelector).textContent).toBe('60');
 
         // verify prev/next button is disabled/enabled
-        expect(document.querySelector(prevSelector).hasAttribute('disabled')).toBe(true);
-        expect(document.querySelector(nextSelector).hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector(prevSelector)).toBeDisabled();
+        expect(document.querySelector(nextSelector)).not.toBeDisabled();
 
         // click next button, enabled
         expect(prev).toHaveBeenCalledTimes(0);
@@ -50,8 +50,8 @@ describe('PaginationButtons', () => {
         expect(document.querySelector(totalSelector).textContent).toBe('60');
 
         // verify prev/next button is disabled/enabled
-        expect(document.querySelector(prevSelector).hasAttribute('disabled')).toBe(false);
-        expect(document.querySelector(nextSelector).hasAttribute('disabled')).toBe(true);
+        expect(document.querySelector(prevSelector)).not.toBeDisabled();
+        expect(document.querySelector(nextSelector)).toBeDisabled();
 
         // click prev button, enabled
         expect(prev).toHaveBeenCalledTimes(0);
@@ -75,8 +75,8 @@ describe('PaginationButtons', () => {
         expect(document.querySelector(totalSelector).textContent).toBe('10');
 
         // verify prev/next button is disabled/enabled
-        expect(document.querySelector(prevSelector).hasAttribute('disabled')).toBe(true);
-        expect(document.querySelector(nextSelector).hasAttribute('disabled')).toBe(true);
+        expect(document.querySelector(prevSelector)).toBeDisabled();
+        expect(document.querySelector(nextSelector)).toBeDisabled();
 
         // click next button
         expect(prev).toHaveBeenCalledTimes(0);
@@ -100,8 +100,8 @@ describe('PaginationButtons', () => {
         expect(document.querySelector(totalSelector).textContent).toBe('63');
 
         // verify prev/next button is disabled/enabled
-        expect(document.querySelector(prevSelector).hasAttribute('disabled')).toBe(false);
-        expect(document.querySelector(nextSelector).hasAttribute('disabled')).toBe(true);
+        expect(document.querySelector(prevSelector)).not.toBeDisabled();
+        expect(document.querySelector(nextSelector)).toBeDisabled();
 
         // click prev button, enabled
         expect(prev).toHaveBeenCalledTimes(0);

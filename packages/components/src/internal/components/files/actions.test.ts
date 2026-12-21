@@ -158,7 +158,7 @@ describe('getFileExtension', () => {
     });
 
     test('undefined filename', () => {
-        expect(getFileExtension(undefined)).toBe(undefined);
+        expect(getFileExtension(undefined)).toBeUndefined();
     });
 
     test('no extension', () => {

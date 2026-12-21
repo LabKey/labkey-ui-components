@@ -273,7 +273,7 @@ describe('FilterExpressionView', () => {
 
         const radios = document.querySelectorAll('input[type="radio"]');
 
-        expect(radios.length).toBe(2);
+        expect(radios).toHaveLength(2);
 
         expect(radios.item(0).getAttribute('value')).toEqual('true');
         expect(radios.item(0).getAttribute('checked')).toBeDefined();
@@ -359,7 +359,7 @@ describe('FilterExpressionView', () => {
             <FilterExpressionView
                 field={intField}
                 fieldFilters={[Filter.create('IntField', '1,200', Filter.Types.BETWEEN)]}
-                disabled={true}
+                disabled
             />
         );
         validate(Ops, 0, 2, 2, 0, 'between', '1', '200', true);

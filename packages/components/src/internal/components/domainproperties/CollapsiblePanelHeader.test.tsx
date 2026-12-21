@@ -13,11 +13,11 @@ describe('<CollapsiblePanelHeader/>', () => {
             <CollapsiblePanelHeader
                 id="test-id"
                 title="Test Title"
-                collapsed={true}
-                collapsible={true}
-                controlledCollapse={true}
+                collapsed
+                collapsible
+                controlledCollapse
                 panelStatus="NONE"
-                isValid={true}
+                isValid
                 togglePanel={jest.fn()}
             />
         );
@@ -31,10 +31,10 @@ describe('<CollapsiblePanelHeader/>', () => {
             <CollapsiblePanelHeader
                 id="test-id"
                 title="Test Title"
-                collapsed={true}
-                collapsible={true}
-                controlledCollapse={true}
-                isValid={true}
+                collapsed
+                collapsible
+                controlledCollapse
+                isValid
                 togglePanel={jest.fn()}
                 titlePrefix="Test Prefix"
                 headerDetails="N Fields"
@@ -53,7 +53,7 @@ describe('<CollapsiblePanelHeader/>', () => {
                 title="Test Title"
                 isValid
                 togglePanel={jest.fn()}
-                collapsed={true}
+                collapsed
                 collapsible={false}
                 controlledCollapse={false}
                 headerDetails="N Fields"

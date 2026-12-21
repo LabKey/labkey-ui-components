@@ -139,7 +139,7 @@ describe('LabelTemplateDetails', () => {
         renderWithAppContext(
             <LabelTemplateDetails
                 {...DEFAULT_PROPS}
-                isNew={true}
+                isNew
                 template={new LabelTemplate({ name: '', path: '', description: '', container: '' })}
                 isDefaultable={false}
             />
@@ -157,7 +157,7 @@ describe('LabelTemplateDetails', () => {
                 {...DEFAULT_PROPS}
                 isNew={false}
                 template={template}
-                isDefaultable={true}
+                isDefaultable
                 defaultLabel={1}
             />
         );
@@ -179,7 +179,7 @@ describe('LabelTemplateDetails', () => {
                 {...DEFAULT_PROPS}
                 isNew={false}
                 template={template}
-                isDefaultable={true}
+                isDefaultable
                 defaultLabel={1}
             />
         );

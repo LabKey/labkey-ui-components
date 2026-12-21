@@ -22,7 +22,7 @@ describe('CommentTextArea', () => {
     });
 
     test('is required', () => {
-        render(<CommentTextArea actionName="Action" onChange={jest.fn()} requiresUserComment={true} />);
+        render(<CommentTextArea actionName="Action" onChange={jest.fn()} requiresUserComment />);
         expect(document.querySelector('textarea').getAttribute('placeholder')).toBe('Enter reason (required)');
         expect(document.querySelector('label').textContent).toBe('Reason for Action *');
     });

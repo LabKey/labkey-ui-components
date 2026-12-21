@@ -26,7 +26,7 @@ describe('LabelOverlay', () => {
     });
 
     it('renders label with overlay, required = false, and addLabelAsterisk = true, not formsy', () => {
-        render(<LabelOverlay addLabelAsterisk={true} isFormsy={false} label="Test Label" required={false} />);
+        render(<LabelOverlay addLabelAsterisk isFormsy={false} label="Test Label" required={false} />);
         expect(document.querySelector('.control-label')).toHaveTextContent('Test Label *');
         expect(document.querySelectorAll('.fa-question-circle')).toHaveLength(1);
     });

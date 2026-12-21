@@ -55,7 +55,7 @@ describe('Lineage Graph', () => {
                 const visGraphOptions = ESLineage.generateGraph({
                     grouping: { generations: LINEAGE_GROUPING_GENERATIONS.All },
                 });
-                expect(visGraphOptions.nodes.length).toBe(4);
+                expect(visGraphOptions.nodes).toHaveLength(4);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['expression1', 'run1', 'run2', 'child1']));
@@ -66,7 +66,7 @@ describe('Lineage Graph', () => {
                 const visGraphOptions = ESLineage.generateGraph({
                     grouping: { generations: LINEAGE_GROUPING_GENERATIONS.Multi },
                 });
-                expect(visGraphOptions.nodes.length).toBe(3);
+                expect(visGraphOptions.nodes).toHaveLength(3);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['expression1', 'run1', 'run2']));
@@ -77,7 +77,7 @@ describe('Lineage Graph', () => {
                     filters: [new LineageFilter('type', ['Data'])],
                     filterIn: true,
                 });
-                expect(visGraphOptions.nodes.length).toBe(1);
+                expect(visGraphOptions.nodes).toHaveLength(1);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['expression1']));
@@ -93,7 +93,7 @@ describe('Lineage Graph', () => {
                     filters: [new LineageFilter('type', ['Data'])],
                     filterIn: false,
                 });
-                expect(visGraphOptions.nodes.length).toBe(0);
+                expect(visGraphOptions.nodes).toHaveLength(0);
             });
 
             test('Expression System lineage filtering in only type Sample with generations=Multi', () => {
@@ -104,7 +104,7 @@ describe('Lineage Graph', () => {
                 });
                 // there is only 1 node of type Sample in the ESLineage,
                 // but it will not show because the seed is of type Data and is being filtered out
-                expect(visGraphOptions.nodes.length).toBe(0);
+                expect(visGraphOptions.nodes).toHaveLength(0);
             });
 
             test('Sample Lineage filtering in only type Sample with generations=Multi', () => {
@@ -113,7 +113,7 @@ describe('Lineage Graph', () => {
                     filterIn: true,
                     grouping: { generations: LINEAGE_GROUPING_GENERATIONS.Multi },
                 });
-                expect(visGraphOptions.nodes.length).toBe(1);
+                expect(visGraphOptions.nodes).toHaveLength(1);
                 expect(visGraphOptions.nodes.getIds()).toContain('child1');
             });
 
@@ -126,7 +126,7 @@ describe('Lineage Graph', () => {
                         generations: LINEAGE_GROUPING_GENERATIONS.Multi,
                     },
                 });
-                expect(visGraphOptions.nodes.length).toBe(2);
+                expect(visGraphOptions.nodes).toHaveLength(2);
             });
 
             test('Sample lineage filtering in only types Data or Sample with multi generations and children clustering', () => {
@@ -138,7 +138,7 @@ describe('Lineage Graph', () => {
                         generations: LINEAGE_GROUPING_GENERATIONS.Multi,
                     },
                 });
-                expect(visGraphOptions.nodes.length).toBe(2);
+                expect(visGraphOptions.nodes).toHaveLength(2);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['expression1', 'child1']));
@@ -154,8 +154,8 @@ describe('Lineage Graph', () => {
                         generations: LINEAGE_GROUPING_GENERATIONS.All,
                     },
                 });
-                expect(graph.nodes.length).toBe(7);
-                expect(graph.edges.length).toBe(6);
+                expect(graph.nodes).toHaveLength(7);
+                expect(graph.edges).toHaveLength(6);
 
                 const ids = graph.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['sample0', 'sample1', 'sample2', 'sample4', 'sample5']));
@@ -177,11 +177,11 @@ describe('Lineage Graph', () => {
                 );
 
                 const fromS4 = graph.edges.get({ filter: e => e.from === 'sample4' });
-                expect(fromS4.length).toBe(1);
+                expect(fromS4).toHaveLength(1);
                 expect(fromS4[0].to).toBe('sample5');
 
                 const toS4 = graph.edges.get({ filter: e => e.to === 'sample4' });
-                expect(toS4.length).toBe(1);
+                expect(toS4).toHaveLength(1);
                 expect(toS4[0].from).toContain('combined:');
                 const combinedNode1Id = toS4[0].from;
                 const combinedNode1 = graph.nodes.get(combinedNode1Id) as VisGraphCombinedNode;
@@ -190,7 +190,7 @@ describe('Lineage Graph', () => {
                 );
 
                 const combinedNodes = graph.getCombinedNodes();
-                expect(combinedNodes.length).toBe(2);
+                expect(combinedNodes).toHaveLength(2);
 
                 const combinedNode2 = combinedNodes[0].id == combinedNode1Id ? combinedNodes[1] : combinedNodes[0];
                 expect(combinedNode2.containedNodes.map(n => n.name)).toEqual(
@@ -209,7 +209,7 @@ describe('Lineage Graph', () => {
                         parentDepth: 2,
                     },
                 });
-                expect(graph.nodes.length).toBe(4);
+                expect(graph.nodes).toHaveLength(4);
 
                 const ids = graph.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['sample2', 'sample4', 'sample5']));
@@ -233,7 +233,7 @@ describe('Lineage Graph', () => {
                 );
 
                 const combinedNodes = graph.getCombinedNodes();
-                expect(combinedNodes.length).toBe(1);
+                expect(combinedNodes).toHaveLength(1);
                 expect(combinedNodes[0].containedNodes.map(n => n.name)).toEqual(
                     expect.arrayContaining(['sample 3', 'sample 6'])
                 );
@@ -243,34 +243,34 @@ describe('Lineage Graph', () => {
 
     describe('collapsed nodes', () => {
         function verifyCollapsedNodesTest(graph) {
-            expect(graph.nodes.length).toBe(4);
-            expect(graph.edges.length).toBe(4);
+            expect(graph.nodes).toHaveLength(4);
+            expect(graph.edges).toHaveLength(4);
 
             const ids = graph.nodes.getIds();
             expect(ids).toEqual(expect.arrayContaining(['S1', 'R1', 'R2']));
             expect(ids).toEqual(expect.not.arrayContaining(['S2', 'S3', 'S4']));
 
             const combinedNodes = graph.getCombinedNodes();
-            expect(combinedNodes.length).toBe(1);
+            expect(combinedNodes).toHaveLength(1);
             const combinedNode = combinedNodes[0];
             const containedNodes = combinedNode.containedNodes.map(n => n.name);
             expect(containedNodes).toEqual(expect.arrayContaining(['S2', 'S3', 'S4']));
 
             // verify combined node edges
             const edgesFromR1 = graph.edges.get({ filter: (edge: Edge) => edge.from === 'R1' });
-            expect(edgesFromR1.length).toBe(1);
+            expect(edgesFromR1).toHaveLength(1);
             expect(edgesFromR1[0].to).toBe(combinedNode.id);
 
             const edgesFromR2 = graph.edges.get({ filter: (edge: Edge) => edge.from === 'R2' });
-            expect(edgesFromR2.length).toBe(1);
+            expect(edgesFromR2).toHaveLength(1);
             expect(edgesFromR2[0].to).toBe(combinedNode.id);
 
             const edgesToCombined = graph.edges.get({ filter: (edge: Edge) => edge.to === combinedNode.id });
-            expect(edgesToCombined.length).toBe(2);
+            expect(edgesToCombined).toHaveLength(2);
             expect(edgesToCombined.map(e => e.from)).toEqual(expect.arrayContaining(['R1', 'R2']));
 
             const edgesFromCombined = graph.edges.get({ filter: (edge: Edge) => edge.from === combinedNode.id });
-            expect(edgesFromCombined.length).toBe(0);
+            expect(edgesFromCombined).toHaveLength(0);
         }
 
         test('edge to an existing node (R1->S2) will be moved to the collapsed node (S2+S3+S4)', () => {
@@ -364,29 +364,29 @@ describe('Lineage Graph', () => {
                     grouping: { combineSize: 3 },
                 });
 
-                expect(graph.nodes.length).toBe(6);
-                expect(graph.edges.length).toBe(8);
+                expect(graph.nodes).toHaveLength(6);
+                expect(graph.edges).toHaveLength(8);
 
                 const ids = graph.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['S1', 'R1', 'R2', 'R3']));
                 expect(ids).toEqual(expect.not.arrayContaining(['S2', 'S3', 'S4', 'S5', 'S6']));
 
                 const combinedNodes = graph.getCombinedNodes();
-                expect(combinedNodes.length).toBe(2);
+                expect(combinedNodes).toHaveLength(2);
                 const combinedNodeIds = combinedNodes.map(n => n.id);
 
                 // R1 should connect to both combined nodes
                 const edgesFromR1 = graph.edges.get({
                     filter: (edge: Edge) => edge.from === 'R1',
                 });
-                expect(edgesFromR1.length).toBe(2);
+                expect(edgesFromR1).toHaveLength(2);
                 expect(edgesFromR1.map(e => e.to)).toEqual(expect.arrayContaining(combinedNodeIds));
 
                 // R2 should connect to both combined nodes
                 const edgesFromR2 = graph.edges.get({
                     filter: (edge: Edge) => edge.from === 'R2',
                 });
-                expect(edgesFromR2.length).toBe(2);
+                expect(edgesFromR2).toHaveLength(2);
                 expect(edgesFromR2.map(e => e.to)).toEqual(expect.arrayContaining(combinedNodeIds));
 
                 // combined nodes should both have edges to R3
@@ -394,7 +394,7 @@ describe('Lineage Graph', () => {
                     const edgesFromCombined = graph.edges.get({
                         filter: (edge: Edge) => edge.from === combinedNode.id,
                     });
-                    expect(edgesFromCombined.length).toBe(1);
+                    expect(edgesFromCombined).toHaveLength(1);
                     expect(edgesFromCombined.map(e => e.to)).toEqual(expect.arrayContaining(['R3']));
 
                     // verify contents
@@ -503,14 +503,14 @@ describe('Lineage Graph', () => {
             // will render standard non hierarchical graph with no options object
             test('Should generate graph of the complete result', () => {
                 const visGraphOptions = generate(ESLineageResult);
-                expect(visGraphOptions.nodes.length).toBe(ESLineageResult.nodes.size);
+                expect(visGraphOptions.nodes).toHaveLength(ESLineageResult.nodes.size);
             });
 
             // test given the unfiltered LineageResult and default Grouping Options:
             // generations = 'all'
             test('Should generate graph with default LineageGroupingOptions', () => {
                 const visGraphOptions = generate(ESLineageResult);
-                expect(visGraphOptions.nodes.length).toBe(ESLineageResult.nodes.size);
+                expect(visGraphOptions.nodes).toHaveLength(ESLineageResult.nodes.size);
             });
 
             // test generate using ESLineageResult and Grouping Options of:
@@ -521,8 +521,8 @@ describe('Lineage Graph', () => {
                         generations: LINEAGE_GROUPING_GENERATIONS.Nearest,
                     },
                 });
-                expect(visGraphOptions.nodes.length).toBe(3);
-                expect(visGraphOptions.edges.length).toBe(2);
+                expect(visGraphOptions.nodes).toHaveLength(3);
+                expect(visGraphOptions.edges).toHaveLength(2);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['expression1', 'run1', 'run2']));
@@ -537,8 +537,8 @@ describe('Lineage Graph', () => {
                         generations: LINEAGE_GROUPING_GENERATIONS.Nearest,
                     },
                 });
-                expect(visGraphOptions.nodes.length).toBe(2);
-                expect(visGraphOptions.edges.length).toBe(1);
+                expect(visGraphOptions.nodes).toHaveLength(2);
+                expect(visGraphOptions.edges).toHaveLength(1);
 
                 const ids = visGraphOptions.nodes.getIds();
                 expect(ids).toEqual(expect.arrayContaining(['child1', 'run1']));
@@ -552,7 +552,7 @@ describe('Lineage Graph', () => {
                         nodes: {},
                     })
                 );
-                expect(visGraphOptions.nodes.length).toBe(0);
+                expect(visGraphOptions.nodes).toHaveLength(0);
             });
         });
     });

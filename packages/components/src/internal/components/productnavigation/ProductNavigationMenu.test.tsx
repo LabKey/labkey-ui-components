@@ -149,9 +149,9 @@ describe('ProductNavigationMenu', () => {
         expect(getSelectedProduct(TEST_PRODUCTS, 'a')).toBe(TEST_PRODUCTS[0]);
         expect(getSelectedProduct(TEST_PRODUCTS, 'b')).toBe(TEST_PRODUCTS[1]);
         expect(getSelectedProduct(TEST_PRODUCTS, 'c')).toBe(TEST_PRODUCTS[2]);
-        expect(getSelectedProduct(TEST_PRODUCTS, 'd')).toBe(undefined);
-        expect(getSelectedProduct(TEST_PRODUCTS, undefined)).toBe(undefined);
-        expect(getSelectedProduct(undefined, 'a')).toBe(undefined);
-        expect(getSelectedProduct([], 'a')).toBe(undefined);
+        expect(getSelectedProduct(TEST_PRODUCTS, 'd')).toBeUndefined();
+        expect(getSelectedProduct(TEST_PRODUCTS, undefined)).toBeUndefined();
+        expect(getSelectedProduct(undefined, 'a')).toBeUndefined();
+        expect(getSelectedProduct([], 'a')).toBeUndefined();
     });
 });

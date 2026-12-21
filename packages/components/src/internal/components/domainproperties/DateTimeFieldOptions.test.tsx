@@ -3,13 +3,10 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React from 'react';
-
 import { userEvent } from '@testing-library/user-event';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
-
 import { isValidAltDateTimeFormatOptions } from '../../util/Date';
-
 import { AppContextTestProviderProps } from '../../test/testHelpers';
 
 import { createFormInputId } from './utils';

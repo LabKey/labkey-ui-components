@@ -82,7 +82,7 @@ describe('<EntityDetailsForm/>', () => {
                     nameExpression: 'Test Name Expression',
                 })}
                 onNameFieldHover={onNameFieldHover}
-                showPreviewName={true}
+                showPreviewName
                 previewName="abc"
             />
         );

@@ -22,7 +22,7 @@ describe('<TimelineView />', () => {
             <TimelineView
                 events={events}
                 showRecentFirst={false}
-                selectionDisabled={true}
+                selectionDisabled
                 onEventSelection={jest.fn()}
                 selectedEvent={null}
                 selectedEntityConnectionInfo={null}
@@ -38,7 +38,7 @@ describe('<TimelineView />', () => {
             <TimelineView
                 events={events}
                 showRecentFirst={false}
-                selectionDisabled={true}
+                selectionDisabled
                 onEventSelection={jest.fn()}
                 selectedEvent={null}
                 selectedEntityConnectionInfo={null}
@@ -54,7 +54,7 @@ describe('<TimelineView />', () => {
             <TimelineView
                 events={events}
                 showRecentFirst={false}
-                selectionDisabled={true}
+                selectionDisabled
                 onEventSelection={jest.fn()}
                 selectedEvent={events[1]}
                 selectedEntityConnectionInfo={[{ firstEvent: events[1], lastEvent: events[5], isCompleted: true }]}
@@ -70,7 +70,7 @@ describe('<TimelineView />', () => {
             <TimelineView
                 events={events}
                 showRecentFirst={false}
-                selectionDisabled={true}
+                selectionDisabled
                 onEventSelection={jest.fn()}
                 selectedEvent={events[7]}
                 selectedEntityConnectionInfo={[{ firstEvent: events[2], lastEvent: events[7], isCompleted: false }]}
@@ -93,7 +93,7 @@ describe('<TimelineView />', () => {
             <TimelineView
                 events={events}
                 showRecentFirst={false}
-                selectionDisabled={true}
+                selectionDisabled
                 onEventSelection={jest.fn()}
                 selectedEvent={events[7]}
                 selectedEntityConnectionInfo={null}

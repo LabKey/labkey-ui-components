@@ -19,7 +19,7 @@ describe('RadioGroupInput', () => {
         if (hidden) {
             expect(element.textContent).toBe('');
         } else {
-            expect(element.textContent).toContain(option.label);
+            expect(element).toHaveTextContent(option.label);
         }
         const input = element.querySelector('input');
         expect(input.getAttribute('value')).toBe(option.value);

@@ -57,7 +57,7 @@ describe('PrintLabelsModal', () => {
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain('Select samples to print labels for.');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('Select samples to print labels for.');
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBe('');
     });
 
@@ -68,7 +68,7 @@ describe('PrintLabelsModal', () => {
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 1 Sample with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             "Confirm you've selected the samples you want and the proper label template."
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();
@@ -83,7 +83,7 @@ describe('PrintLabelsModal', () => {
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 1 Sample with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(1);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             'Choose the number of copies of the label for this sample'
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();
@@ -98,7 +98,7 @@ describe('PrintLabelsModal', () => {
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 3 Samples with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             "Confirm you've selected the samples you want and the proper label template."
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();

@@ -13,6 +13,7 @@ module.exports = {
     globals: {
         LABKEY: {
             contextPath: CONTEXT_PATH,
+            devMode: false,
             container: {
                 id: 'e28ed3a3-4d74-103b-9678-6554da263543',
                 path: CONTAINER_PATH,

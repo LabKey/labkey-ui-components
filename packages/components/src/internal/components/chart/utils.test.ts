@@ -468,9 +468,9 @@ describe('createHorizontalBarLegendData', () => {
 
 describe('getFieldDataType', () => {
     test('without data', () => {
-        expect(getFieldDataType(undefined)).toBe(undefined);
-        expect(getFieldDataType(null)).toBe(undefined);
-        expect(getFieldDataType({})).toBe(undefined);
+        expect(getFieldDataType(undefined)).toBeUndefined();
+        expect(getFieldDataType(null)).toBeUndefined();
+        expect(getFieldDataType({})).toBeUndefined();
         expect(getFieldDataType({ displayFieldJsonType: undefined, jsonType: undefined, type: undefined })).toBe(
             undefined
         );
@@ -591,7 +591,7 @@ describe('getSelectOptions', () => {
         };
         const field = { name: 'x' } as ChartFieldInfo;
         const options = getSelectOptions(model, BAR_CHART_TYPE, field);
-        expect(options.length).toBe(2);
+        expect(options).toHaveLength(2);
     });
 
     test('isMeasureDimensionMatch', () => {
@@ -601,6 +601,6 @@ describe('getSelectOptions', () => {
         };
         const field = { name: 'x' } as ChartFieldInfo;
         const options = getSelectOptions(model, BAR_CHART_TYPE, field);
-        expect(options.length).toBe(3);
+        expect(options).toHaveLength(3);
     });
 });

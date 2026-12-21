@@ -39,11 +39,11 @@ describe('<ReportList />', () => {
     test('Render with no data', () => {
         const { container } = render(<ReportList loading={false} reports={[]} onReportClicked={noop} />);
         expect(container.querySelectorAll('.fa-spinner')).toHaveLength(0);
-        expect(container.querySelector(messageSelector).textContent).toContain('No reports');
+        expect(container.querySelector(messageSelector)).toHaveTextContent('No reports');
     });
 
     test('Render loading', () => {
-        const { container } = render(<ReportList loading={true} reports={[]} onReportClicked={noop} />);
+        const { container } = render(<ReportList loading reports={[]} onReportClicked={noop} />);
         expect(container.querySelectorAll('.fa-spinner')).toHaveLength(1);
     });
 
@@ -71,8 +71,8 @@ describe('<ReportListItem />', () => {
         const onClick = jest.fn();
         const { container } = render(<ReportListItem report={report} onClick={onClick} />);
         expect(container.querySelectorAll(createdBySelector)).toHaveLength(1);
-        expect(container.textContent).toContain(report.createdBy);
-        expect(container.textContent).toContain(report.name);
+        expect(container).toHaveTextContent(report.createdBy);
+        expect(container).toHaveTextContent(report.name);
         // jsdom resolves the hash-only href against the test page's URL
         const pageUrl = 'http://localhost/labkey/DefaultTestContainer/samplemanager-app.view';
         const expectedHref = `${pageUrl}#${report.appUrl.toString()}`;

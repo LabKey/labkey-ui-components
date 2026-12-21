@@ -42,7 +42,7 @@ describe('PreviewGrid render', () => {
                 numCols={4}
                 numRows={3}
                 queryInfo={QUERY_INFO}
-                loading={true}
+                loading
                 error={undefined}
                 data={DATA}
             />

@@ -56,7 +56,7 @@ describe('Controls', () => {
         await userEvent.type(inputWrapper, '100');
 
         expect(document.querySelectorAll('.text-danger')).toHaveLength(1);
-        expect(document.querySelector('.text-danger').textContent).toContain('A max of 10 rows are allowed');
+        expect(document.querySelector('.text-danger')).toHaveTextContent('A max of 10 rows are allowed');
     });
 
     test('invalid row count with maxTotalCount', async () => {

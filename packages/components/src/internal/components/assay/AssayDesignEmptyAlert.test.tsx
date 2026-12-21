@@ -51,7 +51,7 @@ describe('AssayDesignEmptyAlert', () => {
         });
         await waitFor(() => {
             // Expect default message
-            expect(document.querySelectorAll(EMPTY_ALERT)[0].textContent).toContain('No assays are currently active.');
+            expect(document.querySelectorAll(EMPTY_ALERT)[0]).toHaveTextContent('No assays are currently active.');
 
             // Expect link to design
             expect(document.querySelectorAll(`${EMPTY_ALERT} a`)[0].getAttribute('href')).toEqual(
@@ -87,7 +87,7 @@ describe('AssayDesignEmptyAlert', () => {
             serverContext: childFolderContext,
         });
         await waitFor(() => {
-            expect(document.querySelectorAll(EMPTY_ALERT)[0].textContent).toContain('No assays are currently active.');
+            expect(document.querySelectorAll(EMPTY_ALERT)[0]).toHaveTextContent('No assays are currently active.');
             // Expect link to design
             expect(document.querySelectorAll(`${EMPTY_ALERT} a`)[0].getAttribute('href')).toEqual(
                 NEW_ASSAY_DESIGN_HREF.toHref()

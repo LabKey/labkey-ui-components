@@ -33,30 +33,30 @@ describe('AttachmentCard', () => {
         const isImage = iconFontCls === null;
         const isLoading = loadingCount > 0;
 
-        expect(document.querySelectorAll('.attachment-card').length).toBe(renderedCount);
-        expect(document.querySelectorAll('.attachment-card__body').length).toBe(renderedCount);
-        expect(document.querySelectorAll('.attachment-card__icon').length).toBe(renderedCount);
-        expect(document.querySelectorAll('.attachment-card__icon_img').length).toBe(
+        expect(document.querySelectorAll('.attachment-card')).toHaveLength(renderedCount);
+        expect(document.querySelectorAll('.attachment-card__body')).toHaveLength(renderedCount);
+        expect(document.querySelectorAll('.attachment-card__icon')).toHaveLength(renderedCount);
+        expect(document.querySelectorAll('.attachment-card__icon_img')).toHaveLength(
             isImage && !isLoading ? renderedCount : 0
         );
-        expect(document.querySelectorAll('.attachment-card__icon_tile').length).toBe(!isImage ? renderedCount : 0);
-        expect(document.querySelectorAll('.attachment-card__content').length).toBe(renderedCount);
-        expect(document.querySelectorAll('.attachment-card__description').length).toBe(descriptionCount);
-        expect(document.querySelectorAll('.attachment-card__size').length).toBe(renderedCount);
-        expect(document.querySelectorAll('.attachment-unavailable').length).toBe(available ? 0 : 1);
+        expect(document.querySelectorAll('.attachment-card__icon_tile')).toHaveLength(!isImage ? renderedCount : 0);
+        expect(document.querySelectorAll('.attachment-card__content')).toHaveLength(renderedCount);
+        expect(document.querySelectorAll('.attachment-card__description')).toHaveLength(descriptionCount);
+        expect(document.querySelectorAll('.attachment-card__size')).toHaveLength(renderedCount);
+        expect(document.querySelectorAll('.attachment-unavailable')).toHaveLength(available ? 0 : 1);
 
         const showMenu = canDownload || canRemove || canCopy;
-        expect(document.querySelectorAll('.attachment-unavailable-wide').length).toBe(available || showMenu ? 0 : 1);
-        expect(document.querySelectorAll('.attachment-card__menu').length).toBe(
+        expect(document.querySelectorAll('.attachment-unavailable-wide')).toHaveLength(available || showMenu ? 0 : 1);
+        expect(document.querySelectorAll('.attachment-card__menu')).toHaveLength(
             isLoading || !showMenu ? 0 : renderedCount
         );
-        expect(document.querySelectorAll('.fa-spinner').length).toBe(loadingCount);
+        expect(document.querySelectorAll('.fa-spinner')).toHaveLength(loadingCount);
 
         if (!isImage) {
-            expect(document.querySelectorAll('.' + iconFontCls).length).toBe(1);
+            expect(document.querySelectorAll('.' + iconFontCls)).toHaveLength(1);
         }
 
-        expect(document.querySelectorAll('.lk-menu-item').length).toBe(
+        expect(document.querySelectorAll('.lk-menu-item')).toHaveLength(
             (canDownload ? 1 : 0) + (canRemove ? 1 : 0) + (canCopy ? 1 : 0)
         );
     }
@@ -156,7 +156,7 @@ describe('AttachmentCard', () => {
             />
         );
         validate(true, null);
-        expect(document.querySelectorAll('.testcls').length).toBe(1);
+        expect(document.querySelectorAll('.testcls')).toHaveLength(1);
         expect(document.querySelector('.attachment-card__icon_img').getAttribute('src')).toBe('testurl');
         expect(document.querySelector('.attachment-card__icon_img').getAttribute('alt')).toBe('test.png');
     });
@@ -172,7 +172,7 @@ describe('AttachmentCard', () => {
             />
         );
         validate(true, null, 0, 0, true, true, true, true);
-        expect(document.querySelectorAll('.testcls').length).toBe(1);
+        expect(document.querySelectorAll('.testcls')).toHaveLength(1);
         expect(document.querySelector('.attachment-card__icon_img').getAttribute('src')).toBe('testurl');
         expect(document.querySelector('.attachment-card__icon_img').getAttribute('alt')).toBe('test.png');
     });
@@ -184,13 +184,13 @@ describe('AttachmentCard', () => {
                 attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
                 imageURL="testurl"
                 imageCls="testcls"
-                allowDownload={true}
+                allowDownload
             />
         );
         validate(true, 'fa-test', 0, 0, false, false);
-        expect(document.querySelectorAll('.testcls').length).toBe(0);
-        expect(document.querySelectorAll('.attachment-card__icon_img').length).toBe(0);
-        expect(document.querySelectorAll('.attachment-card__icon_img').length).toBe(0);
+        expect(document.querySelectorAll('.testcls')).toHaveLength(0);
+        expect(document.querySelectorAll('.attachment-card__icon_img')).toHaveLength(0);
+        expect(document.querySelectorAll('.attachment-card__icon_img')).toHaveLength(0);
     });
 
     test('image attachment, with onCopyLink, unavailable', () => {
@@ -200,14 +200,14 @@ describe('AttachmentCard', () => {
                 attachment={{ ...DEFAULT_PROPS.attachment, name: 'test.png', unavailable: true }}
                 imageURL="testurl"
                 imageCls="testcls"
-                allowDownload={true}
+                allowDownload
                 onCopyLink={jest.fn()}
             />
         );
         validate(true, 'fa-test', 0, 0, false, false);
-        expect(document.querySelectorAll('.testcls').length).toBe(0);
-        expect(document.querySelectorAll('.attachment-card__icon_img').length).toBe(0);
-        expect(document.querySelectorAll('.attachment-card__icon_img').length).toBe(0);
+        expect(document.querySelectorAll('.testcls')).toHaveLength(0);
+        expect(document.querySelectorAll('.attachment-card__icon_img')).toHaveLength(0);
+        expect(document.querySelectorAll('.attachment-card__icon_img')).toHaveLength(0);
     });
 
     test('recently created', () => {
@@ -235,6 +235,6 @@ describe('AttachmentCard', () => {
     test('outerCls', () => {
         render(<AttachmentCard {...DEFAULT_PROPS} outerCls="outer-class-test" />);
         validate();
-        expect(document.querySelectorAll('.outer-class-test').length).toBe(1);
+        expect(document.querySelectorAll('.outer-class-test')).toHaveLength(1);
     });
 });

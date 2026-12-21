@@ -620,12 +620,12 @@ import {
 } from './internal/test/testHelpers';
 import { renderWithAppContext } from './internal/test/reactTestLibraryHelpers';
 import {
-    setRouterLocation,
-    setRouterMatch,
-    setRouterNavigate,
-    setRouterParams,
-    setRouterSearchParams,
-    setRouterSetSearchParams,
+    setTestRouterLocation,
+    setTestRouterMatch,
+    setTestRouterNavigate,
+    setTestRouterParams,
+    setTestRouterSearchParams,
+    setTestRouterSetSearchParams,
 } from './internal/test/reactRouter';
 import { restoreTestLocationAfterEach, setTestLocation } from './internal/test/location';
 import {
@@ -1773,12 +1773,12 @@ export {
     ServerContextProvider,
     ServerNotificationModel,
     setDomainFields,
-    setRouterLocation,
-    setRouterMatch,
-    setRouterNavigate,
-    setRouterParams,
-    setRouterSearchParams,
-    setRouterSetSearchParams,
+    setTestRouterLocation,
+    setTestRouterMatch,
+    setTestRouterNavigate,
+    setTestRouterParams,
+    setTestRouterSearchParams,
+    setTestRouterSetSearchParams,
     setSelected,
     setSnapshotSelections,
     setTestLocation,

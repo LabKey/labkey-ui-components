@@ -21,7 +21,7 @@ import { ServerContext } from '../base/ServerContext';
 import { TEST_LKS_STARTER_MODULE_CONTEXT, TEST_LKSM_STARTER_MODULE_CONTEXT } from '../../productFixtures';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
-import { setRouterLocation } from '../../test/reactRouter';
+import { setTestRouterLocation } from '../../test/reactRouter';
 
 import { NavigationBar } from './NavigationBar';
 import { getNavigationTestAPIWrapper } from './NavigationAPIWrapper';
@@ -231,14 +231,14 @@ describe('NavigationBar', () => {
 
     describe('admin pages', () => {
         afterEach(() => {
-            setRouterLocation({ pathname: '' });
+            setTestRouterLocation({ pathname: '' });
         });
 
         test.each([
             ['with findByIds', jest.fn()],
             ['without findByIds', undefined],
         ])('hide search and notifications, %s', async (_, onFindByIds) => {
-            setRouterLocation({ pathname: '/admin/settings' });
+            setTestRouterLocation({ pathname: '/admin/settings' });
             renderWithAppContext(
                 <NavigationBar
                     notificationsConfig={notificationsConfig}

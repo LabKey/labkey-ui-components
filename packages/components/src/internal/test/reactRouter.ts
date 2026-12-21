@@ -17,26 +17,26 @@ interface RouterMockSetters {
 
 const routerMock = ReactRouter as RouterMockSetters & typeof ReactRouter;
 
-export function setRouterLocation(location: Partial<Location>): void {
+export function setTestRouterLocation(location: Partial<Location>): void {
     routerMock.__setLocation(location);
 }
 
-export function setRouterMatch(match: Record<string, unknown>): void {
+export function setTestRouterMatch(match: Record<string, unknown>): void {
     routerMock.__setMatch(match);
 }
 
-export function setRouterNavigate(navigate: jest.Mock): void {
+export function setTestRouterNavigate(navigate: jest.Mock): void {
     routerMock.__setNavigate(navigate);
 }
 
-export function setRouterParams(params: Record<string, string>): void {
+export function setTestRouterParams(params: Record<string, string>): void {
     routerMock.__setParams(params);
 }
 
-export function setRouterSearchParams(searchParams: URLSearchParams): void {
+export function setTestRouterSearchParams(searchParams: URLSearchParams): void {
     routerMock.__setSearchParams(searchParams);
 }
 
-export function setRouterSetSearchParams(setSearchParams: (updater: unknown) => void): void {
+export function setTestRouterSetSearchParams(setSearchParams: (updater: unknown) => void): void {
     routerMock.__setSetSearchParams(setSearchParams);
 }

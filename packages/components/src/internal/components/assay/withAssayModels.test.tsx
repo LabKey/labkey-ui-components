@@ -16,7 +16,7 @@ import { ComponentsAPIWrapper, getTestAPIWrapper } from '../../APIWrapper';
 import { AssayStateModel } from './models';
 import { InjectedAssayModel, withAssayModels, withAssayModelsFromLocation } from './withAssayModels';
 import { AssayAPIWrapper } from './APIWrapper';
-import { setRouterParams } from '../../test/reactRouter';
+import { setTestRouterParams } from '../../test/reactRouter';
 
 const WithAssayModelsComponentImpl: FC<InjectedAssayModel> = () => <div id="with-assay-models" />;
 
@@ -210,7 +210,7 @@ describe('withAssayModels', () => {
 describe('withAssayModelsFromLocation', () => {
     test('sets "assayName" from location', async () => {
         const expectedAssayName = 'SomeAssay';
-        setRouterParams({ protocol: expectedAssayName });
+        setTestRouterParams({ protocol: expectedAssayName });
         // Arrange
         const expectedAssayDefinition = AssayDefinitionModel.create({ id: 123, name: expectedAssayName });
         const expectedAssayProtocol = AssayProtocolModel.create({ name: 'SomeProtocol' });

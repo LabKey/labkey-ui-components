@@ -3,20 +3,14 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React from 'react';
-
 import { userEvent } from '@testing-library/user-event';
 import { waitFor } from '@testing-library/react';
 
-import { TEST_USER_EDITOR, TEST_USER_READER } from '../../userFixtures';
-
-import { makeTestQueryModel } from '../../../public/QueryModel/testUtils';
 import { SchemaQuery } from '../../../public/SchemaQuery';
-
-import { SAMPLE_STATE_TYPE_COLUMN_NAME } from '../samples/constants';
+import { createMockGetQueryDetails, createMockSelectRowsDeprecatedResponse } from '../../../test/MockUtils';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
-
-import { createMockGetQueryDetails, createMockSelectRowsDeprecatedResponse } from '../../../test/MockUtils';
+import { TEST_USER_EDITOR, TEST_USER_READER } from '../../userFixtures';
 
 import { AddToPicklistMenuItem } from './AddToPicklistMenuItem';
 

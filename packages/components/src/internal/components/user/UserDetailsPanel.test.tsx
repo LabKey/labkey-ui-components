@@ -76,7 +76,7 @@ describe('<UserDetailsPanel/>', () => {
             <UserDetailsPanel
                 api={API}
                 currentUser={TEST_USER_APP_ADMIN}
-                isSelf={true}
+                isSelf
                 onUsersStateChangeComplete={jest.fn()}
                 policy={POLICY}
                 rolesByUniqueName={ROLES_BY_NAME}
@@ -216,10 +216,10 @@ describe('<UserDetailsPanel/>', () => {
         });
         const modalFooter = document.body.querySelector('.modal-footer');
         expect(modalFooter.querySelector('button')).toHaveTextContent('Close');
-        expect(modalFooter.textContent).not.toContain('Cancel');
-        expect(modalFooter.textContent).not.toContain('Manage');
-        expect(document.body.querySelector('.modal-body').textContent).toContain('ID');
-        expect(document.body.querySelector('.modal-body').textContent).not.toContain('Email');
+        expect(modalFooter).not.toHaveTextContent('Cancel');
+        expect(modalFooter).not.toHaveTextContent('Manage');
+        expect(document.body.querySelector('.modal-body')).toHaveTextContent('ID');
+        expect(document.body.querySelector('.modal-body')).not.toHaveTextContent('Email');
     });
 
     test('with user in modal shows Cancel button and user fields', async () => {
@@ -238,9 +238,9 @@ describe('<UserDetailsPanel/>', () => {
         });
         const modalFooter = document.body.querySelector('.modal-footer');
         expect(modalFooter.querySelector('button')).toHaveTextContent('Cancel');
-        expect(modalFooter.textContent).not.toContain('Close');
-        expect(document.body.querySelector('.modal-body').textContent).toContain('Email');
-        expect(document.body.querySelector('.modal-body').textContent).toContain('ID');
+        expect(modalFooter).not.toHaveTextContent('Close');
+        expect(document.body.querySelector('.modal-body')).toHaveTextContent('Email');
+        expect(document.body.querySelector('.modal-body')).toHaveTextContent('ID');
     });
 
     test('with principal that isGroup and onUsersStateChangeComplete suppresses action buttons', async () => {

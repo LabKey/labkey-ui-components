@@ -87,8 +87,8 @@ describe('SampleTypePropertiesPanel', () => {
         expect(document.getElementsByClassName('container--addition-icon')).toHaveLength(1);
 
         // Link to Study fields should not be visible since allowTimepointProperties: false
-        expect(document.querySelector('.domain-form-panel').textContent).not.toContain('Auto-Link Data to Study');
-        expect(document.querySelector('.domain-form-panel').textContent).not.toContain('Linked Dataset Category');
+        expect(document.querySelector('.domain-form-panel')).not.toHaveTextContent('Auto-Link Data to Study');
+        expect(document.querySelector('.domain-form-panel')).not.toHaveTextContent('Linked Dataset Category');
 
         expect(document.getElementsByClassName('domain-no-wrap')).toHaveLength(3);
     });
@@ -161,10 +161,10 @@ describe('SampleTypePropertiesPanel', () => {
                         metricUnitLabel: 'Display Units',
                         metricUnitHelpMsg: 'Sample storage volume will be displayed using the selected metric unit.',
                         metricUnitOptions: [
-                            { id: 'mL', label: 'ml' },
-                            { id: 'L', label: 'L' },
-                            { id: 'ug', label: 'ug' },
-                            { id: 'g', label: 'g' },
+                            { label: 'ml', value: 'mL' },
+                            { label: 'L', value: 'L' },
+                            { label: 'ug', value: 'ug' },
+                            { label: 'g', value: 'g' },
                         ],
                     }}
                     model={sampleTypeModel}
@@ -192,8 +192,8 @@ describe('SampleTypePropertiesPanel', () => {
         });
 
         // Currently appears only when 'allowTimepointProperties' is true and 'showLinkToStudy' is true
-        expect(document.querySelector('.domain-form-panel').textContent).toContain('Auto-Link Data to Study');
-        expect(document.querySelector('.domain-form-panel').textContent).toContain('Linked Dataset Category');
+        expect(document.querySelector('.domain-form-panel')).toHaveTextContent('Auto-Link Data to Study');
+        expect(document.querySelector('.domain-form-panel')).toHaveTextContent('Linked Dataset Category');
     });
 
     test('showLinkToStudy false', async () => {
@@ -212,8 +212,8 @@ describe('SampleTypePropertiesPanel', () => {
             );
         });
 
-        expect(document.querySelector('.domain-form-panel').textContent).not.toContain('Auto-Link Data to Study');
-        expect(document.querySelector('.domain-form-panel').textContent).not.toContain('Linked Dataset Category');
+        expect(document.querySelector('.domain-form-panel')).not.toHaveTextContent('Auto-Link Data to Study');
+        expect(document.querySelector('.domain-form-panel')).not.toHaveTextContent('Linked Dataset Category');
     });
 
     test('community edition, no barcodes', async () => {
@@ -226,8 +226,8 @@ describe('SampleTypePropertiesPanel', () => {
             renderWithAppContext(<SampleTypePropertiesPanel {...BASE_PROPS} model={sampleTypeModel} />);
         });
 
-        expect(document.getElementsByClassName('uniqueid-alert').length).toBe(0);
-        expect(document.getElementsByClassName('uniqueid-msg').length).toBe(0);
+        expect(document.getElementsByClassName('uniqueid-alert')).toHaveLength(0);
+        expect(document.getElementsByClassName('uniqueid-msg')).toHaveLength(0);
     });
 
     test('premium edition with barcodes', async () => {
@@ -240,7 +240,7 @@ describe('SampleTypePropertiesPanel', () => {
             renderWithAppContext(<SampleTypePropertiesPanel {...BASE_PROPS} model={sampleTypeModel} />);
         });
 
-        expect(document.getElementsByClassName('uniqueid-msg').length).toBe(1);
+        expect(document.getElementsByClassName('uniqueid-msg')).toHaveLength(1);
     });
 
     test('with aliquot preview name', async () => {

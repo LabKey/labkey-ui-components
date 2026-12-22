@@ -9,7 +9,7 @@ import { QueryColumn, QueryLookup } from '../../../../public/QueryColumn';
 
 import { QuerySelect } from '../QuerySelect';
 
-import { SampleColorInput, SampleColorInputRenderer } from './SampleColorInput';
+import { SampleColorInput } from './SampleColorInput';
 
 jest.mock('../QuerySelect', () => ({
     QuerySelect: jest.fn(() => <div data-testid="query-select" />),

@@ -16,7 +16,7 @@ import { QueryInfo } from '../../../public/QueryInfo';
 import { ViewInfo } from '../../ViewInfo';
 
 import { getDomainPropertiesTestAPIWrapper } from './APIWrapper';
-import { DesignerDetailTooltip, DesignerDetailPanel, DesignerDetailPanelProps } from './DesignerDetailPanel';
+import { DesignerDetailPanel, DesignerDetailPanelProps, DesignerDetailTooltip } from './DesignerDetailPanel';
 
 function defaultProps(): DesignerDetailPanelProps {
     const schemaQuery = new SchemaQuery('schema', 'query');
@@ -59,7 +59,6 @@ describe('DesignerDetailPanel', () => {
         const sampleNameExpression = 'sampleNameExpression-S-1';
         const expectedResults = [sampleNameExpression, aliquotNameExpression];
 
-        // eslint-disable-next-line require-await
         await act(async () => {
             renderWithAppContext(<DesignerDetailPanel {...defaultProps()} />, {
                 appContext: {
@@ -86,7 +85,7 @@ describe('DesignerDetailPanel', () => {
         );
 
         // verify table contents, description should be filtered out
-        expect(document.getElementsByTagName('tr').length).toBe(3);
+        expect(document.getElementsByTagName('tr')).toHaveLength(3);
         expect(document.getElementsByTagName('table')[0].innerHTML).toContain('rowId');
         expect(document.getElementsByTagName('table')[0].innerHTML).not.toContain('description');
         expect(document.getElementsByTagName('table')[0].innerHTML).toContain('nameExpression');

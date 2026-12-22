@@ -447,7 +447,7 @@ describe('DomainRow', () => {
         const rowDetails = document.querySelectorAll('#' + createFormInputId(DOMAIN_FIELD_DETAILS, 1, 1));
         expect(rowDetails.length).toEqual(1);
         const expected = severity + ': ' + FIELD_NAME_CHAR_WARNING_MSG;
-        expect(rowDetails[0].textContent).toContain(expected);
+        expect(rowDetails[0]).toHaveTextContent(expected);
     });
 
     test('server side error on reserved field', async () => {
@@ -483,7 +483,7 @@ describe('DomainRow', () => {
         const rowDetails = document.querySelectorAll('#' + createFormInputId(DOMAIN_FIELD_DETAILS, 1, 1));
         expect(rowDetails.length).toEqual(1);
         const expected = 'New Field. ' + severity + ': ' + message;
-        expect(rowDetails[0].textContent).toContain(expected);
+        expect(rowDetails[0]).toHaveTextContent(expected);
     });
 });
 

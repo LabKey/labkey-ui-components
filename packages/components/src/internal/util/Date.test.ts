@@ -277,10 +277,10 @@ describe('Date Utilities', () => {
             expect(formatTime(undefined)).toBeUndefined();
             expect(formatTime(null)).toBeUndefined();
             expect(formatTime('')).toBeUndefined();
-            expect(formatTime('13:02 AM')).toBe(undefined);
-            expect(formatTime('13:02 PM')).toBe(undefined);
-            expect(formatTime('09/11/1985')).toBe(undefined);
-            expect(formatTime('1985-09-11 12:50:22')).toBe(undefined);
+            expect(formatTime('13:02 AM')).toBeUndefined();
+            expect(formatTime('13:02 PM')).toBeUndefined();
+            expect(formatTime('09/11/1985')).toBeUndefined();
+            expect(formatTime('1985-09-11 12:50:22')).toBeUndefined();
         });
 
         test('valid time', () => {

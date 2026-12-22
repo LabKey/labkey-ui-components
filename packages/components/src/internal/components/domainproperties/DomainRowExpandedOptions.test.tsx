@@ -52,7 +52,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Integer Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -68,7 +68,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Decimal Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -84,7 +84,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Boolean Field Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting Options');
@@ -100,7 +100,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Date and Time Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -116,7 +116,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Text Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -133,7 +133,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(2);
+            expect(headers).toHaveLength(2);
             expect(headers[0].textContent).toBe('Name and Linking Options');
             expect(headers[1].textContent).toBe('Conditional Formatting and Validation Options');
         });
@@ -156,7 +156,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(2);
+            expect(headers).toHaveLength(2);
             expect(headers[0].textContent).toBe('Name and Linking Options');
             expect(headers[1].textContent).toBe('Conditional Formatting and Validation Options');
         });
@@ -171,7 +171,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Multi-line Text Field Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -188,7 +188,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Ontology Lookup Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting and Validation Options');
@@ -205,7 +205,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Sample Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting Options');
@@ -222,7 +222,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Text Choice Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting Options');
@@ -238,7 +238,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(2);
+            expect(headers).toHaveLength(2);
             expect(headers[0].textContent).toBe('Text Choice Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
         });
@@ -254,7 +254,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(3);
+            expect(headers).toHaveLength(3);
             expect(headers[0].textContent).toBe('Expression');
             expect(headers[1].textContent).toBe('Name and Linking Options');
             expect(headers[2].textContent).toBe('Conditional Formatting Options');
@@ -271,7 +271,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(4);
+            expect(headers).toHaveLength(4);
             expect(headers[0].textContent).toBe('Expression');
             expect(headers[1].textContent).toBe('Integer Options');
             expect(headers[2].textContent).toBe('Name and Linking Options');
@@ -289,7 +289,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(2);
+            expect(headers).toHaveLength(2);
             expect(headers[0].textContent).toBe('Text Options');
             expect(headers[1].textContent).toBe('Name and Linking Options');
         });
@@ -307,7 +307,7 @@ describe('DomainRowExpandedOptions', () => {
 
         await waitFor(() => {
             const headers = document.querySelectorAll('.domain-field-section-heading');
-            expect(headers.length).toBe(4);
+            expect(headers).toHaveLength(4);
             expect(headers[0].textContent).toBe(''); // derive / aliquot
             expect(headers[1].textContent).toBe('Boolean Field Options');
             expect(headers[2].textContent).toBe('Name and Linking Options');

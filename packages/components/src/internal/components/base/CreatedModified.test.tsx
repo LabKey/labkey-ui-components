@@ -30,7 +30,7 @@ describe('CreatedModified', () => {
 
         // Assert
         const element = document.querySelector('.createdmodified');
-        expect(element.textContent).toContain('Created ');
+        expect(element).toHaveTextContent('Created ');
 
         const title = element.getAttribute('title');
         expect(title).toContain('Created by: username');
@@ -65,7 +65,7 @@ describe('CreatedModified', () => {
 
         // Assert
         const element = document.querySelector('.createdmodified');
-        expect(element.textContent).toContain('Modified ');
+        expect(element).toHaveTextContent('Modified ');
 
         const title = element.getAttribute('title');
         expect(title).toContain('Created by: username');
@@ -100,6 +100,6 @@ describe('CreatedModified', () => {
 
         // Assert
         const element = document.querySelector('.createdmodified');
-        expect(element.textContent).not.toContain('Modified');
+        expect(element).not.toHaveTextContent('Modified');
     });
 });

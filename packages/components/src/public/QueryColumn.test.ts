@@ -108,6 +108,15 @@ describe('QueryColumn', () => {
         removeFromViews: false,
     });
 
+    const dataInputsColumn = new QueryColumn({
+        lookup: { queryName: 'Data', schemaName: 'exp' },
+        name: QueryColumn.DATA_INPUTS,
+    });
+    const materialInputsColumn = new QueryColumn({
+        lookup: { queryName: 'Materials', schemaName: 'exp' },
+        name: QueryColumn.MATERIAL_INPUTS,
+    });
+
     const materialSamplesColumn = new QueryColumn({
         align: 'left',
         caption: 'Special Column',
@@ -239,27 +248,27 @@ describe('QueryColumn', () => {
     test('isDataInput', () => {
         expect(new QueryColumn({}).isDataInput()).toBeFalsy();
         expect(new QueryColumn({ name: 'test' }).isDataInput()).toBeFalsy();
-        expect(new QueryColumn({ name: 'DataInputs', lookup: 'lookHere' }).isDataInput()).toBeTruthy();
+        expect(dataInputsColumn.isDataInput()).toBeTruthy();
     });
 
     test('isMaterialInput', () => {
         expect(new QueryColumn({}).isMaterialInput()).toBeFalsy();
         expect(new QueryColumn({ name: 'test' }).isMaterialInput()).toBeFalsy();
-        expect(new QueryColumn({ name: 'MaterialInputs', lookup: 'lookHere' }).isMaterialInput()).toBeTruthy();
+        expect(materialInputsColumn.isMaterialInput()).toBeTruthy();
     });
 
     test('isParentInput', () => {
         expect(new QueryColumn({}).isParentInput).toBeFalsy();
         expect(new QueryColumn({ name: 'test' }).isParentInput).toBeFalsy();
-        expect(new QueryColumn({ name: 'DataInputs', lookup: 'lookHere' }).isParentInput).toBeTruthy();
-        expect(new QueryColumn({ name: 'MaterialInputs', lookup: 'lookHere' }).isParentInput).toBeTruthy();
+        expect(dataInputsColumn.isParentInput).toBeTruthy();
+        expect(materialInputsColumn.isParentInput).toBeTruthy();
     });
 
     test('isExpInput', () => {
         expect(new QueryColumn({}).isExpInput()).toBeFalsy();
         expect(new QueryColumn({ name: 'test' }).isExpInput()).toBeFalsy();
-        expect(new QueryColumn({ name: 'DataInputs', lookup: 'lookHere' }).isExpInput()).toBeTruthy();
-        expect(new QueryColumn({ name: 'MaterialInputs', lookup: 'lookHere' }).isExpInput()).toBeTruthy();
+        expect(dataInputsColumn.isExpInput()).toBeTruthy();
+        expect(materialInputsColumn.isExpInput()).toBeTruthy();
     });
 
     test('isEditable', () => {
@@ -407,7 +416,7 @@ describe('QueryColumn', () => {
     });
 
     test('resolveFieldKey', () => {
-        expect(new QueryColumn({}).resolveFieldKey()).toBe(undefined);
+        expect(new QueryColumn({}).resolveFieldKey()).toBeUndefined();
         expect(new QueryColumn({ fieldKey: 'name', name: 'name' }).resolveFieldKey()).toBe('name');
         expect(new QueryColumn({ fieldKey: 'name$Sslash', name: 'name/slash' }).resolveFieldKey()).toBe('name$Sslash');
         expect(
@@ -527,7 +536,7 @@ describe('QueryColumn', () => {
 describe('insertColumnFilter', () => {
     test('query column props', () => {
         expect(insertColumnFilter(undefined)).toBeFalsy();
-        expect(insertColumnFilter(new QueryColumn())).toBeFalsy();
+        expect(insertColumnFilter(new QueryColumn({}))).toBeFalsy();
         expect(
             insertColumnFilter(
                 new QueryColumn({

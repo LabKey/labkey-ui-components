@@ -3,7 +3,6 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { List, Map } from 'immutable';
-import { __setAction, __setController } from '@labkey/api';
 
 import {
     TEST_USER_APP_ADMIN,
@@ -101,6 +100,7 @@ import {
     SOURCES_KEY,
     WORKFLOW_KEY,
 } from './constants';
+import { setTestLocation } from '../test/location';
 
 describe('getMenuSectionConfigs', () => {
     test('LKS starter enabled', () => {
@@ -458,7 +458,6 @@ describe('utils', () => {
 
     afterEach(() => {
         LABKEY.container = container;
-        __setController('samplemanager');
     });
 
     test('userCanDesignSourceTypes', () => {
@@ -741,12 +740,12 @@ describe('utils', () => {
     });
 
     test('isTransformScriptsEnabled', () => {
-        __setController('project'); // isApp() will be false
+        setTestLocation({ controller: 'project' }); // isApp() will be false
         // When not in an app we skip checking module context and default to true
         expect(isTransformScriptsEnabled({})).toBe(true);
         expect(isTransformScriptsEnabled({ api: { moduleNames: ['premium'] } })).toBe(true);
 
-        __setController('samplemanager'); // isApp() will be true
+        setTestLocation({ controller: 'samplemanager' }); // isApp() will be true
         // When in an app we default to checking the module context
         expect(isTransformScriptsEnabled({})).toBe(false);
         expect(isTransformScriptsEnabled({ samplemanagement: {} })).toBe(false);
@@ -758,7 +757,7 @@ describe('utils', () => {
             })
         ).toBe(true);
 
-        __setController('biologics');
+        setTestLocation({ controller: 'biologics' });
         expect(
             isTransformScriptsEnabled({
                 samplemanagement: {},
@@ -774,7 +773,7 @@ describe('utils', () => {
             })
         ).toBe(true);
 
-        __setController('lims');
+        setTestLocation({ controller: 'lims' });
         expect(
             isTransformScriptsEnabled({
                 samplemanagement: {},
@@ -1089,7 +1088,7 @@ describe('utils', () => {
     });
 
     test('getPrimaryAppProperties', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         LABKEY.container = {};
         expect(getPrimaryAppProperties({})).toBeUndefined();
         expect(getPrimaryAppProperties({ inventory: {} })).toBeUndefined();
@@ -1123,7 +1122,7 @@ describe('utils', () => {
     });
 
     test('getAppLogoImageUrls', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         LABKEY.container = {};
         const moduleContext = {
             inventory: {},
@@ -1147,7 +1146,7 @@ describe('utils', () => {
     });
 
     test('isCalculatedFieldsEnabled', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         expect(isCalculatedFieldsEnabled()).toBeFalsy();
         expect(isCalculatedFieldsEnabled()).toBeFalsy();
         expect(isCalculatedFieldsEnabled({ api: { moduleNames: ['api'] } })).toBeFalsy(); // LKS Community
@@ -1161,7 +1160,7 @@ describe('utils', () => {
             })
         ).toBeTruthy(); // LKS Enterprise
 
-        __setController('samplemanager');
+        setTestLocation({ controller: 'samplemanager' });
         expect(isCalculatedFieldsEnabled()).toBeFalsy();
         expect(isCalculatedFieldsEnabled({ core: { productFeatures: [] } })).toBeFalsy();
         expect(
@@ -1199,66 +1198,63 @@ describe('utils', () => {
 
     test('isQueryMetadataEditor', () => {
         expect(isQueryMetadataEditor()).toBe(false);
-        __setController('query');
-        __setAction('metadataQuery');
+        setTestLocation({ action: 'metadataQuery', controller: 'query' });
         expect(isQueryMetadataEditor()).toBe(true);
-        __setController('samplemanager');
-        __setAction('app.view');
+        setTestLocation({ action: 'app.view', controller: 'samplemanager' });
         expect(isQueryMetadataEditor()).toBe(false);
-        __setController('core');
-        __setAction('queryMetadataEditorDev');
+        setTestLocation({ action: 'queryMetadataEditorDev', controller: 'core' });
         expect(isQueryMetadataEditor()).toBe(true);
     });
 });
 
 describe('freezerManagerIsCurrentApp', () => {
     beforeEach(() => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
     });
 
     test('LKFM', () => {
-        __setController('freezermanager');
+        setTestLocation({ controller: 'freezermanager' });
         expect(freezerManagerIsCurrentApp()).toBe(true);
     });
 
     test('LKSM', () => {
-        __setController('samplemanager');
+        setTestLocation({ controller: 'samplemanager' });
         expect(freezerManagerIsCurrentApp()).toBe(false);
     });
 
     test('LIMS', () => {
-        __setController('lims');
+        setTestLocation({ controller: 'lims' });
         expect(freezerManagerIsCurrentApp()).toBe(false);
     });
 
     test('LKB', () => {
-        __setController('biologics');
+        setTestLocation({ controller: 'biologics' });
         expect(freezerManagerIsCurrentApp()).toBe(false);
     });
 });
 
 describe('getCurrentAppProperties', () => {
     beforeEach(() => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
     });
 
     test('Sample Manager controller', () => {
-        __setController('samplemanager');
+        setTestLocation({ controller: 'samplemanager' });
         expect(getCurrentAppProperties()).toStrictEqual(SAMPLE_MANAGER_APP_PROPERTIES);
     });
 
     test('Biologics controller', () => {
-        __setController('biologics');
+        setTestLocation({ controller: 'biologics' });
         expect(getCurrentAppProperties()).toStrictEqual(BIOLOGICS_APP_PROPERTIES);
     });
 
     test('Freezer Manager controller', () => {
-        __setController('freezermanager');
+        setTestLocation({ controller: 'freezermanager' });
         expect(getCurrentAppProperties()).toStrictEqual(FREEZER_MANAGER_APP_PROPERTIES);
     });
 
     test('Non-app controller', () => {
-        expect(getCurrentAppProperties()).toBe(undefined);
+        expect(getCurrentAppProperties()).toBeUndefined();
     });
 });
 
@@ -1278,10 +1274,10 @@ describe('getStorageSectionConfig', () => {
             inventory: { productId: FREEZER_MANAGER_APP_PROPERTIES.productId },
         });
         expect(config.emptyText).toBe('No storage has been defined');
-        expect(config.emptyAppURL).toBe(undefined);
+        expect(config.emptyAppURL).toBeUndefined();
         expect(config.iconURL).toBe('/labkey/_images/freezer_menu.svg');
         expect(config.headerURLPart).toBe('home');
-        expect(config.headerText).toBe(undefined);
+        expect(config.headerText).toBeUndefined();
     });
 
     test('reader, non-inventory app', () => {
@@ -1291,7 +1287,7 @@ describe('getStorageSectionConfig', () => {
             inventory: { productId: FREEZER_MANAGER_APP_PROPERTIES.productId },
         });
         expect(config.emptyURLText).toBe('Get started...');
-        expect(config.emptyAppURL).toBe(undefined);
+        expect(config.emptyAppURL).toBeUndefined();
         expect(config.headerURLPart).toBe('home');
     });
 
@@ -1330,7 +1326,7 @@ describe('getStorageSectionConfig', () => {
             inventory: { productId: FREEZER_MANAGER_APP_PROPERTIES.productId },
         });
         expect(config.emptyURLText).toBe('Get started...');
-        expect(config.emptyAppURL).toBe(undefined);
+        expect(config.emptyAppURL).toBeUndefined();
         expect(config.headerURLPart).toBe('home');
     });
 
@@ -1366,13 +1362,13 @@ describe('addSourcesSectionConfig', () => {
         expect(sectionConfig.emptyText).toBe('No source types have been defined');
         expect(sectionConfig.showActiveJobIcon).toBeTruthy();
         expect(sectionConfig.iconURL).toBe('/labkey/_images/source_type.svg');
-        expect(sectionConfig.headerURLPart).toBe(undefined);
-        expect(sectionConfig.headerText).toBe(undefined);
+        expect(sectionConfig.headerURLPart).toBeUndefined();
+        expect(sectionConfig.headerText).toBeUndefined();
         if (canDesign) {
             expect(sectionConfig.emptyAppURL?.toHref()).toContain('#/sources/new');
             expect(sectionConfig.emptyURLText).toBe('Create a source type');
         } else {
-            expect(sectionConfig.emptyAppURL).toBe(undefined);
+            expect(sectionConfig.emptyAppURL).toBeUndefined();
         }
     }
 
@@ -1413,11 +1409,11 @@ describe('getSamplesSectionConfig', () => {
     test('reader', () => {
         const sectionConfig = getSamplesSectionConfig(TEST_USER_READER);
         expect(sectionConfig.emptyText).toBe('No sample types have been defined');
-        expect(sectionConfig.emptyAppURL).toBe(undefined);
+        expect(sectionConfig.emptyAppURL).toBeUndefined();
         expect(sectionConfig.showActiveJobIcon).toBeTruthy();
         expect(sectionConfig.iconURL).toBe('/labkey/_images/samples.svg');
-        expect(sectionConfig.headerURLPart).toBe(undefined);
-        expect(sectionConfig.headerText).toBe(undefined);
+        expect(sectionConfig.headerURLPart).toBeUndefined();
+        expect(sectionConfig.headerText).toBeUndefined();
     });
 
     test('admin', () => {
@@ -1434,17 +1430,17 @@ describe('addAssaySectionConfig', () => {
         expect(configs.size).toBe(1);
         let sectionConfig = configs.get(0).get(ASSAYS_KEY);
         expect(sectionConfig.emptyText).toBe('No assays have been defined');
-        expect(sectionConfig.emptyAppURL).toBe(undefined);
+        expect(sectionConfig.emptyAppURL).toBeUndefined();
         expect(sectionConfig.showActiveJobIcon).toBeTruthy();
         expect(sectionConfig.iconURL).toBe('/labkey/_images/assay.svg');
-        expect(sectionConfig.headerURLPart).toBe(undefined);
-        expect(sectionConfig.headerText).toBe(undefined);
+        expect(sectionConfig.headerURLPart).toBeUndefined();
+        expect(sectionConfig.headerText).toBeUndefined();
 
         configs = List<Map<string, MenuSectionConfig>>();
         configs = addAssaysSectionConfig(TEST_USER_READER, configs, true);
         expect(configs.size).toBe(1);
         sectionConfig = configs.get(0).get(ASSAYS_KEY);
-        expect(sectionConfig.emptyAppURL).toBe(undefined);
+        expect(sectionConfig.emptyAppURL).toBeUndefined();
     });
 
     test('admin', () => {

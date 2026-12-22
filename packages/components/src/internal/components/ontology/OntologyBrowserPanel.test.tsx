@@ -93,10 +93,10 @@ describe('OntologyBrowserPanelImpl', () => {
 
     test('asPanel', () => {
         const { container } = render(
-            <OntologyBrowserPanelImpl {...DEFAULT_IMPL_PROPS} asPanel={true} ontology={TEST_ONTOLOGY} />
+            <OntologyBrowserPanelImpl {...DEFAULT_IMPL_PROPS} asPanel ontology={TEST_ONTOLOGY} />
         );
         expect(container.querySelector('.ontology-browser-container')).not.toBeNull();
         expect(container.querySelector('.panel-body')).not.toBeNull();
-        expect(container.querySelector('.panel-heading').textContent).toContain('Browse test name (t)');
+        expect(container.querySelector('.panel-heading')).toHaveTextContent('Browse test name (t)');
     });
 });

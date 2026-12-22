@@ -2,7 +2,7 @@
  * Copyright (c) 2019-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { Map, fromJS } from 'immutable';
+import { fromJS, Map } from 'immutable';
 
 import { FileSizeLimitProps } from '../../../public/files/models';
 
@@ -158,7 +158,7 @@ describe('getFileExtension', () => {
     });
 
     test('undefined filename', () => {
-        expect(getFileExtension(undefined)).toBe(undefined);
+        expect(getFileExtension(undefined)).toBeUndefined();
     });
 
     test('no extension', () => {

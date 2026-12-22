@@ -146,12 +146,12 @@ describe('CustomizeGridViewModal', () => {
 
         // no changes made yet, so update button is disabled
         let updateButton = document.querySelector('.btn-success');
-        expect(updateButton.hasAttribute('disabled')).toBe(true);
+        expect(updateButton).toBeDisabled();
 
         // remove a field, expect button to become enabled
         await userEvent.click(document.querySelectorAll('.fa-times')[0]);
         updateButton = document.querySelector('.btn-success');
-        expect(updateButton.hasAttribute('disabled')).toBeFalsy();
+        expect(updateButton).not.toBeDisabled();
         expect(columnChoices[0].querySelector('.view-field__action').getAttribute('title')).toBe(
             'Add this field to the view.'
         );
@@ -161,14 +161,14 @@ describe('CustomizeGridViewModal', () => {
         // remove the other field in the view and expect button to become disabled again
         await userEvent.click(document.querySelectorAll('.fa-times')[0]);
         updateButton = document.querySelector('.btn-success');
-        expect(updateButton.hasAttribute('disabled')).toBe(true);
+        expect(updateButton).toBeDisabled();
         inGridColumn = document.querySelectorAll('.list-group')[1];
         expect(inGridColumn.querySelectorAll('.list-group-item')).toHaveLength(0);
 
         // add back one of the hidden columns
         availableColumn = document.querySelectorAll('.list-group')[0];
         await userEvent.click(availableColumn.querySelectorAll('.list-group-item')[4].querySelector('.fa-plus'));
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
     });
 
     test('with selectedColumn', async () => {

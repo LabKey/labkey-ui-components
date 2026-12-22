@@ -526,10 +526,10 @@ describe('CaseInsensitive', () => {
 describe('parseScientificInt', () => {
     test('check numeric input', () => {
         // empty input
-        expect(parseScientificInt(null)).toBe(undefined);
-        expect(parseScientificInt(undefined)).toBe(undefined);
-        expect(parseScientificInt('')).toBe(undefined);
-        expect(parseScientificInt(' ')).toBe(undefined);
+        expect(parseScientificInt(null)).toBeUndefined();
+        expect(parseScientificInt(undefined)).toBeUndefined();
+        expect(parseScientificInt('')).toBeUndefined();
+        expect(parseScientificInt(' ')).toBeUndefined();
 
         // not number
         expect(parseScientificInt(NaN)).toBe(NaN);
@@ -858,8 +858,8 @@ describe('isImage', () => {
 
 describe('getIconFontCls', () => {
     test('default', () => {
-        expect(getIconFontCls(undefined)).toBe(undefined);
-        expect(getIconFontCls(null)).toBe(undefined);
+        expect(getIconFontCls(undefined)).toBeUndefined();
+        expect(getIconFontCls(null)).toBeUndefined();
         expect(getIconFontCls('test')).toBe('fa fa-file-o');
         expect(getIconFontCls('test.txt')).toBe('fa fa-file-text-o');
         expect(getIconFontCls('test.jpg')).toBe('fa fa-file-image-o');

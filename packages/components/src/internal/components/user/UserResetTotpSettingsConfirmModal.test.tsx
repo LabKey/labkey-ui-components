@@ -35,7 +35,7 @@ describe('UserResetTotpSettingsConfirmModal', () => {
         expect(document.querySelector('.modal-body').innerHTML).toContain(displayName);
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
     });
 
     test('calls resetTotpSettingsApi on confirm', async () => {

@@ -10,7 +10,7 @@ import { DomainPropertiesGrid } from './DomainPropertiesGrid';
 
 import { DomainDesign } from './models';
 
-import { INTEGER_TYPE, DATETIME_TYPE } from './PropDescType';
+import { DATETIME_TYPE, INTEGER_TYPE } from './PropDescType';
 
 const DOMAIN = DomainDesign.create({
     fields: [
@@ -29,12 +29,12 @@ describe('DomainPropertiesGrid', () => {
     test('default view', () => {
         render(
             <DomainPropertiesGrid
-                domain={DOMAIN}
-                search="searchStr"
                 actions={ACTIONS}
-                selectAll={false}
                 appPropertiesOnly={false}
+                domain={DOMAIN}
                 hasOntologyModule={false}
+                search="searchStr"
+                selectAll={false}
             />
         );
         const text = document.body.textContent;
@@ -60,12 +60,12 @@ describe('DomainPropertiesGrid', () => {
     test('with appPropertiesOnly', () => {
         render(
             <DomainPropertiesGrid
-                domain={DOMAIN}
-                search="searchStr"
                 actions={ACTIONS}
-                selectAll={false}
-                appPropertiesOnly={true}
+                appPropertiesOnly
+                domain={DOMAIN}
                 hasOntologyModule={false}
+                search="searchStr"
+                selectAll={false}
             />
         );
         const text = document.body.textContent;
@@ -85,12 +85,12 @@ describe('DomainPropertiesGrid', () => {
     test('with ontology module', () => {
         render(
             <DomainPropertiesGrid
-                domain={DOMAIN}
-                search="searchStr"
                 actions={ACTIONS}
-                selectAll={false}
                 appPropertiesOnly={false}
-                hasOntologyModule={true}
+                domain={DOMAIN}
+                hasOntologyModule
+                search="searchStr"
+                selectAll={false}
             />
         );
         const text = document.body.textContent;

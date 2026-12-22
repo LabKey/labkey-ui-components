@@ -32,7 +32,7 @@ describe('SampleAmountEditModal', () => {
         canSave: boolean,
         isNegative?: boolean
     ): void {
-        expect(document.querySelector('.checkin-amount-label').textContent).toContain('Amount');
+        expect(document.querySelector('.checkin-amount-label')).toHaveTextContent('Amount');
         expect(document.querySelector('input.storage-amount-input').getAttribute('value')).toBe(amount ?? '');
         expect(document.querySelectorAll('.checkin-unit-select')).toHaveLength(hasSelect ? 1 : 0);
         expect(document.querySelectorAll('input.checkin-unit-input')).toHaveLength(hasSelect ? 0 : 1);

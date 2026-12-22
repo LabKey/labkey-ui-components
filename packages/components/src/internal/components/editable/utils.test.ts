@@ -134,7 +134,7 @@ describe('getValidatedEditableGridValue', () => {
             },
             value: true,
         });
-        expect(getValidatedEditableGridValue(13, dateCol).message).toBe(undefined);
+        expect(getValidatedEditableGridValue(13, dateCol).message).toBeUndefined();
         expect(getValidatedEditableGridValue('2020-12-INVALID 14:34', dateCol)).toStrictEqual({
             message: {
                 message: 'Invalid date, use format yyyy-MM-dd',
@@ -184,7 +184,7 @@ describe('getValidatedEditableGridValue', () => {
             },
             value: true,
         });
-        expect(getValidatedEditableGridValue(13, dateTimeCol).message).toBe(undefined);
+        expect(getValidatedEditableGridValue(13, dateTimeCol).message).toBeUndefined();
         expect(getValidatedEditableGridValue('2020-12-INVALID 14:34', dateTimeCol)).toStrictEqual({
             message: {
                 message: 'Invalid date time, use format yyyy-MM-dd HH:mm',
@@ -431,7 +431,7 @@ describe('getValidatedEditableGridValue', () => {
 
         const invalidArray = [{ display: 'alpha' }, { display: 'alpha' }];
         expect(getValidatedEditableGridValue(invalidArray, multiChoiceCol)).toStrictEqual({
-            message: { message: "Duplicate values not allowed: alpha." },
+            message: { message: 'Duplicate values not allowed: alpha.' },
             value: invalidArray,
         });
     });

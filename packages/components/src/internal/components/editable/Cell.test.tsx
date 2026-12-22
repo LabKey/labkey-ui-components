@@ -6,7 +6,7 @@ import React from 'react';
 
 import { List } from 'immutable';
 
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 
 import { CELL_SELECTION_HANDLE_CLASSNAME } from '../../constants';
 
@@ -81,10 +81,10 @@ describe('Cell', () => {
                 {...defaultProps()}
                 col={queryColumn}
                 colIdx={2}
+                focused
                 placeholder="placeholder text"
                 rowIdx={3}
                 selected
-                focused
             />
         );
         expect(document.querySelectorAll('div.cellular-display')).toHaveLength(0);
@@ -184,6 +184,11 @@ describe('Cell', () => {
         expect(document.querySelectorAll('.select-input')).toHaveLength(0);
     });
 
+    // A focused date cell opens the date picker, whose popup positions itself asynchronously after render.
+    const waitForDatePicker = async (): Promise<void> => {
+        await waitFor(() => expect(document.querySelector('.react-datepicker-popper')).toHaveAttribute('style'));
+    };
+
     const expectDate = (focused = false, value?: string): void => {
         expect(document.querySelectorAll('input')).toHaveLength(focused ? 1 : 0);
         expect(document.querySelectorAll('.date-input-cell')).toHaveLength(focused ? 1 : 0);
@@ -228,35 +233,39 @@ describe('Cell', () => {
         expectDate(false, '13:14');
     });
 
-    test('col is date, focused', () => {
+    test('col is date, focused', async () => {
         render(<Cell {...defaultProps()} col={dateCol} focused selected />);
+        await waitForDatePicker();
         expectDate(true);
     });
 
-    test('col is time, focused', () => {
+    test('col is time, focused', async () => {
         render(<Cell {...defaultProps()} col={timeCol} focused selected />);
+        await waitForDatePicker();
         expectDate(true);
     });
 
-    test('col is date, has value, focused', () => {
+    test('col is date, has value, focused', async () => {
         const values = List<ValueDescriptor>([
             {
                 display: '2022-08-05 00:00',
                 raw: '2022-08-05 00:00:00.000',
             },
         ]);
-        render(<Cell {...defaultProps()} col={dateCol} values={values} focused selected />);
+        render(<Cell {...defaultProps()} col={dateCol} focused selected values={values} />);
+        await waitForDatePicker();
         expectDate(true, '2022-08-05 00:00');
     });
 
-    test('col is time, has value, focused', () => {
+    test('col is time, has value, focused', async () => {
         const values = List<ValueDescriptor>([
             {
                 display: '13:14',
                 raw: '13:14:00',
             },
         ]);
-        render(<Cell {...defaultProps()} col={timeCol} values={values} focused selected />);
+        render(<Cell {...defaultProps()} col={timeCol} focused selected values={values} />);
+        await waitForDatePicker();
         expectDate(true, '');
     });
 });

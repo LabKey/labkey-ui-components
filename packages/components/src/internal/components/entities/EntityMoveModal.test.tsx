@@ -36,17 +36,16 @@ describe('EntityMoveModal', () => {
     }
 
     test('error', async () => {
-        renderWithAppContext(
-            <EntityMoveModal
-                {...getDefaultProps()}
-                api={getTestAPIWrapper(jest.fn, {
+        renderWithAppContext(<EntityMoveModal {...getDefaultProps()} />, {
+            appContext: {
+                api: getTestAPIWrapper(jest.fn, {
                     entity: getEntityTestAPIWrapper(jest.fn, {
-                        getMoveConfirmationData: () => Promise.reject('I am an error message.'),
+                        getMoveConfirmationData: jest.fn().mockRejectedValue('I am an error message.'),
                     }),
-                })}
-            />,
-            { serverContext: DEFAULT_SERVER_CONTEXT }
-        );
+                }),
+            },
+            serverContext: DEFAULT_SERVER_CONTEXT,
+        });
         await waitFor(() => {
             expect(document.querySelector('.modal-body')).toBeInTheDocument();
         });
@@ -56,24 +55,22 @@ describe('EntityMoveModal', () => {
     });
 
     test('cannot move, no valid selections', async () => {
-        renderWithAppContext(
-            <EntityMoveModal
-                {...getDefaultProps()}
-                api={getTestAPIWrapper(jest.fn, {
+        renderWithAppContext(<EntityMoveModal {...getDefaultProps()} />, {
+            appContext: {
+                api: getTestAPIWrapper(jest.fn, {
                     entity: getEntityTestAPIWrapper(jest.fn, {
-                        getMoveConfirmationData: () =>
-                            Promise.resolve(
-                                new OperationConfirmationData({
-                                    allowed: [],
-                                    notAllowed: [1],
-                                    idMap: { 1: false },
-                                })
-                            ),
+                        getMoveConfirmationData: jest.fn().mockResolvedValue(
+                            new OperationConfirmationData({
+                                allowed: [],
+                                notAllowed: [1],
+                                idMap: { 1: false },
+                            })
+                        ),
                     }),
-                })}
-            />,
-            { serverContext: DEFAULT_SERVER_CONTEXT }
-        );
+                }),
+            },
+            serverContext: DEFAULT_SERVER_CONTEXT,
+        });
 
         await waitFor(() => {
             expect(document.querySelector('.modal-body')).toBeInTheDocument();

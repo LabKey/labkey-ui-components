@@ -135,7 +135,7 @@ describe('NameIdSettings', () => {
             expect(document.querySelectorAll('.fa-spinner')).toHaveLength(0);
         });
 
-        expect(document.querySelector('.name-id-setting__prefix-example').textContent).toContain('ABC-Blood-${GenId}');
+        expect(document.querySelector('.name-id-setting__prefix-example')).toHaveTextContent('ABC-Blood-${GenId}');
     });
 
     test('apply prefix confirm modal -- cancel', async () => {

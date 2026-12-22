@@ -10,7 +10,7 @@ import { NameExpressionPreview } from './NameExpressionPreview';
 
 describe('NameExpressionPreview', () => {
     test('loading', () => {
-        render(<NameExpressionPreview isPreviewLoading={true} />);
+        render(<NameExpressionPreview isPreviewLoading />);
         expect(document.querySelectorAll('.fa-spinner')).toHaveLength(1);
     });
 

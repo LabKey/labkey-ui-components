@@ -46,10 +46,10 @@ describe('useUsersWithPermissions', () => {
 
     test('without error', async () => {
         const loader = jest.fn().mockResolvedValue([TEST_USER_EDITOR, TEST_USER_READER]);
-        render(<TestComponent containerPath="/" permissions={[PermissionTypes.Read]} loader={loader} />);
-        expect(document.querySelectorAll('.fa-spinner').length).toBe(1);
+        render(<TestComponent containerPath="/" loader={loader} permissions={[PermissionTypes.Read]} />);
+        expect(document.querySelectorAll('.fa-spinner')).toHaveLength(1);
         await waitFor(() => {
-            expect(document.querySelectorAll('.fa-spinner').length).toBe(0);
+            expect(document.querySelectorAll('.fa-spinner')).toHaveLength(0);
         });
 
         expect(document.querySelectorAll('.users-list__user')[0].textContent).toEqual(TEST_USER_EDITOR.displayName);
@@ -61,7 +61,7 @@ describe('useUsersWithPermissions', () => {
         const loader = () => {
             throw error;
         };
-        render(<TestComponent containerPath="/" permissions={[PermissionTypes.Read]} loader={loader} />);
+        render(<TestComponent containerPath="/" loader={loader} permissions={[PermissionTypes.Read]} />);
 
         await waitFor(() => {
             expect(document.querySelector('.users-error').textContent).toBe(error);
@@ -71,10 +71,10 @@ describe('useUsersWithPermissions', () => {
     test('reader permissions', async () => {
         const containerPath = '/';
         const loader = jest.fn().mockResolvedValue([TEST_USER_EDITOR, TEST_USER_READER]);
-        render(<TestComponent containerPath={containerPath} permissions={[PermissionTypes.Read]} loader={loader} />);
-        expect(document.querySelectorAll('.fa-spinner').length).toBe(1);
+        render(<TestComponent containerPath={containerPath} loader={loader} permissions={[PermissionTypes.Read]} />);
+        expect(document.querySelectorAll('.fa-spinner')).toHaveLength(1);
         await waitFor(() => {
-            expect(document.querySelectorAll('.fa-spinner').length).toBe(0);
+            expect(document.querySelectorAll('.fa-spinner')).toHaveLength(0);
         });
 
         expect(loader).toHaveBeenCalledWith([PermissionTypes.Read], containerPath);
@@ -86,13 +86,13 @@ describe('useUsersWithPermissions', () => {
         render(
             <TestComponent
                 containerPath={containerPath}
-                permissions={[PermissionTypes.Delete, PermissionTypes.Update]}
                 loader={loader}
+                permissions={[PermissionTypes.Delete, PermissionTypes.Update]}
             />
         );
-        expect(document.querySelectorAll('.fa-spinner').length).toBe(1);
+        expect(document.querySelectorAll('.fa-spinner')).toHaveLength(1);
         await waitFor(() => {
-            expect(document.querySelectorAll('.fa-spinner').length).toBe(0);
+            expect(document.querySelectorAll('.fa-spinner')).toHaveLength(0);
         });
 
         expect(loader).toHaveBeenCalledWith([PermissionTypes.Delete, PermissionTypes.Update], containerPath);

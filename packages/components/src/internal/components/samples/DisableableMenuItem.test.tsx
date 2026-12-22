@@ -49,7 +49,7 @@ describe('DisableableMenuItem', () => {
 
     test('disabled', (): void => {
         render(
-            <DisableableMenuItem disabled={true} onClick={jest.fn()}>
+            <DisableableMenuItem disabled onClick={jest.fn()}>
                 <div>Other test</div>
             </DisableableMenuItem>
         );
@@ -60,7 +60,7 @@ describe('DisableableMenuItem', () => {
         const content = 'Other test';
         const onClick = jest.fn();
         render(
-            <DisableableMenuItem disabled={true} onClick={onClick} placement="right">
+            <DisableableMenuItem disabled onClick={onClick} placement="right">
                 {content}
             </DisableableMenuItem>
         );

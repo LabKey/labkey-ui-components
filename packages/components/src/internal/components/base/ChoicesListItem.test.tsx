@@ -22,7 +22,7 @@ describe('ChoicesListItem', () => {
         expect(document.querySelectorAll('.choices-list__sub-label')).toHaveLength(itemType !== 'Available' ? 1 : 0);
         expect(document.querySelectorAll('.component-right')).toHaveLength(hasComponentRight ? 1 : 0);
         expect(document.querySelector('button').textContent).toBe(itemType);
-        if (disabled) expect(document.querySelector('button').hasAttribute('disabled')).toBeTruthy();
+        if (disabled) expect(document.querySelector('button')).toBeDisabled();
     }
 
     test('default props', () => {
@@ -44,15 +44,15 @@ describe('ChoicesListItem', () => {
         render(
             <ChoicesListItem
                 {...DEFAULT_PROPS}
-                subLabel="Type"
                 componentRight={<div className="component-right">TEST</div>}
+                subLabel="Type"
             />
         );
         validate(false, true, 'AvailableTypeTEST');
     });
 
     test('disabled', () => {
-        render(<ChoicesListItem {...DEFAULT_PROPS} disabled={true} />);
+        render(<ChoicesListItem {...DEFAULT_PROPS} disabled />);
         validate(false, false, undefined, true);
     });
 });

@@ -95,7 +95,7 @@ describe('Notifications', () => {
 
         expect(document.querySelectorAll('.notification-item')).toHaveLength(1);
         expect(document.querySelectorAll('a')).toHaveLength(0);
-        expect(document.querySelector('.notification-item').textContent).toContain(
+        expect(document.querySelector('.notification-item')).toHaveTextContent(
             'This LabKey trial site will expire in '
         );
     });
@@ -123,7 +123,7 @@ describe('Notifications', () => {
         });
 
         expect(document.querySelectorAll('.notification-item')).toHaveLength(1);
-        expect(document.querySelector('.notification-item').textContent).toContain(
+        expect(document.querySelector('.notification-item')).toHaveTextContent(
             'This LabKey trial site will expire in '
         );
 

@@ -7,7 +7,7 @@ import { render } from '@testing-library/react';
 
 import { SectionHeading } from './SectionHeading';
 
-describe('<SectionHeading/>', () => {
+describe('SectionHeading', () => {
     test('title only', () => {
         const component = <SectionHeading title="Section Heading Title" />;
 
@@ -16,7 +16,7 @@ describe('<SectionHeading/>', () => {
     });
 
     test('title and cls', () => {
-        const component = <SectionHeading title="Section Heading Title" cls="section-heading-cls" />;
+        const component = <SectionHeading cls="section-heading-cls" title="Section Heading Title" />;
 
         const { container } = render(component);
         expect(container).toMatchSnapshot();

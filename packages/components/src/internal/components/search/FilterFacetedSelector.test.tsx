@@ -134,7 +134,7 @@ describe('FilterFacetedSelector', () => {
         if (allOptions) {
             const valuesDivs = document.querySelectorAll('.filter-faceted__li');
 
-            expect(valuesDivs.length).toBe(allOptions.length);
+            expect(valuesDivs).toHaveLength(allOptions.length);
 
             for (let ind = 0; ind < allOptions.length; ind++) {
                 const valuesDiv = valuesDivs.item(ind);
@@ -152,7 +152,7 @@ describe('FilterFacetedSelector', () => {
 
         if (valueTags) {
             const valuesTagDivs = document.querySelectorAll('.filter-status-value');
-            expect(valuesTagDivs.length).toBe(valueTags.length);
+            expect(valuesTagDivs).toHaveLength(valueTags.length);
             for (let ind = 0; ind < valueTags.length; ind++) {
                 const tagDiv = valuesTagDivs.item(ind);
                 expect(tagDiv.textContent).toEqual(valueTags[ind]);
@@ -238,7 +238,7 @@ describe('FilterFacetedSelector', () => {
 
         expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 251 }));
         validate([], [], largeValuesDisplay, true);
-        expect(document.body.textContent).toContain('There are more than 250 distinct values');
+        expect(document.body).toHaveTextContent('There are more than 250 distinct values');
     });
 
     test('text choice field, many values, under the choice limit', async () => {
@@ -247,7 +247,7 @@ describe('FilterFacetedSelector', () => {
         expect(selectDistinctRows).toHaveBeenCalledWith(expect.objectContaining({ maxRows: 501 }));
         // all 251 values are listed and checked, with [All] since nothing was truncated
         validate(['[All]', ...largeValues], [], ['[All]', ...largeValues], true);
-        expect(document.body.textContent).not.toContain('distinct values');
+        expect(document.body).not.toHaveTextContent('distinct values');
     });
 
     test('text choice field, over the choice limit', async () => {
@@ -256,7 +256,7 @@ describe('FilterFacetedSelector', () => {
 
         // truncated to the first 500, so no [All] and the message names the raised limit
         validate([], [], ['[blank]', ...tooMany.slice(0, 500)], true);
-        expect(document.body.textContent).toContain('There are more than 500 distinct values');
+        expect(document.body).toHaveTextContent('There are more than 500 distinct values');
     });
 
     test('multi choice field, many values, under the choice limit', async () => {
@@ -265,7 +265,7 @@ describe('FilterFacetedSelector', () => {
         // the declared choices are used as-is, so nothing is queried and nothing is truncated at 250
         expect(selectDistinctRows).not.toHaveBeenCalled();
         validate([], [], ['[All]', ...largeValues], true);
-        expect(document.body.textContent).not.toContain('distinct values');
+        expect(document.body).not.toHaveTextContent('distinct values');
     });
 
     test('with eq filter', async () => {

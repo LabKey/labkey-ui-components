@@ -54,7 +54,7 @@ describe('QueryFormInputs', () => {
     test('render file inputs', () => {
         const { container } = render(
             <Formsy>
-                <QueryFormInputs queryInfo={QUERY_INFO} renderFileInputs={true} />
+                <QueryFormInputs queryInfo={QUERY_INFO} renderFileInputs />
             </Formsy>
         );
 

@@ -35,8 +35,8 @@ describe('IssuesListDefPropertiesPanel', () => {
             container = renderWithAppContext(issuesPropertiesPanel);
         });
 
-        expect(document.getElementsByClassName('domain-panel-header').length).toBe(1);
-        expect(document.getElementsByClassName('alert').length).toBe(0);
+        expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
+        expect(document.getElementsByClassName('alert')).toHaveLength(0);
 
         expect(container).toMatchSnapshot();
     });
@@ -46,18 +46,18 @@ describe('IssuesListDefPropertiesPanel', () => {
             renderWithAppContext(
                 <IssuesListDefPropertiesPanelImpl
                     {...BASE_PROPS}
-                    model={IssuesListDefModel.create(getDomainDetailsJSON)}
                     controlledCollapse
-                    togglePanel={jest.fn()}
-                    panelStatus="TODO"
+                    model={IssuesListDefModel.create(getDomainDetailsJSON)}
                     onChange={jest.fn()}
+                    panelStatus="TODO"
+                    togglePanel={jest.fn()}
                 />
             );
         });
 
-        expect(document.getElementsByClassName('domain-panel-header').length).toBe(1);
-        expect(document.getElementsByClassName('alert').length).toBe(0);
-        expect(document.getElementsByClassName('fa-exclamation-circle').length).toBe(1);
-        expect(document.getElementsByClassName('fa-check-circle').length).toBe(0);
+        expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
+        expect(document.getElementsByClassName('alert')).toHaveLength(0);
+        expect(document.getElementsByClassName('fa-exclamation-circle')).toHaveLength(1);
+        expect(document.getElementsByClassName('fa-check-circle')).toHaveLength(0);
     });
 });

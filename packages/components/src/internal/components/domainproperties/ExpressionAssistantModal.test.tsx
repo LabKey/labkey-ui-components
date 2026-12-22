@@ -286,7 +286,7 @@ describe('ExpressionAssistantModal', () => {
             await waitFor(() => expect(expressionAssistant).toHaveBeenCalledTimes(1));
             await sendPromise;
             const messages = chatModalProps.messages as ChatMessage[];
-            expect(messages.length).toBe(initialMessageCount + 1);
+            expect(messages).toHaveLength(initialMessageCount + 1);
             expect(messages[messages.length - 1].role).toBe(ChatRole.user);
             expect(chatModalProps.isPending).toBe(true);
         });
@@ -322,7 +322,7 @@ describe('ExpressionAssistantModal', () => {
 
             // Assert - abort fired, no new message appended
             expect(abortRequest).toHaveBeenCalledTimes(1);
-            expect((chatModalProps.messages as ChatMessage[]).length).toBe(initialCount);
+            expect(chatModalProps.messages as ChatMessage[]).toHaveLength(initialCount);
         });
     });
 

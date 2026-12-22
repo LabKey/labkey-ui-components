@@ -103,7 +103,7 @@ describe('AssayDesignerPanels', () => {
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -127,9 +127,9 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -153,9 +153,9 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                hideEmptyBatchDomain
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
+                hideEmptyBatchDomain
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -179,10 +179,10 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
-                hideEmptyBatchDomain
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
+                hideEmptyBatchDomain
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
@@ -206,16 +206,16 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
+                allowFolderExclusion
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={true}
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -233,16 +233,16 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
+                allowFolderExclusion={false}
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={false}
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -260,17 +260,17 @@ describe('AssayDesignerPanels', () => {
         renderWithAppContext(
             <AssayDesignerPanelsImpl
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
+                allowFolderExclusion
                 appPropertiesOnly
                 currentPanelIndex={0}
-                firstState={true}
+                firstState
+                initModel={EXISTING_MODEL}
                 onFinish={jest.fn()}
                 onTogglePanel={jest.fn()}
                 setSubmitting={jest.fn()}
                 submitting={false}
                 validatePanel={0}
                 visitedPanels={List()}
-                allowFolderExclusion={true}
             />,
             {
                 serverContext: SERVER_CONTEXT,
@@ -316,7 +316,7 @@ describe('AssayDesignerPanels', () => {
         });
         setAssayName('Foo');
         expect(document.querySelectorAll('.file-upload__container')).toHaveLength(1);
-        expect(document.querySelector('.file-form-formats').textContent).toContain(
+        expect(document.querySelector('.file-form-formats')).toHaveTextContent(
             shouldInfer ? 'include: .csv, .tsv, .txt, .xls, .xlsx, .json' : 'include: .json'
         );
     }
@@ -368,8 +368,8 @@ describe('AssayDesignerPanels', () => {
         const component = (
             <AssayDesignerPanels
                 {...getDefaultProps()}
-                initModel={EXISTING_MODEL}
                 appDomainHeaders={Map({ Data: mockAppHeader })}
+                initModel={EXISTING_MODEL}
             />
         );
 

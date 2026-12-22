@@ -77,30 +77,55 @@ interface PicklistItemsSummaryProps {
 
 // export for jest testing
 export const PicklistItemsSummary: FC<PicklistItemsSummaryProps> = memo(({ picklist }) => {
-    const { name } = picklist;
+    const { listId, name } = picklist;
     const [countsByType, setCountsByType] = useState<SampleTypeCount[]>([]);
+    const [itemCount, setItemCount] = useState<number>(0);
+    const [hasError, setHasError] = useState<boolean>(false);
     const [loadingState, setLoadingState] = useState<LoadingState>(LoadingState.INITIALIZED);
     const { api } = useAppContext();
 
     useEffect(() => {
+        let ignore = false;
+
         (async () => {
             setLoadingState(LoadingState.LOADING);
+
+            let counts: SampleTypeCount[] = [];
             try {
-                const counts = await api.picklist.getPicklistCountsBySampleType(name);
-                setCountsByType(counts);
+                counts = await api.picklist.getPicklistCountsBySampleType(name);
             } catch (e) {
-                setCountsByType([]);
+                console.error(e);
             }
+
+            let count = 0;
+            let failed = false;
+            if (counts.length === 0) {
+                try {
+                    count = (await api.picklist.getPicklistFromId(listId, false))?.ItemCount ?? 0;
+                } catch (e) {
+                    console.error(e);
+                    failed = true;
+                }
+            }
+
+            if (ignore) return;
+            setCountsByType(counts);
+            setItemCount(count);
+            setHasError(failed);
             setLoadingState(LoadingState.LOADED);
         })();
-    }, [api.picklist, name]);
+
+        return () => {
+            ignore = true;
+        };
+    }, [api.picklist, listId, name]);
 
     const isLoaded = !isLoading(loadingState);
     const hasCounts = countsByType.length > 0;
-    const hasItems = picklist.ItemCount > 0;
+    const hasItems = itemCount > 0;
 
     return (
-        <div>
+        <div aria-busy={!isLoaded} aria-live="polite" role="status">
             <div className="picklist-items__header">Sample Counts</div>
             {!isLoaded && <LoadingSpinner />}
             {isLoaded && (
@@ -117,8 +142,11 @@ export const PicklistItemsSummary: FC<PicklistItemsSummaryProps> = memo(({ pickl
                                 <span className="col-md-4 picklist-items__item-count">{countData.ItemCount}</span>
                             </div>
                         ))}
-                    {hasItems && !hasCounts && <div>{Utils.pluralize(picklist.ItemCount, 'sample', 'samples')}</div>}
-                    {!hasItems && !hasCounts && (
+                    {hasError && !hasCounts && (
+                        <div className="choices-detail__empty-message">Unable to load sample counts.</div>
+                    )}
+                    {hasItems && !hasCounts && <div>{Utils.pluralize(itemCount, 'sample', 'samples')}</div>}
+                    {!hasError && !hasItems && !hasCounts && (
                         <div className="choices-detail__empty-message">This list is empty.</div>
                     )}
                 </>

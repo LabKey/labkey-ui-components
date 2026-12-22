@@ -2,9 +2,9 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced in
  * any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ChangeEvent, FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionURL } from '@labkey/api';
+import { ActionURL, Filter } from '@labkey/api';
 
 import {
     getApiExpirationMessage,
@@ -32,6 +32,8 @@ import { Modal } from '../../Modal';
 import { getHelpLink, HelpLink } from '../../util/helpLinks';
 import { biologicsIsPrimaryApp } from '../../app/products';
 import { ApiKeyRole } from '../security/APIWrapper';
+import { QuerySort } from '../../../public/QuerySort';
+import { Row } from '../../query/selectRows';
 
 const API_KEYS_QUERY_HREF = ActionURL.buildURL('query', 'executeQuery.view', '/', {
     schemaName: 'core',
@@ -41,14 +43,72 @@ const CUSTOMIZE_SITE_HREF = ActionURL.buildURL('admin', 'customizeSite.view', '/
 const API_KEYS_DOCS_HREF = getHelpLink('apiKey#usage', undefined, true);
 const CLIENT_APIS_HREF = getHelpLink('viewApis', undefined, true);
 
-interface ButtonsComponentProps extends RequiresModelAndActions {
-    onDelete: (error?: string) => void;
+export interface SourceKey {
+    description?: string;
+    expired?: boolean;
+    role?: string;
+    rowId: string;
 }
 
-const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
-    const { model, actions, onDelete } = props;
+interface ButtonsComponentProps extends RequiresModelAndActions {
+    canDuplicate: boolean;
+    setError: (error?: string) => void;
+}
+
+const toSourceKey = (rowId: string, row: Row): SourceKey => ({
+    rowId,
+    description: row.Description?.value ?? undefined,
+    expired: row.Status?.value === 'Expired',
+    role: row.RestrictionRole?.value ?? undefined,
+});
+
+// exported for jest testing
+export const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
+    const { model, actions, canDuplicate, setError } = props;
     const { api } = useAppContext<AppContext>();
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
+    const [source, setSource] = useState<SourceKey>();
+
+    const selectedRowId = model.selections?.size === 1 ? Array.from(model.selections)[0] : undefined;
+
+    const onDuplicateClicked = useCallback(async () => {
+        // Selections persist across pages, so the selected key may not be among the loaded rows
+        let row = model.getRow(selectedRowId);
+        if (!row) {
+            try {
+                const response = await api.query.selectRows({
+                    columns: ['RowId', 'Description', 'RestrictionRole', 'Status'],
+                    containerPath: model.containerPath,
+                    filterArray: [Filter.create('RowId', selectedRowId)],
+                    schemaQuery: model.schemaQuery,
+                });
+                row = response.rows[0];
+            } catch (e) {
+                console.error('Unable to load the selected api key', e);
+            }
+        }
+        if (row) {
+            setError(undefined);
+            setSource(toSourceKey(selectedRowId, row));
+        } else {
+            setError('Unable to load the selected key. Refresh the page and try again.');
+        }
+    }, [api.query, model, setError, selectedRowId]);
+    // A delete refresh empties the grid, which unmounts these buttons and the open modal, so it waits for close
+    const sourceDeleted = useRef<boolean>(false);
+    const closeDuplicateModal = useCallback(() => {
+        setSource(undefined);
+        if (sourceDeleted.current) {
+            sourceDeleted.current = false;
+            actions.onModelChange(model.id, { changeType: ChangeType.delete });
+        }
+    }, [actions, model.id]);
+    const afterDuplicateCreate = useCallback(() => {
+        actions.onModelChange(model.id, { changeType: ChangeType.add });
+    }, [actions, model.id]);
+    const afterSourceDelete = useCallback(() => {
+        sourceDeleted.current = true;
+    }, []);
 
     const onDeleteClicked = useCallback(() => setShowConfirmDelete(true), []);
     const closeDeleteModal = useCallback(() => setShowConfirmDelete(false), []);
@@ -57,21 +117,43 @@ const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
             await api.security.deleteApiKeys(model.selections);
             actions.onModelChange(model.id, { changeType: ChangeType.delete });
             closeDeleteModal();
-            onDelete();
+            setError(undefined);
         } catch (e) {
             console.error('Unable to delete selected api keys', e);
-            onDelete(
+            setError(
                 'Unable to delete the selected keys. If the problem persists, please contact your system administrator.'
             );
         }
-    }, [api.security, model.selections, model.id, actions, closeDeleteModal, onDelete]);
+    }, [api.security, model.selections, model.id, actions, closeDeleteModal, setError]);
 
     const noun = model.selections?.size > 1 ? 'Keys' : 'Key';
+    // A fragment, not a btn-group, so the grid's button bar spaces the buttons apart
     return (
-        <div className="btn-group">
+        <>
             <button type="button" className="btn btn-default" disabled={!model.hasSelections} onClick={onDeleteClicked}>
                 <span className="fa fa-trash" /> Delete
             </button>
+            {canDuplicate && (
+                <button
+                    className="btn btn-default"
+                    disabled={!selectedRowId}
+                    onClick={onDuplicateClicked}
+                    title="Generate a new key with the selected key's description and permission restriction"
+                    type="button"
+                >
+                    <span className="fa fa-clone" /> Duplicate
+                </button>
+            )}
+            {source && (
+                <KeyGeneratorModal
+                    afterCreate={afterDuplicateCreate}
+                    afterDeleteSource={afterSourceDelete}
+                    noun="API Key"
+                    onClose={closeDuplicateModal}
+                    source={source}
+                    type="apikey"
+                />
+            )}
             {showConfirmDelete && (
                 <Modal
                     confirmClass="btn-danger"
@@ -83,7 +165,7 @@ const APIKeysButtonsComponent: FC<ButtonsComponentProps> = props => {
                     <strong>Deletion cannot be undone.</strong> Do you want to proceed?
                 </Modal>
             )}
-        </div>
+        </>
     );
 };
 APIKeysButtonsComponent.displayName = 'APIKeysButtonsComponent';
@@ -95,18 +177,34 @@ interface KeyGeneratorProps {
 }
 
 interface ModalProps extends KeyGeneratorProps {
+    afterDeleteSource?: () => void;
     onClose: () => void;
+    source?: SourceKey;
 }
 
 // exported for jest testing
 export const KeyGeneratorModal: FC<ModalProps> = props => {
-    const { type, afterCreate, noun, onClose } = props;
-    const [description, setDescription] = useState<string>();
-    const [role, setRole] = useState<string>();
+    const { type, afterCreate, afterDeleteSource, noun, onClose, source } = props;
+    const [description, setDescription] = useState<string>(source?.description);
+    const [role, setRole] = useState<string>(source?.role);
     const [roles, setRoles] = useState<ApiKeyRole[]>([]);
+    const [rolesLoaded, setRolesLoaded] = useState<boolean>(false);
+    const [roleChanged, setRoleChanged] = useState<boolean>(false);
     const { api } = useAppContext<AppContext>();
     const [error, setError] = useState<boolean>(false);
+    const [deleteError, setDeleteError] = useState<boolean>(false);
+    // An expired key can't authenticate anything, so replacing it is the likely intent
+    const [deleteSource, setDeleteSource] = useState<boolean>(!!source?.expired);
+    const [sourceDeleted, setSourceDeleted] = useState<boolean>(false);
     const [keyValue, setKeyValue] = useState<string>(undefined);
+
+    // The original key's restriction may no longer be offered; never fall back to "No Restrictions" silently
+    const sourceRole = source?.role;
+    const roleUnavailable = !!sourceRole && rolesLoaded && !roles.some(r => r.uniqueName === sourceRole);
+    const awaitingRole = !!sourceRole && !roleChanged && (!rolesLoaded || roleUnavailable);
+    // With no roles loaded there is no select to choose from, so the user can only close and retry
+    const rolesMissing = !!sourceRole && rolesLoaded && roles.length === 0;
+    const showRoleUnavailable = roleUnavailable && !roleChanged;
 
     const onGenerateKey = useCallback(async () => {
         try {
@@ -115,8 +213,20 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             afterCreate?.();
         } catch (e) {
             setError(true);
+            return;
         }
-    }, [api.security, type, afterCreate, description, role]);
+        // Only after the new key exists, so a failed generate never costs the user the old one
+        if (source && deleteSource) {
+            try {
+                await api.security.deleteApiKeys(new Set([source.rowId]));
+                setSourceDeleted(true);
+                afterDeleteSource?.();
+            } catch (e) {
+                console.error(e);
+                setDeleteError(true);
+            }
+        }
+    }, [api.security, type, afterCreate, afterDeleteSource, deleteSource, description, role, source]);
 
     useEffect(() => {
         (async () => {
@@ -134,6 +244,7 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
             } catch (e) {
                 console.error(e);
             }
+            setRolesLoaded(true);
         })();
     }, [api.security, type]);
 
@@ -153,16 +264,21 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
 
     const changeRole = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
         setRole(event.target.value || undefined);
+        setRoleChanged(true);
+    }, []);
+
+    const toggleDeleteSource = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+        setDeleteSource(event.target.checked);
     }, []);
 
     return (
         <Modal
-            title={noun}
             cancelText={keyValue ? 'Done' : undefined}
-            onCancel={onClose}
-            canConfirm={!keyValue}
+            canConfirm={!keyValue && !awaitingRole}
             confirmText={type === 'apikey' ? 'Generate ' + noun : undefined}
+            onCancel={onClose}
             onConfirm={!keyValue && type === 'apikey' ? onGenerateKey : undefined}
+            title={source ? 'Duplicate ' + noun : noun}
         >
             {type === 'apikey' && !keyValue && (
                 <div>
@@ -174,16 +290,36 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                         onChange={changeDescription}
                         autoFocus
                         placeholder="Enter description of key usage (optional)"
+                        value={description ?? ''}
                     />
+                    {rolesMissing && (
+                        <Alert bsStyle="warning" className="margin-top api-key__roles-missing">
+                            Permission restrictions could not be loaded, so the new key can't keep the original key's
+                            restriction. Close this dialog and try again.
+                        </Alert>
+                    )}
                     {roles.length > 0 && (
                         <div className="top-padding">
                             <label htmlFor="keyRole">Restrict Permissions</label>
+                            {showRoleUnavailable && (
+                                <Alert bsStyle="warning" className="api-key__role-unavailable" id="keyRoleUnavailable">
+                                    The original key's permission restriction is no longer available. Choose a
+                                    restriction for the new key.
+                                </Alert>
+                            )}
                             <select
+                                aria-describedby={showRoleUnavailable ? 'keyRoleUnavailable' : undefined}
+                                aria-invalid={showRoleUnavailable || undefined}
                                 className="form-control"
                                 id="keyRole"
                                 onChange={changeRole}
-                                value={role ?? ''}
+                                value={awaitingRole ? '__select' : (role ?? '')}
                             >
+                                {awaitingRole && (
+                                    <option disabled value="__select">
+                                        Select a restriction
+                                    </option>
+                                )}
                                 <option value="">No Restrictions</option>
                                 {roles.map(r => (
                                     <option key={r.uniqueName} value={r.uniqueName}>
@@ -191,6 +327,21 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                                     </option>
                                 ))}
                             </select>
+                        </div>
+                    )}
+                    {source && (
+                        <div className="top-padding checkbox">
+                            <label>
+                                <input
+                                    checked={deleteSource}
+                                    name="deleteSource"
+                                    onChange={toggleDeleteSource}
+                                    type="checkbox"
+                                />
+                                {source.expired
+                                    ? 'Delete the expired key after generating the new one.'
+                                    : 'Delete the original key after generating the new one. Scripts and agents still using it will stop working.'}
+                            </label>
                         </div>
                     )}
                 </div>
@@ -222,7 +373,14 @@ export const KeyGeneratorModal: FC<ModalProps> = props => {
                         Copy this key value and save it for use in authenticating to the server. This key value will not
                         be shown again.
                     </div>
+                    {sourceDeleted && <div className="top-padding">The original key was deleted.</div>}
                 </>
+            )}
+            {deleteError && (
+                <Alert className="margin-top">
+                    There was a problem deleting the original key. Your new key was created; you can delete the original
+                    key from the list.
+                </Alert>
             )}
             {error && (
                 <Alert className="margin-top">
@@ -293,19 +451,11 @@ const APIKeysPanelGrid: FC<APIKeysGridProps & InjectedQueryModels> = props => {
     const apiEnabled = isApiKeyGenerationEnabled(moduleContext);
     const sessionEnabled = isSessionKeyGenerationEnabled(moduleContext);
 
-    const onDelete = useCallback((deleteError?: string) => {
-        if (deleteError) {
-            setError(deleteError);
-        } else {
-            setError(undefined);
-        }
-    }, []);
-
     const onApiKeyCreate = useCallback(() => {
         actions.onModelChange(model.id, { changeType: ChangeType.add });
     }, [actions, model.id]);
 
-    const buttonsProps = useMemo(() => ({ onDelete }), [onDelete]);
+    const buttonsProps = useMemo(() => ({ canDuplicate: apiEnabled, setError }), [apiEnabled]);
 
     return (
         <div className="api-keys-panel__grid">
@@ -349,6 +499,8 @@ export const APIKeysPanel: FC<APIKeysGridProps> = props => {
                 schemaQuery: SCHEMAS.CORE_TABLES.USER_API_KEYS,
                 includeTotalCount: true,
                 containerPath: homeContainer,
+                // Active before Expired, then creation order
+                sorts: [new QuerySort({ fieldKey: 'Status' }), new QuerySort({ fieldKey: 'RowId' })],
             },
         }),
         [homeContainer]

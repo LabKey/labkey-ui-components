@@ -11,7 +11,6 @@ export const LABKEY_WEBSOCKET = getServerContext().WebSocket;
 export const LABKEY_PASSWORD_GAUGE = getServerContext().PasswordGauge;
 
 export const QUERY_GRID_PREFIX = 'labkey-querygrid-';
-export const FASTA_EXPORT_CONTROLLER = 'biologics';
 export const GENBANK_EXPORT_CONTROLLER = 'biologics';
 export const BARTENDER_EXPORT_CONTROLLER = 'sampleManager';
 export const SAMPLE_SET_DISPLAY_TEXT = 'Sample Type';

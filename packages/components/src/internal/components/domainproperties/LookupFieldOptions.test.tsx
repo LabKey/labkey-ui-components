@@ -57,6 +57,7 @@ describe('LookupFieldOptions', () => {
         render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -66,13 +67,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -88,12 +88,12 @@ describe('LookupFieldOptions', () => {
         expect(folderOptions).toContain('/StudyVerifyProject/My Study');
 
         // Schema: wait for 5 schemas to load for /StudyVerifyProject/My Study (sorted by fullyQualifiedName)
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(5));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(5));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[4].value).toBe('study');
 
         // Query: wait for 3 queries to load for exp schema
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(3));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(3));
         const queryOptions = Array.from(getQuerySelect(_domainIndex, _index).options).map(o => o.text);
         expect(queryOptions[1]).toContain('DataInputs');
     });
@@ -116,6 +116,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -124,19 +125,18 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: 'Data',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container1}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Wait for initial schemas to load for /StudyVerifyProject/My Study (5 schemas)
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(5));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(5));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('exp.data');
         expect(getSchemaSelect(_domainIndex, _index).options[2].value).toBe('exp.materials');
@@ -147,6 +147,7 @@ describe('LookupFieldOptions', () => {
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -155,19 +156,18 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: '',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container2}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Schema count should update to 1 for /StudyVerifyProject (only 'lists')
-        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options.length).toBe(2));
+        await waitFor(() => expect(getSchemaSelect(_domainIndex, _index).options).toHaveLength(2));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('lists');
     });
@@ -190,6 +190,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -198,19 +199,18 @@ describe('LookupFieldOptions', () => {
                             lookupQueryValue: 'Data',
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Wait for initial query options (4: 3 from exp + 1 prepended for invalid lookup since lookupIsValid is not set)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(4));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(4));
         expect(getSchemaSelect(_domainIndex, _index).options[0].value).toBe('exp');
         expect(getSchemaSelect(_domainIndex, _index).options[1].value).toBe('exp.data');
         expect(getSchemaSelect(_domainIndex, _index).options[2].value).toBe('exp.materials');
@@ -220,6 +220,7 @@ describe('LookupFieldOptions', () => {
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -229,19 +230,18 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Query options should update to 1 (study schema has 1 query: Treatment)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(2));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(2));
         expect(getQuerySelect(_domainIndex, _index).options[0].text).toContain('');
         expect(getQuerySelect(_domainIndex, _index).options[1].text).toContain('Treatment');
     });
@@ -264,6 +264,7 @@ describe('LookupFieldOptions', () => {
         const { rerender } = render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -273,24 +274,24 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container1}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Wait for initial query options (3 queries for exp in /StudyVerifyProject/My Study)
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(3));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(3));
 
         // Re-render with the new container and empty schema/query
         rerender(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -300,13 +301,12 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: true,
                         })
                     }
+                    index={_index}
+                    label={_label}
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer={_container2}
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label={_label}
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
@@ -377,6 +377,7 @@ describe('LookupFieldOptions', () => {
         render(
             <MockLookupProvider>
                 <LookupFieldOptions
+                    domainIndex={_domainIndex}
                     field={
                         new DomainField({
                             original: field,
@@ -386,19 +387,18 @@ describe('LookupFieldOptions', () => {
                             lookupIsValid: false,
                         })
                     }
+                    index={_index}
+                    label="Lookup Field Options"
+                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                     lookupContainer="/StudyVerifyProject"
                     onChange={jest.fn()}
                     onMultiChange={jest.fn()}
-                    index={_index}
-                    domainIndex={_domainIndex}
-                    label="Lookup Field Options"
-                    lockType={DOMAIN_FIELD_NOT_LOCKED}
                 />
             </MockLookupProvider>
         );
 
         // Wait for queries to load: exp queries plus the invalid/unknown query prepended = 4 total
-        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options.length).toBe(4));
+        await waitFor(() => expect(getQuerySelect(_domainIndex, _index).options).toHaveLength(4));
 
         // The invalid lookup entry is prepended with 'Unknown' label
         const firstOption = getQuerySelect(_domainIndex, _index).options[0].text;

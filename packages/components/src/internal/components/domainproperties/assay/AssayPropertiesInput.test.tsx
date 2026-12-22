@@ -30,7 +30,7 @@ import { AssayProtocolModel, Status } from './models';
 
 describe('AssayPropertiesInput', () => {
     function validate(text: string, required = false, helpTip = false, inputCount = 1) {
-        expect(document.querySelectorAll('.col').length).toBe(2);
+        expect(document.querySelectorAll('.col')).toHaveLength(2);
         const labelHTML = document.querySelector('.domain-no-wrap').innerHTML;
         expect(labelHTML).toContain(text);
         if (required) {
@@ -43,27 +43,27 @@ describe('AssayPropertiesInput', () => {
         } else {
             expect(labelHTML).not.toContain('label-help-icon');
         }
-        expect(document.querySelectorAll('input').length).toBe(inputCount);
+        expect(document.querySelectorAll('input')).toHaveLength(inputCount);
     }
 
     test('default properties', () => {
         render(
             <AssayPropertiesInput label="TestProperty">
-                <input type="checkbox" id="checkbox-test-id" />
+                <input id="checkbox-test-id" type="checkbox" />
             </AssayPropertiesInput>
         );
         validate('TestProperty');
-        expect(document.querySelectorAll('.col-xs-9').length).toBe(1);
+        expect(document.querySelectorAll('.col-xs-9')).toHaveLength(1);
     });
 
     test('with custom props', () => {
         render(
             <AssayPropertiesInput colSize={5} helpTipBody={<div>testing</div>} label="TestProperty" required>
-                <input type="checkbox" id="checkbox-test-id" />
+                <input id="checkbox-test-id" type="checkbox" />
             </AssayPropertiesInput>
         );
         validate('TestProperty', true, true);
-        expect(document.querySelectorAll('.col-xs-5').length).toBe(1);
+        expect(document.querySelectorAll('.col-xs-5')).toHaveLength(1);
     });
 
     test('NameInput, new protocol', () => {
@@ -73,13 +73,13 @@ describe('AssayPropertiesInput', () => {
     });
 
     test('NameInput, existing protocol canRename false', () => {
-        render(<NameInput model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} canRename={false} />);
+        render(<NameInput canRename={false} model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} />);
         validate('Name', true);
         expect(document.querySelector('input').getAttribute('disabled')).toBe('');
     });
 
     test('NameInput, existing protocol canRename true', () => {
-        render(<NameInput model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} canRename={true} />);
+        render(<NameInput canRename model={AssayProtocolModel.create({ protocolId: 1 })} onChange={jest.fn} />);
         validate('Name', true);
         expect(document.querySelector('input').getAttribute('disabled')).toBe(null);
     });
@@ -87,7 +87,7 @@ describe('AssayPropertiesInput', () => {
     test('DescriptionInput', () => {
         render(<DescriptionInput model={AssayProtocolModel.create({})} onChange={jest.fn} />);
         validate('Description', false, true, 0);
-        expect(document.querySelectorAll('textarea').length).toBe(1);
+        expect(document.querySelectorAll('textarea')).toHaveLength(1);
     });
 
     test('QCStatesInput', () => {
@@ -104,8 +104,8 @@ describe('AssayPropertiesInput', () => {
             />
         );
         validate('Template', true, true, 0);
-        expect(document.querySelectorAll('.col-xs-6').length).toBe(1);
-        expect(document.querySelectorAll('select').length).toBe(1);
+        expect(document.querySelectorAll('.col-xs-6')).toHaveLength(1);
+        expect(document.querySelectorAll('select')).toHaveLength(1);
         expect(document.querySelector('.labkey-text-link').getAttribute('href')).toContain(
             '/DefaultTestContainer/plate-plateTemplateList.view'
         );
@@ -119,8 +119,8 @@ describe('AssayPropertiesInput', () => {
             />
         );
         validate('Method', true, false, 0);
-        expect(document.querySelectorAll('.col-xs-6').length).toBe(1);
-        expect(document.querySelectorAll('select').length).toBe(1);
+        expect(document.querySelectorAll('.col-xs-6')).toHaveLength(1);
+        expect(document.querySelectorAll('select')).toHaveLength(1);
     });
 
     test('MetadataInputFormatsInput', () => {
@@ -131,8 +131,8 @@ describe('AssayPropertiesInput', () => {
             />
         );
         validate('Format', true, true, 0);
-        expect(document.querySelectorAll('.col-xs-6').length).toBe(1);
-        expect(document.querySelectorAll('select').length).toBe(1);
+        expect(document.querySelectorAll('.col-xs-6')).toHaveLength(1);
+        expect(document.querySelectorAll('select')).toHaveLength(1);
     });
 
     test('AssayStatusInput', () => {
@@ -186,7 +186,7 @@ describe('AssayPropertiesInput', () => {
         render(<SaveScriptDataInput model={AssayProtocolModel.create({ saveScriptFiles: true })} onChange={jest.fn} />);
         validate('Debugging', false, true);
         expect(document.querySelector('input').getAttribute('checked')).toBe('');
-        expect(document.querySelectorAll('.transform-script--download-link').length).toBe(0);
+        expect(document.querySelectorAll('.transform-script--download-link')).toHaveLength(0);
     });
 
     test('SaveScriptDataInput, existing protocol', () => {
@@ -198,7 +198,7 @@ describe('AssayPropertiesInput', () => {
         );
         validate('Debugging', false, true);
         expect(document.querySelector('input').getAttribute('checked')).toBe('');
-        expect(document.querySelectorAll('.transform-script--download-link').length).toBe(1);
+        expect(document.querySelectorAll('.transform-script--download-link')).toHaveLength(1);
         expect(document.querySelector('a').getAttribute('href')).toContain(
             '/labkey/DefaultTestContainer/assay-downloadSampleQCData.view?rowId=1'
         );
@@ -209,7 +209,7 @@ describe('AssayPropertiesInput', () => {
             <ModuleProvidedScriptsInput model={AssayProtocolModel.create({ moduleTransformScripts: ['a', 'b'] })} />
         );
         validate('Scripts', false, true, 0);
-        expect(document.querySelectorAll('.module-transform-script').length).toBe(2);
+        expect(document.querySelectorAll('.module-transform-script')).toHaveLength(2);
     });
 
     test('TransformScriptsInput', async () => {
@@ -223,35 +223,35 @@ describe('AssayPropertiesInput', () => {
                 onChange={jest.fn}
             />
         );
-        expect(document.querySelectorAll('.col').length).toBe(6);
+        expect(document.querySelectorAll('.col')).toHaveLength(6);
         const labelHTML = document.querySelector('.domain-no-wrap').innerHTML;
         expect(labelHTML).toContain('Scripts');
         expect(labelHTML).not.toContain(' *');
         expect(labelHTML).toContain('label-help-icon');
-        expect(document.querySelectorAll('input').length).toBe(4);
-        expect(document.querySelectorAll('.transform-script-card').length).toBe(2);
+        expect(document.querySelectorAll('input')).toHaveLength(4);
+        expect(document.querySelectorAll('.transform-script-card')).toHaveLength(2);
         const addButton = document.querySelector('.transform-script--add-button');
         expect(addButton.getAttribute('disabled')).toBe(null);
-        expect(document.querySelectorAll('.transform-script--manage-link').length).toBe(1);
+        expect(document.querySelectorAll('.transform-script--manage-link')).toHaveLength(1);
         expect(document.querySelector('.labkey-text-link').getAttribute('href')).toBe(
             '/labkey/_webdav/test/%40scripts'
         );
 
         // click on the add scripts button and verify additional elements
-        expect(document.querySelectorAll('.transform-script-add--radio').length).toBe(0);
-        expect(document.querySelectorAll('.container--removal-icon').length).toBe(0);
+        expect(document.querySelectorAll('.transform-script-add--radio')).toHaveLength(0);
+        expect(document.querySelectorAll('.container--removal-icon')).toHaveLength(0);
         await act(async () => {
             await userEvent.click(addButton.querySelector('.container--action-button'));
         });
-        expect(document.querySelectorAll('.container--removal-icon').length).toBe(1);
+        expect(document.querySelectorAll('.container--removal-icon')).toHaveLength(1);
         const radios = document.querySelectorAll('.transform-script-add--radio');
-        expect(radios.length).toBe(2);
+        expect(radios).toHaveLength(2);
         expect(radios[0].getAttribute('checked')).toBe(''); // file radio checked by default
         expect(radios[1].getAttribute('checked')).toBe(null); // path radio
-        expect(document.querySelectorAll('.transform-script-add--path').length).toBe(0);
+        expect(document.querySelectorAll('.transform-script-add--path')).toHaveLength(0);
         await act(async () => {
             await userEvent.click(radios[1]); // select the path radio
         });
-        expect(document.querySelectorAll('.transform-script-add--path').length).toBe(1);
+        expect(document.querySelectorAll('.transform-script-add--path')).toHaveLength(1);
     });
 });

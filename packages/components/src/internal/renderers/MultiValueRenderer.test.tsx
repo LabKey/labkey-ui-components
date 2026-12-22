@@ -69,7 +69,7 @@ describe('MultiValueRenderer', () => {
         });
         render(<MultiValueRenderer data={data} />);
         const spans = document.querySelectorAll('span');
-        expect(spans.length).toBe(3);
+        expect(spans).toHaveLength(3);
         expect(spans[0].textContent).toEqual('Edgar');
         expect(spans[1].textContent).toEqual(', Ken Griffey Jr.');
         expect(spans[2].textContent).toEqual(', Ichiro');
@@ -91,7 +91,7 @@ describe('MultiValueRenderer', () => {
         });
         render(<MultiValueRenderer col={queryCol} data={data} />);
         const spans = document.querySelectorAll('span');
-        expect(spans.length).toBe(3);
+        expect(spans).toHaveLength(3);
         expect(spans[0].textContent).toEqual('a');
         expect(spans[1].textContent).toEqual(', b');
         expect(spans[2].textContent).toEqual(', c');
@@ -108,7 +108,7 @@ describe('MultiValueRenderer', () => {
         });
         render(<MultiValueRenderer col={new QueryColumn({ inputType: 'file' })} data={data} />);
         const spans = document.querySelectorAll('span');
-        expect(spans.length).toBe(3);
+        expect(spans).toHaveLength(3);
         expect(spans[0].textContent).toEqual('a.txt');
         expect(spans[1].textContent).toEqual(', b.txt');
         expect(spans[2].textContent).toEqual(', c.txt');
@@ -132,7 +132,7 @@ describe('MultiValueRenderer', () => {
         });
         render(<MultiValueRenderer data={data} />);
         const spans = document.querySelectorAll('span');
-        expect(spans.length).toBe(4);
+        expect(spans).toHaveLength(4);
         expect(spans[0].textContent).toEqual('Ken Griffey Jr.');
         expect(spans[1].textContent).toEqual(', 0');
         expect(spans[2].textContent).toEqual(', 4.444555');

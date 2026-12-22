@@ -48,37 +48,37 @@ describe('lineage model', () => {
         };
 
         it('dataInputs', () => {
-            expect(LineageIO.applyConfig({}).dataInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataInputs: undefined }).dataInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataInputs: [] }).dataInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataInputs: [{ ...lineageObj }] }).dataInputs.length).toBe(1);
+            expect(LineageIO.applyConfig({}).dataInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataInputs: undefined }).dataInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataInputs: [] }).dataInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataInputs: [{ ...lineageObj }] }).dataInputs).toHaveLength(1);
         });
 
         it('dataOutputs', () => {
-            expect(LineageIO.applyConfig({}).dataOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataOutputs: undefined }).dataOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataOutputs: [] }).dataOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ dataOutputs: [{ ...lineageObj }] }).dataOutputs.length).toBe(1);
+            expect(LineageIO.applyConfig({}).dataOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataOutputs: undefined }).dataOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataOutputs: [] }).dataOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ dataOutputs: [{ ...lineageObj }] }).dataOutputs).toHaveLength(1);
         });
 
         it('materialInputs', () => {
-            expect(LineageIO.applyConfig({}).materialInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialInputs: undefined }).materialInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialInputs: [] }).materialInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialInputs: [{ ...lineageObj }] }).materialInputs.length).toBe(1);
+            expect(LineageIO.applyConfig({}).materialInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialInputs: undefined }).materialInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialInputs: [] }).materialInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialInputs: [{ ...lineageObj }] }).materialInputs).toHaveLength(1);
         });
 
         it('materialOutputs', () => {
-            expect(LineageIO.applyConfig({}).materialOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialOutputs: undefined }).materialOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialOutputs: [] }).materialOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ materialOutputs: [{ ...lineageObj }] }).materialOutputs.length).toBe(1);
+            expect(LineageIO.applyConfig({}).materialOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialOutputs: undefined }).materialOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialOutputs: [] }).materialOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ materialOutputs: [{ ...lineageObj }] }).materialOutputs).toHaveLength(1);
         });
 
         it('objectInputs', () => {
-            expect(LineageIO.applyConfig({}).objectInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ provenanceMap: undefined }).objectInputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ provenanceMap: [] }).objectInputs.length).toBe(0);
+            expect(LineageIO.applyConfig({}).objectInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ provenanceMap: undefined }).objectInputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ provenanceMap: [] }).objectInputs).toHaveLength(0);
             expect(
                 LineageIO.applyConfig({
                     provenanceMap: [
@@ -122,9 +122,9 @@ describe('lineage model', () => {
         });
 
         it('objectOutputs', () => {
-            expect(LineageIO.applyConfig({}).objectOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ provenanceMap: undefined }).objectOutputs.length).toBe(0);
-            expect(LineageIO.applyConfig({ provenanceMap: [] }).objectOutputs.length).toBe(0);
+            expect(LineageIO.applyConfig({}).objectOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ provenanceMap: undefined }).objectOutputs).toHaveLength(0);
+            expect(LineageIO.applyConfig({ provenanceMap: [] }).objectOutputs).toHaveLength(0);
             expect(
                 LineageIO.applyConfig({
                     provenanceMap: [

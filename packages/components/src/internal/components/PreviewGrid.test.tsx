@@ -38,13 +38,13 @@ describe('PreviewGrid render', () => {
     test('PreviewGrid loading', () => {
         const { container } = render(
             <StatelessPreviewGrid
-                schemaQuery={SQ}
+                data={DATA}
+                error={undefined}
+                loading
                 numCols={4}
                 numRows={3}
                 queryInfo={QUERY_INFO}
-                loading={true}
-                error={undefined}
-                data={DATA}
+                schemaQuery={SQ}
             />
         );
         expect(container).toMatchSnapshot();
@@ -53,13 +53,13 @@ describe('PreviewGrid render', () => {
     test('PreviewGrid with data', () => {
         const { container } = render(
             <StatelessPreviewGrid
-                schemaQuery={SQ}
+                data={DATA}
+                error={undefined}
+                loading={false}
                 numCols={4}
                 numRows={3}
                 queryInfo={QUERY_INFO}
-                loading={false}
-                error={undefined}
-                data={DATA}
+                schemaQuery={SQ}
             />
         );
         expect(container).toMatchSnapshot();
@@ -68,13 +68,13 @@ describe('PreviewGrid render', () => {
     test('PreviewGrid with different numCols and numRows', () => {
         const { container } = render(
             <StatelessPreviewGrid
-                schemaQuery={SQ}
+                data={DATA}
+                error={undefined}
+                loading={false}
                 numCols={2}
                 numRows={2}
                 queryInfo={QUERY_INFO}
-                loading={false}
-                error={undefined}
-                data={DATA}
+                schemaQuery={SQ}
             />
         );
         expect(container).toMatchSnapshot();

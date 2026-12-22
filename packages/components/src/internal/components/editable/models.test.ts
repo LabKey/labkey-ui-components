@@ -1161,9 +1161,9 @@ describe('EditorModel', () => {
                 rowCount: 3,
             });
             expect(editorModel.getRowValue(1, false).get('SampleID')).toBe(123);
-            expect(editorModel.getRowValue(1, false).get('SampleID/Name')).toBe(undefined);
+            expect(editorModel.getRowValue(1, false).get('SampleID/Name')).toBeUndefined();
             expect(editorModel.getRowValue(1, false, () => false).get('SampleID')).toBe(123);
-            expect(editorModel.getRowValue(1, false, () => false).get('SampleID/Name')).toBe(undefined);
+            expect(editorModel.getRowValue(1, false, () => false).get('SampleID/Name')).toBeUndefined();
             expect(editorModel.getRowValue(1, false, () => true).get('SampleID')).toBe(123);
             expect(editorModel.getRowValue(1, false, () => true).get('SampleID/Name')).toBe('Sample-123');
             expect(editorModel.getRowValue(2, false, () => true).get('SampleID/Name')).toBe('Sample,321');
@@ -1208,7 +1208,7 @@ describe('EditorModel', () => {
                 orderedColumns: basicEditorModel.orderedColumns.push(colFk),
                 rowCount: 3,
             });
-            expect(editorModel.getRowValue(0).get('ListLook')).toBe(undefined);
+            expect(editorModel.getRowValue(0).get('ListLook')).toBeUndefined();
             expect(editorModel.getRowValue(1).get('ListLook')).toBe('Building 123');
             expect(editorModel.getRowValue(2).get('ListLook')).toBe('Building, 321');
         });
@@ -1217,8 +1217,8 @@ describe('EditorModel', () => {
     describe('utils', () => {
         test('getMessage', () => {
             expect(basicEditorModel.getMessage(colOneFk, 0).message).toBe('a');
-            expect(basicEditorModel.getMessage(colTwoFk, 0)).toBe(undefined);
-            expect(basicEditorModel.getMessage(colOneFk, 1)).toBe(undefined);
+            expect(basicEditorModel.getMessage(colTwoFk, 0)).toBeUndefined();
+            expect(basicEditorModel.getMessage(colOneFk, 1)).toBeUndefined();
             expect(basicEditorModel.getMessage(colTwoFk, 1).message).toBe('b');
         });
 
@@ -1317,9 +1317,9 @@ describe('EditorModel', () => {
         });
 
         test('selectionKey', () => {
-            expect(modifyEm({ selectedColIdx: -1, selectedRowIdx: -1 }).selectionKey).toBe(undefined);
-            expect(modifyEm({ selectedColIdx: -1, selectedRowIdx: 0 }).selectionKey).toBe(undefined);
-            expect(modifyEm({ selectedColIdx: 0, selectedRowIdx: -1 }).selectionKey).toBe(undefined);
+            expect(modifyEm({ selectedColIdx: -1, selectedRowIdx: -1 }).selectionKey).toBeUndefined();
+            expect(modifyEm({ selectedColIdx: -1, selectedRowIdx: 0 }).selectionKey).toBeUndefined();
+            expect(modifyEm({ selectedColIdx: 0, selectedRowIdx: -1 }).selectionKey).toBeUndefined();
             expect(modifyEm({ selectedColIdx: 0, selectedRowIdx: 0 }).selectionKey).toBe(genCellKey(colOneFk, 0));
             expect(modifyEm({ selectedColIdx: 0, selectedRowIdx: 1 }).selectionKey).toBe(genCellKey(colOneFk, 1));
             expect(modifyEm({ selectedColIdx: 1, selectedRowIdx: 0 }).selectionKey).toBe(genCellKey(colTwoFk, 0));

@@ -78,16 +78,16 @@ describe('Principal model', () => {
         const groupMembership = {};
 
         // testing excludeUserIds param
-        expect(Principal.filterAndSort(principals, groupMembership, undefined).length).toBe(3);
-        expect(Principal.filterAndSort(principals, groupMembership, [1]).length).toBe(2);
-        expect(Principal.filterAndSort(principals, groupMembership, [2]).length).toBe(2);
-        expect(Principal.filterAndSort(principals, groupMembership, [3]).length).toBe(2);
-        expect(Principal.filterAndSort(principals, groupMembership, [1, 2]).length).toBe(1);
-        expect(Principal.filterAndSort(principals, groupMembership, [1, 2, 3]).length).toBe(0);
+        expect(Principal.filterAndSort(principals, groupMembership, undefined)).toHaveLength(3);
+        expect(Principal.filterAndSort(principals, groupMembership, [1])).toHaveLength(2);
+        expect(Principal.filterAndSort(principals, groupMembership, [2])).toHaveLength(2);
+        expect(Principal.filterAndSort(principals, groupMembership, [3])).toHaveLength(2);
+        expect(Principal.filterAndSort(principals, groupMembership, [1, 2])).toHaveLength(1);
+        expect(Principal.filterAndSort(principals, groupMembership, [1, 2, 3])).toHaveLength(0);
 
         // testing sort
         const sortedPrincipals = Principal.filterAndSort(principals, groupMembership, undefined);
-        expect(sortedPrincipals.length).toBe(3);
+        expect(sortedPrincipals).toHaveLength(3);
         expect(sortedPrincipals[0]).toBe(USER2);
         expect(sortedPrincipals[1]).toBe(USER1);
         expect(sortedPrincipals[2]).toBe(GROUP);
@@ -110,17 +110,17 @@ describe('SecurityRole model', () => {
     test('filter', () => {
         // check that we default to filtering to the policy relevantRoles
         const relevantRoles = SecurityRole.filter(ROLES, POLICY);
-        expect(relevantRoles.length).toBe(POLICY.relevantRoles.size);
+        expect(relevantRoles).toHaveLength(POLICY.relevantRoles.size);
 
         // check that we can filter for an explicit list
-        expect(SecurityRole.filter(ROLES, POLICY, []).length).toBe(0);
+        expect(SecurityRole.filter(ROLES, POLICY, [])).toHaveLength(0);
         let roleArr = [PermissionRoles.Editor, PermissionRoles.Author, PermissionRoles.Reader];
-        expect(SecurityRole.filter(ROLES, POLICY, roleArr).length).toBe(3);
+        expect(SecurityRole.filter(ROLES, POLICY, roleArr)).toHaveLength(3);
 
         // check that asking for a role which isn't relevant still won't be returned
         roleArr = [PermissionRoles.ApplicationAdmin, PermissionRoles.Reader];
         const validRoles = SecurityRole.filter(ROLES, POLICY, roleArr);
-        expect(validRoles.length).toBe(1);
+        expect(validRoles).toHaveLength(1);
         expect(validRoles[0].uniqueName).toBe(PermissionRoles.Reader);
     });
 });
@@ -171,7 +171,7 @@ describe('SecurityPolicy model', () => {
     test('getAssignmentsByRole', () => {
         const byRole = SecurityPolicy.getAssignmentsByRole(POLICY.assignments);
         expect(byRole.size).toBe(7);
-        expect(byRole.get(SECURITY_ROLE_APPADMIN)).toBe(undefined);
+        expect(byRole.get(SECURITY_ROLE_APPADMIN)).toBeUndefined();
         expect(byRole.get(SECURITY_ROLE_FOLDERADMIN).size).toBe(2);
         expect(byRole.get(SECURITY_ROLE_EDITOR).size).toBe(3);
         expect(byRole.get(SECURITY_ROLE_READER).size).toBe(5);
@@ -195,7 +195,7 @@ describe('SecurityPolicy model', () => {
         updatedPolicy = SecurityPolicy.removeAssignment(updatedPolicy, 11842, ROLES_BY_NAME.get(SECURITY_ROLE_EDITOR));
         expect(updatedPolicy.assignments.size).toBe(originalAssignmentSize - 3);
         byRole = SecurityPolicy.getAssignmentsByRole(updatedPolicy.assignments);
-        expect(byRole.get(SECURITY_ROLE_EDITOR)).toBe(undefined);
+        expect(byRole.get(SECURITY_ROLE_EDITOR)).toBeUndefined();
 
         // test for a invalid removal (userId that doesn't exist for role, userId in another role)
         expect(
@@ -217,7 +217,7 @@ describe('SecurityPolicy model', () => {
         expect(byRole.get(SECURITY_ROLE_EDITOR).size).toBe(5);
 
         // test for a valid addition of a group and then a user to role that has no existing assignments
-        expect(byRole.get(SECURITY_ROLE_AUTHOR)).toBe(undefined);
+        expect(byRole.get(SECURITY_ROLE_AUTHOR)).toBeUndefined();
         updatedPolicy = SecurityPolicy.addAssignment(updatedPolicy, GROUP, ROLES_BY_NAME.get(SECURITY_ROLE_AUTHOR));
         updatedPolicy = SecurityPolicy.addAssignment(updatedPolicy, USER1, ROLES_BY_NAME.get(SECURITY_ROLE_AUTHOR));
         expect(updatedPolicy.assignments.size).toBe(originalAssignmentSize + 4);
@@ -235,7 +235,7 @@ describe('SecurityPolicy model', () => {
         expect(byRole.get(SECURITY_ROLE_EDITOR).size).toBe(4);
 
         // test for a valid addition of a user to role that has no existing assignments
-        expect(byRole.get(SECURITY_ROLE_AUTHOR)).toBe(undefined);
+        expect(byRole.get(SECURITY_ROLE_AUTHOR)).toBeUndefined();
         updatedPolicy = SecurityPolicy.addUserIdAssignment(updatedPolicy, USER1.userId, SECURITY_ROLE_AUTHOR);
         expect(updatedPolicy.assignments.size).toBe(originalAssignmentSize + 2);
         byRole = SecurityPolicy.getAssignmentsByRole(updatedPolicy.assignments);

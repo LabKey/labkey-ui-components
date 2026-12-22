@@ -309,12 +309,12 @@ describe('QueryModel', () => {
 
     test('intSelections', () => {
         let model = new QueryModel({ schemaQuery: SCHEMA_QUERY });
-        expect(model.intSelections).toBe(undefined);
+        expect(model.intSelections).toBeUndefined();
         model = model.mutate({ selections: new Set([]) });
-        expect(model.intSelections.length).toBe(0);
+        expect(model.intSelections).toHaveLength(0);
         // eslint-disable-next-line perfectionist/sort-sets -- the unsorted order is what the test checks
         model = model.mutate({ selections: new Set(['1', '3', '2']) });
-        expect(model.intSelections.length).toBe(3);
+        expect(model.intSelections).toHaveLength(3);
         expect(model.intSelections[0]).toBe(1);
         expect(model.intSelections[1]).toBe(3);
         expect(model.intSelections[2]).toBe(2);
@@ -322,16 +322,16 @@ describe('QueryModel', () => {
 
     test('getSelectedIds', () => {
         let model = new QueryModel({ schemaQuery: SCHEMA_QUERY });
-        expect(model.getSelectedIds()).toBe(undefined);
+        expect(model.getSelectedIds()).toBeUndefined();
         model = model.mutate({ selections: new Set([]) });
-        expect(model.getSelectedIds().length).toBe(0);
+        expect(model.getSelectedIds()).toHaveLength(0);
         // eslint-disable-next-line perfectionist/sort-sets -- the unsorted order is what the test checks
         model = model.mutate({ selections: new Set(['1', '3', '2']) });
-        expect(model.getSelectedIds().length).toBe(3);
+        expect(model.getSelectedIds()).toHaveLength(3);
         expect(model.getSelectedIds()[0]).toBe('1');
         expect(model.getSelectedIds()[1]).toBe('3');
         expect(model.getSelectedIds()[2]).toBe('2');
-        expect(model.getSelectedIds([2, 3]).length).toBe(1);
+        expect(model.getSelectedIds([2, 3])).toHaveLength(1);
         expect(model.getSelectedIds()[0]).toBe('1');
     });
 
@@ -415,8 +415,8 @@ describe('flattenValuesFromRow', () => {
         expect(flattenValuesFromRow(data, Object.keys(data)).test1).toBe(123);
         expect(flattenValuesFromRow(data, Object.keys(data)).test2).toBe(456);
         expect(flattenValuesFromRow(data, Object.keys(data)).test3).toBe(null);
-        expect(flattenValuesFromRow(data, Object.keys(data)).test4).toBe(undefined);
-        expect(flattenValuesFromRow(data, Object.keys(data)).test0).toBe(undefined);
+        expect(flattenValuesFromRow(data, Object.keys(data)).test4).toBeUndefined();
+        expect(flattenValuesFromRow(data, Object.keys(data)).test0).toBeUndefined();
     });
 
     test('with values and colFieldKeyMap', () => {

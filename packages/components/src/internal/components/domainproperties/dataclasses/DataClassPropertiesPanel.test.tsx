@@ -46,14 +46,14 @@ describe('DataClassPropertiesPanel', () => {
             renderWithAppContext(
                 <DataClassPropertiesPanelImpl
                     {...BASE_PROPS}
+                    appPropertiesOnly
+                    headerText="header text test"
                     model={DataClassModel.create({})}
-                    onChange={jest.fn()}
-                    nounSingular="Source"
-                    nounPlural="Sources"
                     nameExpressionInfoUrl="https://www.labkey.org/Documentation"
                     nameExpressionPlaceholder="name expression placeholder test"
-                    headerText="header text test"
-                    appPropertiesOnly={true}
+                    nounPlural="Sources"
+                    nounSingular="Source"
+                    onChange={jest.fn()}
                     panelStatus="COMPLETE"
                 />
             );

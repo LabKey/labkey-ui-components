@@ -41,7 +41,7 @@ describe('OntologySelectionPanel', () => {
         LABKEY.user.isRootAdmin = true;
         const { container } = render(<OntologySelectionPanelImpl {...DEFAULT_PROPS} ontologies={[]} />);
         expect(container.querySelector('.alert-warning')).not.toBeNull();
-        expect(container.querySelector('.alert-warning').textContent).toContain('Click here to get started.');
+        expect(container.querySelector('.alert-warning')).toHaveTextContent('Click here to get started.');
     });
 
     test('with ontologies', () => {
@@ -51,7 +51,7 @@ describe('OntologySelectionPanel', () => {
     });
 
     test('asPanel', () => {
-        const { container } = render(<OntologySelectionPanelImpl {...DEFAULT_PROPS} asPanel={true} ontologies={[]} />);
+        const { container } = render(<OntologySelectionPanelImpl {...DEFAULT_PROPS} asPanel ontologies={[]} />);
         expect(container.querySelector('.ontology-browser-container')).not.toBeNull();
         expect(container.querySelector('.panel-body')).not.toBeNull();
     });

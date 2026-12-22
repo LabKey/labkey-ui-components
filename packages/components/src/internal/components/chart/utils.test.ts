@@ -426,15 +426,7 @@ describe('createHorizontalBarLegendData', () => {
                 'Green',
             ]);
             // only the two section headers carry a rule -- the leading unsectioned row does not
-            expect(legend.map(l => !!l.separatorAbove)).toStrictEqual([
-                false,
-                true,
-                false,
-                false,
-                true,
-                false,
-                false,
-            ]);
+            expect(legend.map(l => !!l.separatorAbove)).toStrictEqual([false, true, false, false, true, false, false]);
         });
 
         test('same section label split by another section is not merged', () => {
@@ -468,9 +460,9 @@ describe('createHorizontalBarLegendData', () => {
 
 describe('getFieldDataType', () => {
     test('without data', () => {
-        expect(getFieldDataType(undefined)).toBe(undefined);
-        expect(getFieldDataType(null)).toBe(undefined);
-        expect(getFieldDataType({})).toBe(undefined);
+        expect(getFieldDataType(undefined)).toBeUndefined();
+        expect(getFieldDataType(null)).toBeUndefined();
+        expect(getFieldDataType({})).toBeUndefined();
         expect(getFieldDataType({ displayFieldJsonType: undefined, jsonType: undefined, type: undefined })).toBe(
             undefined
         );
@@ -543,9 +535,9 @@ describe('getDefaultBarChartAxisLabel', () => {
 
     test('with aggregate', () => {
         expect(getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test' } } } as ChartConfig)).toBe('Sum of Test');
-        expect(getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test', aggregate: undefined } } } as ChartConfig)).toBe(
-            'Sum of Test'
-        );
+        expect(
+            getDefaultBarChartAxisLabel({ measures: { y: { label: 'Test', aggregate: undefined } } } as ChartConfig)
+        ).toBe('Sum of Test');
         expect(
             getDefaultBarChartAxisLabel({
                 measures: { y: { label: 'Test', aggregate: 'Min' } },
@@ -591,7 +583,7 @@ describe('getSelectOptions', () => {
         };
         const field = { name: 'x' } as ChartFieldInfo;
         const options = getSelectOptions(model, BAR_CHART_TYPE, field);
-        expect(options.length).toBe(2);
+        expect(options).toHaveLength(2);
     });
 
     test('isMeasureDimensionMatch', () => {
@@ -601,6 +593,6 @@ describe('getSelectOptions', () => {
         };
         const field = { name: 'x' } as ChartFieldInfo;
         const options = getSelectOptions(model, BAR_CHART_TYPE, field);
-        expect(options.length).toBe(3);
+        expect(options).toHaveLength(3);
     });
 });

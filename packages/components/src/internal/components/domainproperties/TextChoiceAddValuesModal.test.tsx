@@ -53,33 +53,33 @@ describe('TextChoiceAddValuesModal', () => {
     test('textarea input updates', async () => {
         render(<TextChoiceAddValuesModal {...DEFAULT_PROPS} />);
         validate();
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         validateCounterText('500 values', '0 new values');
 
         await userEvent.type(document.querySelector('textarea'), 'a');
         validate();
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
         validateCounterText('500 values', '1 new value');
 
         // empty rows and duplicates (after trim) should be removed
         await userEvent.clear(document.querySelector('textarea'));
         await userEvent.type(document.querySelector('textarea'), 'a\n\na\na \n a\nb');
         validate();
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
         validateCounterText('500 values', '2 new values');
     });
 
     test('success button disabled after max reached', async () => {
         render(<TextChoiceAddValuesModal {...DEFAULT_PROPS} maxValueCount={2} />);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         validateCounterText('2 values', '0 new values');
 
         await userEvent.type(document.querySelector('textarea'), 'a\nb');
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
         validateCounterText('2 values', '2 new values');
 
         await userEvent.type(document.querySelector('textarea'), '\nc');
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         validateCounterText('2 values', '3 new values');
     });
 
@@ -87,10 +87,10 @@ describe('TextChoiceAddValuesModal', () => {
         render(<TextChoiceAddValuesModal {...DEFAULT_PROPS} />);
         const longValue = 'a'.repeat(201);
         await userEvent.type(document.querySelector('textarea'), longValue);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         let errorEls = document.querySelectorAll('.domain-text-choices-error');
         expect(errorEls).toHaveLength(1);
-        expect(errorEls[0].textContent).toContain('Value exceeds maximum of 200 characters');
+        expect(errorEls[0]).toHaveTextContent('Value exceeds maximum of 200 characters');
 
         // clear the long value, error should be gone
         await userEvent.clear(document.querySelector('textarea'));
@@ -98,16 +98,16 @@ describe('TextChoiceAddValuesModal', () => {
 
         // enter a valid short value, no error
         await userEvent.type(document.querySelector('textarea'), 'short value');
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
         expect(document.querySelectorAll('.domain-text-choices-error')).toHaveLength(0);
 
         // multiline input where second line exceeds max length
         await userEvent.clear(document.querySelector('textarea'));
         await userEvent.type(document.querySelector('textarea'), 'valid\n' + 'b'.repeat(201));
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         errorEls = document.querySelectorAll('.domain-text-choices-error');
         expect(errorEls).toHaveLength(1);
-        expect(errorEls[0].textContent).toContain('Value exceeds maximum of 200 characters');
+        expect(errorEls[0]).toHaveTextContent('Value exceeds maximum of 200 characters');
     });
 
     test('too long value truncation keeps surrogate pairs intact', () => {
@@ -118,16 +118,17 @@ describe('TextChoiceAddValuesModal', () => {
         });
         const errorText = document.querySelector('.domain-text-choices-error').textContent;
         expect(errorText).toContain('a'.repeat(49) + '👾...');
-        expect(errorText.isWellFormed()).toBeTruthy();
+        // TODO: Use errorText.isWellFormed() once the TypeScript lib targets ES2024 or greater
+        expect(errorText).not.toMatch(/\p{Surrogate}/u);
     });
 
     test('initial already equal to max', async () => {
         render(<TextChoiceAddValuesModal {...DEFAULT_PROPS} initialValueCount={2} maxValueCount={2} />);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         validateCounterText('0 values', '0 new values');
 
         await userEvent.type(document.querySelector('textarea'), 'a\nb');
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBeTruthy();
+        expect(document.querySelector('.btn-success')).toBeDisabled();
         validateCounterText('0 values', '2 new values');
     });
 });

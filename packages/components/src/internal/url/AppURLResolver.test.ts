@@ -421,7 +421,7 @@ describe('App Route Resolvers', () => {
 
         return Promise.all([
             listResolver.fetch(['q', 'lists', encodeListResolverPath('/BULLS'), 'jordan', 4]).then(result => {
-                expect(result).toBe(undefined);
+                expect(result).toBeUndefined();
             }),
             listResolver.fetch(['q', 'lists', encodeListResolverPath('/BULLS'), 23]).then((url: AppURL) => {
                 expect(url.toString()).toBe('/q/lists/Jordan');

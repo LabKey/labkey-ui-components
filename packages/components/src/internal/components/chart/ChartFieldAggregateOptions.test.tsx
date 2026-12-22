@@ -40,8 +40,8 @@ describe('ChartFieldAggregateOptions', () => {
     test('shows aggregate method select and error bar radio group in overlay', async () => {
         renderComponent();
         await userEvent.click(document.querySelector('.fa-gear'));
-        expect(document.querySelectorAll('label')[0].textContent).toContain('Aggregate Method');
-        expect(document.querySelectorAll('label')[1].textContent).toContain('Error Bars');
+        expect(document.querySelectorAll('label')[0]).toHaveTextContent('Aggregate Method');
+        expect(document.querySelectorAll('label')[1]).toHaveTextContent('Error Bars');
         expect(document.querySelectorAll('.field-option-radio-group')).toHaveLength(1);
         expect(document.querySelectorAll('.select-input-container')).toHaveLength(1);
         expect(document.querySelectorAll('input[type="radio"]')).toHaveLength(3); // None, SD, SEM
@@ -69,7 +69,7 @@ describe('ChartFieldAggregateOptions', () => {
         } as ChartConfig;
         renderComponent({ chartConfig: meanChartConfig });
         await userEvent.click(document.querySelector('.fa-gear'));
-        expect(document.querySelector('input[name="error-bar-method"][value=""]').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('input[name="error-bar-method"][value=""]')).not.toBeDisabled();
         expect(
             document.querySelector('input[name="error-bar-method"][value="SD"]').hasAttribute('disabled')
         ).toBeFalsy();
@@ -91,7 +91,7 @@ describe('ChartFieldAggregateOptions', () => {
         } as ChartConfig;
         renderComponent({ chartConfig: semChartConfig });
         await userEvent.click(document.querySelector('.fa-gear'));
-        expect(document.querySelector('input[name="error-bar-method"][value=""]').hasAttribute('disabled')).toBeFalsy();
+        expect(document.querySelector('input[name="error-bar-method"][value=""]')).not.toBeDisabled();
         expect(
             document.querySelector('input[name="error-bar-method"][value="SD"]').hasAttribute('disabled')
         ).toBeFalsy();

@@ -128,7 +128,7 @@ describe('NameAndLinkingOptions', () => {
     });
 
     test('appPropertiesOnly without ontology module', () => {
-        render(<NameAndLinkingOptions {...DEFAULT_PROPS} appPropertiesOnly={true} />);
+        render(<NameAndLinkingOptions {...DEFAULT_PROPS} appPropertiesOnly />);
         expect(
             document.querySelectorAll('#' + createFormInputId(DOMAIN_FIELD_ONTOLOGY_PRINCIPAL_CONCEPT, 1, 1))
         ).toHaveLength(0);

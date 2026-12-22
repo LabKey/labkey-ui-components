@@ -269,7 +269,7 @@ describe('SampleStatusDetail', () => {
         expect(selectInput.getAttribute('class')).not.toContain('select-input__single-value--is-disabled');
         const buttons = document.querySelectorAll('button');
         expect(buttons).toHaveLength(4);
-        expect(buttons.item(2).textContent).toContain('Delete');
+        expect(buttons.item(2)).toHaveTextContent('Delete');
         expect(buttons.item(2).getAttribute('disabled')).toBeFalsy();
         expect(buttons.item(3)).toHaveTextContent('Save');
         expect(buttons.item(3).getAttribute('disabled')).not.toBeNull(); // save initially disabled
@@ -300,7 +300,7 @@ describe('SampleStatusDetail', () => {
         expect(selectInput.getAttribute('class')).toContain('select-input__single-value--is-disabled');
         const buttons = document.querySelectorAll('button');
         expect(buttons).toHaveLength(4);
-        expect(buttons.item(2).textContent).toContain('Delete');
+        expect(buttons.item(2)).toHaveTextContent('Delete');
         expect(buttons.item(2).getAttribute('disabled')).not.toBeNull(); // delete disabled
         expect(buttons.item(3)).toHaveTextContent('Save');
         expect(buttons.item(3).getAttribute('disabled')).not.toBeNull(); // save initially disabled

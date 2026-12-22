@@ -139,9 +139,9 @@ describe('LabelTemplateDetails', () => {
         renderWithAppContext(
             <LabelTemplateDetails
                 {...DEFAULT_PROPS}
-                isNew={true}
-                template={new LabelTemplate({ name: '', path: '', description: '', container: '' })}
                 isDefaultable={false}
+                isNew
+                template={new LabelTemplate({ name: '', path: '', description: '', container: '' })}
             />
         );
         // Show form w/o default selector
@@ -153,13 +153,7 @@ describe('LabelTemplateDetails', () => {
     test('Default Template Selected, w/ default selectable', async () => {
         const template = new LabelTemplate({ rowId: 1, name: 'a', path: 'b', description: 'c', container: 'abcd' });
         renderWithAppContext(
-            <LabelTemplateDetails
-                {...DEFAULT_PROPS}
-                isNew={false}
-                template={template}
-                isDefaultable={true}
-                defaultLabel={1}
-            />
+            <LabelTemplateDetails {...DEFAULT_PROPS} defaultLabel={1} isDefaultable isNew={false} template={template} />
         );
         await waitFor(() => {
             expect(document.querySelectorAll('[name="isDefault"]')).toHaveLength(1);
@@ -175,13 +169,7 @@ describe('LabelTemplateDetails', () => {
     test('non-default Template Selected, w/ default selectable', async () => {
         const template = new LabelTemplate({ rowId: 2, name: 'a', path: 'b', description: 'c', container: 'abcd' });
         renderWithAppContext(
-            <LabelTemplateDetails
-                {...DEFAULT_PROPS}
-                isNew={false}
-                template={template}
-                isDefaultable={true}
-                defaultLabel={1}
-            />
+            <LabelTemplateDetails {...DEFAULT_PROPS} defaultLabel={1} isDefaultable isNew={false} template={template} />
         );
         await waitFor(() => {
             expect(document.querySelectorAll('[name="isDefault"]')).toHaveLength(1);

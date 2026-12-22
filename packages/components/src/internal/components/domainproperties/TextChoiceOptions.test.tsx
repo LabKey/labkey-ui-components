@@ -49,12 +49,12 @@ describe('TextChoiceOptions', () => {
 
             const items = list?.querySelectorAll('.list-group-item');
             if (items) {
-                expect(items.length).toBe(validValuesCount);
+                expect(items).toHaveLength(validValuesCount);
             } else {
                 expect(validValuesCount).toBe(0);
             }
 
-            expect(document.querySelectorAll('.choices-list__locked').length).toBe(inUse);
+            expect(document.querySelectorAll('.choices-list__locked')).toHaveLength(inUse);
             const addBtn = document.querySelector('.container--action-button');
             expect(addBtn.textContent).toBe(' Add Values');
 

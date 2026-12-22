@@ -11,7 +11,7 @@ import { ArchivedFolderTag } from '../components/folder/ArchivedFolderTag';
 
 export interface FolderColumnRendererProps {
     className?: string;
-    data: Map<any, any> | { [key: string]: any };
+    data: Map<any, any> | Record<string, any> | string;
 }
 
 export const FolderColumnRenderer: FC<FolderColumnRendererProps> = memo(({ data, className = 'ws-pre-wrap' }) => {
@@ -21,14 +21,14 @@ export const FolderColumnRenderer: FC<FolderColumnRendererProps> = memo(({ data,
     let displayValue = null;
     let value = null;
     if (data) {
-        if (Iterable.isIterable(data)) {
+        if (typeof data === 'string') {
+            value = data;
+        } else if (Iterable.isIterable(data)) {
             value = data.get('value');
             displayValue = data.get('displayValue');
         } else if (data['value']) {
             value = data['value'];
             displayValue = data['displayValue'];
-        } else if (typeof data === 'string') {
-            value = data;
         }
 
         displayValue = displayValue ?? value;

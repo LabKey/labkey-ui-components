@@ -48,8 +48,8 @@ describe('AssayProtocolModel', () => {
     test('name removal for copy case', () => {
         // name should get removed for the case where it is a "new" model (i.e. doesn't have a protocolId)
         expect(AssayProtocolModel.create({ protocolId: 1, name: 'Test' }).name).toBe('Test');
-        expect(AssayProtocolModel.create({ protocolId: 0, name: 'Test' }).name).toBe(undefined);
-        expect(AssayProtocolModel.create({ name: 'Test' }).name).toBe(undefined);
+        expect(AssayProtocolModel.create({ protocolId: 0, name: 'Test' }).name).toBeUndefined();
+        expect(AssayProtocolModel.create({ name: 'Test' }).name).toBeUndefined();
     });
 
     test('allowPlateTemplateSelection', () => {
@@ -190,19 +190,19 @@ describe('AssayProtocolModel', () => {
     test('validateTransformScripts', () => {
         const base = { protocolId: 1, name: 'test' };
 
-        expect(AssayProtocolModel.create({ ...base }).validateTransformScripts()).toBe(undefined);
+        expect(AssayProtocolModel.create({ ...base }).validateTransformScripts()).toBeUndefined();
         expect(AssayProtocolModel.create({ ...base, protocolTransformScripts: [] }).validateTransformScripts()).toBe(
             undefined
         );
         expect(
             AssayProtocolModel.create({ ...base, protocolTransformScripts: List<string>() }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             AssayProtocolModel.create({
                 ...base,
                 protocolTransformScripts: [{ scriptPath: 'foo.pl' }, { scriptPath: 'bar.R' }],
             }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
 
         expect(
             AssayProtocolModel.create({
@@ -229,28 +229,28 @@ describe('AssayProtocolModel', () => {
                 saveScriptFiles: false,
                 protocolTransformScripts: [{ scriptPath: 'foo.pl' }, { scriptPath: 'bar.R' }],
             }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             AssayProtocolModel.create({
                 ...base,
                 saveScriptFiles: true,
                 protocolTransformScripts: [{ scriptPath: 'foo.pl' }, { scriptPath: 'bar.R' }],
             }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             AssayProtocolModel.create({
                 ...base,
                 saveScriptFiles: false,
                 protocolTransformScripts: [{ scriptPath: 'foo.pl' }, { scriptPath: '/path with space/bar.R' }],
             }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             AssayProtocolModel.create({
                 ...base,
                 saveScriptFiles: true,
                 protocolTransformScripts: [{ scriptPath: 'foo.pl' }, { scriptPath: '/path with space/bar.R' }],
             }).validateTransformScripts()
-        ).toBe(undefined);
+        ).toBeUndefined();
     });
 
     test('container', () => {

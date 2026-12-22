@@ -10,7 +10,7 @@ import { waitFor } from '@testing-library/dom';
 
 import { userEvent } from '@testing-library/user-event';
 
-import { FileTree, EMPTY_FILE_NAME, LOADING_FILE_NAME } from './FileTree';
+import { EMPTY_FILE_NAME, FileTree, LOADING_FILE_NAME } from './FileTree';
 import { fetchFileTestTree } from './FileTreeTest';
 import { FileNodeIcon, Header } from './FileTreeHeader';
 
@@ -20,16 +20,16 @@ describe('FileTree', () => {
         render(component);
 
         await waitFor(() => {
-            expect(document.querySelectorAll('.filetree-checkbox-container').length).toBe(1);
+            expect(document.querySelectorAll('.filetree-checkbox-container')).toHaveLength(1);
         });
 
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(1);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(1);
         await userEvent.click(document.querySelector('.filetree-resource-row'));
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(5);
-        expect(document.querySelectorAll('.filetree-folder-icon').length).toBe(5);
-        expect(document.querySelectorAll('input[type = checkbox]').length).toBe(5);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(5);
+        expect(document.querySelectorAll('.filetree-folder-icon')).toHaveLength(5);
+        expect(document.querySelectorAll('input[type = checkbox]')).toHaveLength(5);
         const dirNames = document.querySelectorAll('.filetree-directory-name');
-        expect(dirNames.length).toBe(5);
+        expect(dirNames).toHaveLength(5);
         expect(dirNames[0].textContent).toBe('root');
         expect(dirNames[1].textContent).toBe('parent1');
         expect(dirNames[2].textContent).toBe('loading parent');
@@ -44,16 +44,16 @@ describe('FileTree', () => {
         render(component);
 
         await waitFor(() => {
-            expect(document.querySelectorAll('.filetree-checkbox-container').length).toBe(1);
+            expect(document.querySelectorAll('.filetree-checkbox-container')).toHaveLength(1);
         });
 
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(1);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(1);
         await userEvent.click(document.querySelector('.filetree-resource-row'));
-        expect(document.querySelectorAll('.filetree-resource-row').length).toBe(5);
-        expect(document.querySelectorAll('.filetree-folder-icon').length).toBe(5);
-        expect(document.querySelectorAll('input[type = checkbox]').length).toBe(0);
+        expect(document.querySelectorAll('.filetree-resource-row')).toHaveLength(5);
+        expect(document.querySelectorAll('.filetree-folder-icon')).toHaveLength(5);
+        expect(document.querySelectorAll('input[type = checkbox]')).toHaveLength(0);
         const dirNames = document.querySelectorAll('.filetree-directory-name');
-        expect(dirNames.length).toBe(5);
+        expect(dirNames).toHaveLength(5);
         expect(dirNames[0].textContent).toBe('root');
         expect(dirNames[1].textContent).toBe('parent1');
         expect(dirNames[2].textContent).toBe('loading parent');
@@ -76,7 +76,7 @@ describe('FileNodeIcon', () => {
     });
 
     test('isDirectory', () => {
-        render(<FileNodeIcon {...DEFAULT_PROPS} isDirectory={true} />);
+        render(<FileNodeIcon {...DEFAULT_PROPS} isDirectory />);
         expect(document.querySelectorAll('i')).toHaveLength(0);
         expect(document.querySelectorAll('.fa-folder')).toHaveLength(1);
     });
@@ -94,7 +94,7 @@ describe('FileNodeIcon', () => {
     });
 
     test('useFileIconCls and iconFontCls', () => {
-        render(<FileNodeIcon {...DEFAULT_PROPS} useFileIconCls node={{ data: { iconFontCls: 'test-cls' } }} />);
+        render(<FileNodeIcon {...DEFAULT_PROPS} node={{ data: { iconFontCls: 'test-cls' } }} useFileIconCls />);
         expect(document.querySelectorAll('i')).toHaveLength(1);
         expect(document.querySelectorAll('.fa')).toHaveLength(0);
         expect(document.querySelector('i').getAttribute('class')).toBe('test-cls filetree-folder-icon');
@@ -167,8 +167,8 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
-                node={{ id: 'test-id', active: true, children: undefined, name: 'test name' }}
                 allowMultiSelect
+                node={{ id: 'test-id', active: true, children: undefined, name: 'test name' }}
             />
         );
         validate();
@@ -177,12 +177,12 @@ describe('Header', () => {
     });
 
     test('empty node', () => {
-        render(<Header {...DEFAULT_PROPS} isEmpty={true} node={{ id: 'test|' + EMPTY_FILE_NAME }} />);
+        render(<Header {...DEFAULT_PROPS} isEmpty node={{ id: 'test|' + EMPTY_FILE_NAME }} />);
         validate(true);
     });
 
     test('loading node', () => {
-        render(<Header {...DEFAULT_PROPS} isLoading={true} node={{ id: 'test|' + LOADING_FILE_NAME }} />);
+        render(<Header {...DEFAULT_PROPS} isLoading node={{ id: 'test|' + LOADING_FILE_NAME }} />);
         validate(true, true);
     });
 
@@ -192,6 +192,7 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
+                customStyles={{ header: { title: customTitle } }}
                 node={{
                     id: 'test-id',
                     active: false,
@@ -200,7 +201,6 @@ describe('Header', () => {
                     selected: false,
                 }}
                 style={{ base: {}, title }}
-                customStyles={{ header: { title: customTitle } }}
             />
         );
         validate();
@@ -213,6 +213,7 @@ describe('Header', () => {
         render(
             <Header
                 {...DEFAULT_PROPS}
+                customStyles={{ header: { title: customTitle } }}
                 node={{
                     id: 'test-id',
                     active: false,
@@ -221,7 +222,6 @@ describe('Header', () => {
                     selected: true,
                     style: { base: {}, title },
                 }}
-                customStyles={{ header: { title: customTitle } }}
             />
         );
         validate();

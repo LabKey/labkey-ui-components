@@ -2,10 +2,8 @@
  * Copyright (c) 2022-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { ExtendedMap } from '../public/ExtendedMap';
-
-import { QueryInfo } from '../public/QueryInfo';
-import { IQueryColumn, QueryColumn } from '../public/QueryColumn';
+import { QueryColumn } from '../public/QueryColumn';
+import { QuerySortJson, SORT_ASC } from '../public/QuerySort';
 
 import { ViewInfo } from './ViewInfo';
 
@@ -32,17 +30,17 @@ describe('ViewInfo', () => {
 
         const filterObj = { fieldKey: 'test', value: 'val', op: 'contains' };
         view = ViewInfo.fromJson({ filter: [filterObj] });
-        expect((ViewInfo.serialize(view) as any).filters).toBe(undefined);
+        expect(ViewInfo.serialize(view)).not.toHaveProperty('filters');
         expect(ViewInfo.serialize(view).filter).toStrictEqual([filterObj]);
 
-        const sortObj = { fieldKey: 'test', dir: '+' };
+        const sortObj: QuerySortJson = { dir: SORT_ASC, fieldKey: 'test' };
         view = ViewInfo.fromJson({ sort: [sortObj] });
-        expect((ViewInfo.serialize(view) as any).sorts).toBe(undefined);
+        expect(ViewInfo.serialize(view)).not.toHaveProperty('sorts');
         expect(ViewInfo.serialize(view).sort).toStrictEqual([sortObj]);
 
         view = ViewInfo.fromJson({
             columns: [{ name: 'col1', key: 'col1', fieldKey: 'col1' }],
-            fields: [{ name: 'col1' } as IQueryColumn],
+            fields: [{ name: 'col1' } as QueryColumn],
         });
         expect(ViewInfo.serialize(view).fields).toBeUndefined();
         expect(ViewInfo.serialize(view).columns).toStrictEqual([{ name: 'col1', key: 'col1', fieldKey: 'col1' }]);

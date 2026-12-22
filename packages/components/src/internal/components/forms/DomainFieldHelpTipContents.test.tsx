@@ -55,7 +55,7 @@ describe('DomainFieldHelpTipContents', () => {
 
     test('type and required, no column', () => {
         render(
-            <DomainFieldHelpTipContents type="boolean" required={true}>
+            <DomainFieldHelpTipContents required type="boolean">
                 <div className="testing-loc">Testing</div>
             </DomainFieldHelpTipContents>
         );
@@ -70,7 +70,7 @@ describe('DomainFieldHelpTipContents', () => {
 
     test('type and not required, no column', () => {
         render(
-            <DomainFieldHelpTipContents type="boolean" required={false}>
+            <DomainFieldHelpTipContents required={false} type="boolean">
                 <div className="testing-loc">Testing</div>
             </DomainFieldHelpTipContents>
         );
@@ -83,7 +83,7 @@ describe('DomainFieldHelpTipContents', () => {
     });
 
     test('all individual props, no column', () => {
-        render(<DomainFieldHelpTipContents description="A rational description" type="boolean" required />);
+        render(<DomainFieldHelpTipContents description="A rational description" required type="boolean" />);
         const paragraphs = document.querySelectorAll('p');
         const labels = document.querySelectorAll('strong');
         expect(labels).toHaveLength(2);
@@ -102,7 +102,7 @@ describe('DomainFieldHelpTipContents', () => {
             required: true,
         });
         render(
-            <DomainFieldHelpTipContents type="boolean" required={false} column={column}>
+            <DomainFieldHelpTipContents column={column} required={false} type="boolean">
                 <div className="testing-loc">Testing</div>
             </DomainFieldHelpTipContents>
         );

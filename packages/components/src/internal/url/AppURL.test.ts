@@ -2,28 +2,19 @@
  * Copyright (c) 2020-2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import { Filter, __setController } from '@labkey/api';
+import { Filter } from '@labkey/api';
 
-import { buildURL, AppURL } from './AppURL';
+import { AppURL, buildURL } from './AppURL';
+import { setTestLocation } from '../test/location';
+import { setTestServerContext } from '../test/serverContext';
 
 describe('AppURL', () => {
-    let lk;
     beforeEach(() => {
-        lk = LABKEY;
-        LABKEY = {
-            ...LABKEY,
+        setTestServerContext(ctx => ({
             devMode: true,
-            moduleContext: {
-                ...LABKEY.moduleContext,
-                // Force isSampleManagerEnabled to be true
-                samplemanagement: {},
-            },
-        };
-        __setController('samplemanager');
-    });
-
-    afterEach(() => {
-        LABKEY = lk;
+            // Force isSampleManagerEnabled to be true
+            moduleContext: { ...ctx.moduleContext, samplemanagement: {} },
+        }));
     });
 
     test('Empty values dev mode', () => {
@@ -93,11 +84,11 @@ describe('AppURL', () => {
         expect(url.isAppPath()).toBeTruthy();
 
         // If we change to be in a different app, it should give us a URL for the primary app
-        __setController('freezermanager');
+        setTestLocation({ controller: 'freezermanager' });
         expect(url.toString()).toEqual('/labkey/DefaultTestContainer/samplemanager-app.view#/some/fun/path');
         expect(url.isAppPath()).not.toBeTruthy();
 
-        __setController('samplemanager');
+        setTestLocation({ controller: 'samplemanager' });
         url = url.setProductId('samplemanager');
 
         // If the product id matches the current product id, then we should only get a app path
@@ -137,11 +128,7 @@ describe('AppURL', () => {
     });
 
     test('fromMenuUrl with multiple query params', () => {
-        const url = AppURL.fromMenuUrl(
-            '#/samples/blood?foo=bar&baz=qux',
-            'samplemanager',
-            '/DefaultTestContainer'
-        );
+        const url = AppURL.fromMenuUrl('#/samples/blood?foo=bar&baz=qux', 'samplemanager', '/DefaultTestContainer');
         expect(url).toBeDefined();
         const actual = url.toString();
         expect(actual.startsWith('/samples/blood?')).toBeTruthy();
@@ -150,11 +137,7 @@ describe('AppURL', () => {
     });
 
     test('fromMenuUrl with repeated query param key', () => {
-        const url = AppURL.fromMenuUrl(
-            '#/samples?tag=a&tag=b',
-            'samplemanager',
-            '/DefaultTestContainer'
-        );
+        const url = AppURL.fromMenuUrl('#/samples?tag=a&tag=b', 'samplemanager', '/DefaultTestContainer');
         expect(url).toBeDefined();
         // Repeated keys should be preserved as an array of values
         expect(url.toString()).toEqual('/samples?tag=a&tag=b');
@@ -171,11 +154,7 @@ describe('AppURL', () => {
 
     test('fromMenuUrl with different containerPath', () => {
         // containerPath differs from the current container, so the URL is rendered as a full URL
-        const url = AppURL.fromMenuUrl(
-            '#/samples/blood',
-            'samplemanager',
-            '/DefaultTestContainer/ChildFolder'
-        );
+        const url = AppURL.fromMenuUrl('#/samples/blood', 'samplemanager', '/DefaultTestContainer/ChildFolder');
         expect(url).toBeDefined();
         expect(url.getContainerPath()).toEqual('/DefaultTestContainer/ChildFolder');
         expect(url.isAppPath()).not.toBeTruthy();
@@ -212,12 +191,14 @@ describe('AppURL', () => {
 });
 
 describe('buildURL', () => {
+    const returnUrl = 'returnUrl=%2Flabkey%2FDefaultTestContainer%2Fsamplemanager-app.view';
+
     test('controller and action', () => {
-        const expected = '/labkey/DefaultTestContainer/controller-action.view?returnUrl=%2F';
+        const expected = `/labkey/DefaultTestContainer/controller-action.view?${returnUrl}`;
         expect(buildURL('controller', 'action')).toBe(expected);
     });
     test('params', () => {
-        const expected = '/labkey/DefaultTestContainer/controller-action.view?p1=test1&returnUrl=%2F';
+        const expected = `/labkey/DefaultTestContainer/controller-action.view?p1=test1&${returnUrl}`;
         expect(buildURL('controller', 'action', { p1: 'test1' })).toBe(expected);
     });
     test('returnUrl', () => {

@@ -17,7 +17,7 @@ describe('ThreadBlock', () => {
         renderWithAppContext(
             <ThreadBlock
                 api={createTestAPIWrapper()}
-                canReply={true}
+                canReply
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 thread={THREAD}
@@ -27,8 +27,8 @@ describe('ThreadBlock', () => {
         );
 
         // Displays formatted body -- not body
-        expect(document.querySelector('.thread-block-body__content').textContent).not.toContain(THREAD.body);
-        expect(document.querySelector('.thread-block-body__content').textContent).toContain('Test Thread');
+        expect(document.querySelector('.thread-block-body__content')).not.toHaveTextContent(THREAD.body);
+        expect(document.querySelector('.thread-block-body__content')).toHaveTextContent('Test Thread');
 
         // Does not display thread editors
         expect(document.querySelectorAll('.thread-editor')).toHaveLength(0);
@@ -50,7 +50,7 @@ describe('ThreadBlock', () => {
         renderWithAppContext(
             <ThreadBlock
                 api={createTestAPIWrapper()}
-                canReply={true}
+                canReply
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 onToggleResponses={onToggleResponses}
@@ -62,15 +62,10 @@ describe('ThreadBlock', () => {
 
         // Displays toggle with responses initially hidden
         const replyToggle = document.querySelector('.thread-block__toggle-reply');
-        expect(replyToggle.textContent).toContain('Show all replies');
+        expect(replyToggle).toHaveTextContent('Show all replies');
 
         await userEvent.click(replyToggle);
         expect(onToggleResponses).toHaveBeenCalled();
-
-        // wrapper.setProps({ showResponses: true });
-        //
-        // replyToggle = document.querySelectorAll('.thread-block__toggle-reply');
-        // expect(replyToggle.textContent).toContain('Hide all replies');
     });
 
     test('toggles thread replies, showResponses', async () => {
@@ -79,12 +74,12 @@ describe('ThreadBlock', () => {
         renderWithAppContext(
             <ThreadBlock
                 api={createTestAPIWrapper()}
-                canReply={true}
+                canReply
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 onToggleResponses={onToggleResponses}
-                thread={THREAD_WITH_RESPONSE}
                 showResponses
+                thread={THREAD_WITH_RESPONSE}
                 user={COMMENTER}
             />,
             { serverContext: { user: COMMENTER } }
@@ -92,7 +87,7 @@ describe('ThreadBlock', () => {
 
         // Displays toggle with responses initially hidden
         const replyToggle = document.querySelector('.thread-block__toggle-reply');
-        expect(replyToggle.textContent).toContain('Hide all replies');
+        expect(replyToggle).toHaveTextContent('Hide all replies');
 
         await userEvent.click(replyToggle);
         expect(onToggleResponses).toHaveBeenCalled();
@@ -104,7 +99,7 @@ describe('ThreadBlock', () => {
         renderWithAppContext(
             <ThreadBlock
                 api={createTestAPIWrapper()}
-                canReply={true}
+                canReply
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 onDelete={jest.fn()}
@@ -124,7 +119,7 @@ describe('ThreadBlock', () => {
         renderWithAppContext(
             <ThreadBlock
                 api={createTestAPIWrapper()}
-                canReply={true}
+                canReply
                 nounPlural={NOUN_PLURAL}
                 nounSingular={NOUN_SINGULAR}
                 onDelete={jest.fn()}

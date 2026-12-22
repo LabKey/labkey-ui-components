@@ -6,7 +6,6 @@ import React, { FC } from 'react';
 
 import { screen, waitFor } from '@testing-library/dom';
 import { userEvent } from '@testing-library/user-event';
-import * as rrd from 'react-router';
 
 import { TEST_USER_APP_ADMIN, TEST_USER_GUEST, TEST_USER_READER } from '../../userFixtures';
 
@@ -22,14 +21,12 @@ import { ServerContext } from '../base/ServerContext';
 import { TEST_LKS_STARTER_MODULE_CONTEXT, TEST_LKSM_STARTER_MODULE_CONTEXT } from '../../productFixtures';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
+import { setTestRouterLocation } from '../../test/reactRouter';
 
 import { NavigationBar } from './NavigationBar';
 import { getNavigationTestAPIWrapper } from './NavigationAPIWrapper';
 import { MenuSectionModel } from './model';
 import { AssistantService, useAssistantService } from '../mcp/AssistantService';
-
-const setPathname = (pathname: string): void =>
-    (rrd as unknown as { __setLocation: (location: Partial<Location>) => void }).__setLocation({ pathname });
 
 describe('NavigationBar', () => {
     function getDefaultAppContext(overrides?: Partial<SecurityAPIWrapper>): Partial<AppContext> {
@@ -234,14 +231,14 @@ describe('NavigationBar', () => {
 
     describe('admin pages', () => {
         afterEach(() => {
-            setPathname('');
+            setTestRouterLocation({ pathname: '' });
         });
 
         test.each([
             ['with findByIds', jest.fn()],
             ['without findByIds', undefined],
         ])('hide search and notifications, %s', async (_, onFindByIds) => {
-            setPathname('/admin/settings');
+            setTestRouterLocation({ pathname: '/admin/settings' });
             renderWithAppContext(
                 <NavigationBar
                     notificationsConfig={notificationsConfig}

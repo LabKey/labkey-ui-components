@@ -59,7 +59,7 @@ describe('ActionButton', () => {
 
     test('Disabled', async () => {
         const onClick = jest.fn();
-        render(<ActionButton disabled={true} onClick={onClick} />);
+        render(<ActionButton disabled onClick={onClick} />);
         await userEvent.click(document.querySelector('button'));
         expect(onClick).toHaveBeenCalledTimes(0);
     });

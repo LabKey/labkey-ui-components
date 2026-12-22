@@ -109,7 +109,7 @@ describe('Grid', () => {
     });
 
     test('rendering with data and columns', () => {
-        render(<Grid data={gridData} columns={gridColumns} />);
+        render(<Grid columns={gridColumns} data={gridData} />);
         validateHasData();
         validateHeaderCells();
         validatePositionCells();
@@ -122,7 +122,7 @@ describe('Grid', () => {
     });
 
     test('rendering with no data and columns', () => {
-        render(<Grid data={[]} columns={gridColumns} emptyText="my empty text" gridId="someId" />);
+        render(<Grid columns={gridColumns} data={[]} emptyText="my empty text" gridId="someId" />);
         expect(screen.getByText('my empty text')).toBeInTheDocument();
         expect(document.querySelector('.table-responsive').getAttribute('data-gridid')).toBe('someId');
         validateHasData(false);
@@ -130,7 +130,7 @@ describe('Grid', () => {
     });
 
     test('render with non-default properties', () => {
-        render(<Grid data={gridData} columns={gridColumns} bordered={false} cellular condensed striped={false} />);
+        render(<Grid bordered={false} cellular columns={gridColumns} condensed data={gridData} striped={false} />);
         validateHasData();
         validateHeaderCells();
         validatePositionCells();
@@ -190,7 +190,7 @@ describe('Grid', () => {
                 hideTooltip: true,
             })
         );
-        render(<Grid data={gridData} columns={columns} />);
+        render(<Grid columns={columns} data={gridData} />);
 
         validateHeaderCells();
         expect(screen.getByText('Age')).toBeInTheDocument();
@@ -199,7 +199,7 @@ describe('Grid', () => {
         expect(screen.getByText('Weight')).toBeInTheDocument();
         validatePositionCells();
 
-        expect(document.querySelectorAll('.phi-protected').length).toBe(2);
+        expect(document.querySelectorAll('.phi-protected')).toHaveLength(2);
         expect(screen.getByTitle('Your age (PHI protected data removed)')).toBeInTheDocument();
         expect(screen.getByTitle('Are you a team player?')).toBeInTheDocument();
         expect(screen.getByTitle('PHI protected data removed')).toBeInTheDocument();
@@ -217,7 +217,7 @@ describe('Grid', () => {
                 },
             })
         );
-        render(<Grid data={gridData} columns={columns} />);
+        render(<Grid columns={columns} data={gridData} />);
 
         validateHeaderCells();
         expect(screen.getByText('Issue 46256')).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('Grid', () => {
                 hideTooltip: true,
             })
         );
-        render(<Grid data={gridData} columns={columns} />);
+        render(<Grid columns={columns} data={gridData} />);
         validateHeaderCells();
         expect(screen.getByText('Weight')).toBeInTheDocument();
         validatePositionCells();
@@ -247,10 +247,6 @@ describe('Grid', () => {
 });
 
 describe('GridHeader', () => {
-    beforeAll(() => {
-        global.console.error = jest.fn();
-    });
-
     const DEFAULT_PROPS = {
         showHeader: true,
         columns: List.of(
@@ -260,9 +256,9 @@ describe('GridHeader', () => {
     };
 
     function validate(columnCount: number, labelHelpTipCount = 0, draggable = 'false'): void {
-        expect(document.querySelectorAll('thead').length).toBe(1);
-        expect(document.querySelectorAll('.grid-header-cell').length).toBe(columnCount);
-        expect(document.querySelectorAll('.label-help-target').length).toBe(labelHelpTipCount);
+        expect(document.querySelectorAll('thead')).toHaveLength(1);
+        expect(document.querySelectorAll('.grid-header-cell')).toHaveLength(columnCount);
+        expect(document.querySelectorAll('.label-help-target')).toHaveLength(labelHelpTipCount);
 
         if (columnCount > 0) {
             expect(document.querySelector('.grid-header-cell').getAttribute('draggable')).toBe(draggable);
@@ -308,20 +304,20 @@ describe('GridHeader', () => {
     test('draggable', () => {
         render(<GridHeader {...DEFAULT_PROPS} onColumnDrop={jest.fn} />);
         validate(2, 0, 'true');
-        expect(document.querySelectorAll('.grid-header-drag-over').length).toBe(0);
+        expect(document.querySelectorAll('.grid-header-drag-over')).toHaveLength(0);
     });
 });
 
 describe('getColumnHoverText', () => {
     test('no hover text', () => {
-        expect(getColumnHoverText({})).toBe(undefined);
+        expect(getColumnHoverText({})).toBeUndefined();
         expect(
             getColumnHoverText({
                 description: undefined,
                 index: undefined,
                 phiProtected: undefined,
             })
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             getColumnHoverText({
                 description: '  ',

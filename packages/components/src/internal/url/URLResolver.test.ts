@@ -45,11 +45,11 @@ describe('URLResolver', () => {
         test('assayRuns', () => {
             let url = '/Biologics%20Example/assay-assayOther.view?rowId=636&Runs.Batch%2FRowId~eq=6169';
             let result = resolveUrl(url, 'assay.General.testProtocol');
-            expect(result).toBe(undefined);
+            expect(result).toBeUndefined();
 
             url = '/Biologics%20Example/assay-assayRuns.view?rowId=636&Runs.Run%2FRowId~eq=6169';
             result = resolveUrl(url, 'assay.General.testProtocol');
-            expect(result).toBe(undefined);
+            expect(result).toBeUndefined();
 
             url = '/Biologics%20Example/assay-assayRuns.view?rowId=636&Runs.Batch%2FRowId~eq=6169';
             result = resolveUrl(url, 'assay.General.testProtocol');

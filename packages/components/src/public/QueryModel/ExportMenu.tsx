@@ -147,7 +147,7 @@ const ExportMenuItem: FC<ExportMenuItemProps> = ({
             <React.Fragment key={option.type}>
                 <MenuHeader text="Sequence" />
                 <MenuItem onClick={onClick}>
-                    <span className={`fa ${option.icon} export-menu-icon`} />
+                    <span aria-hidden="true" className={`fa ${option.icon} export-menu-icon`} />
                     {option.label}
                 </MenuItem>
             </React.Fragment>

@@ -54,7 +54,7 @@ describe('EntityParentType', () => {
         );
         expect(col.caption).toBe('Aliquoted From');
         expect(col.description).toBe('The parent sample of the aliquot');
-        expect(col.lookup.multiValued).toBe(undefined);
+        expect(col.lookup.multiValued).toBeUndefined();
         expect(col.required).toBe(true);
     });
 
@@ -161,7 +161,7 @@ describe('EntityIdCreationModel', () => {
             new EntityIdCreationModel({
                 targetEntityType: new EntityTypeOption({ value: undefined }),
             }).getTargetEntityTypeValue()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             new EntityIdCreationModel({
                 targetEntityType: new EntityTypeOption({ value: 'a', label: 'A' }),
@@ -174,7 +174,7 @@ describe('EntityIdCreationModel', () => {
             new EntityIdCreationModel({
                 targetEntityType: new EntityTypeOption({ value: undefined }),
             }).getTargetEntityTypeLabel()
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             new EntityIdCreationModel({
                 targetEntityType: new EntityTypeOption({ value: 'a', label: 'A' }),

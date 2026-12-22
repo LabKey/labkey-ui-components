@@ -43,7 +43,7 @@ describe('BreadcrumbCreate', () => {
         expect(document.querySelectorAll('li')).toHaveLength(1);
 
         const cbmbElement = document.querySelector('span');
-        expect(cbmbElement.textContent).toContain('Modified ');
+        expect(cbmbElement).toHaveTextContent('Modified ');
 
         const title = cbmbElement.getAttribute('title');
         expect(title).toContain('Created by: username');

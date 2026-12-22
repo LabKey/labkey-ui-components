@@ -23,30 +23,30 @@ describe('filterActionValuesByType', () => {
 
     it('returns only action values matching the keyword', () => {
         const result = filterActionValuesByType(mockActionValues, ActionKeyword.Search, false);
-        expect(result.length).toBe(1);
+        expect(result).toHaveLength(1);
         expect(result.every(av => av.action.keyword === ActionKeyword.Search)).toBe(true);
     });
 
     it('excludes read-only action values when lockReadOnlyForDelete is true', () => {
         const result = filterActionValuesByType(mockActionValues, ActionKeyword.Search, true);
-        expect(result.length).toBe(1);
+        expect(result).toHaveLength(1);
         expect(result[0].isReadOnly).toBeUndefined();
     });
 
     it('returns an empty array when no action values match the keyword', () => {
         const result = filterActionValuesByType(mockActionValues, ActionKeyword.Sort, false);
-        expect(result.length).toBe(0);
+        expect(result).toHaveLength(0);
     });
 
     it('returns non-readonly filter action values when lockReadOnlyForDelete is true', () => {
         const result = filterActionValuesByType(mockActionValues, ActionKeyword.Filter, true);
-        expect(result.length).toBe(1);
+        expect(result).toHaveLength(1);
         expect(result[0].isReadOnly).toBeUndefined();
     });
 
     it('returns all matching action values when lockReadOnlyForDelete is false', () => {
         const result = filterActionValuesByType(mockActionValues, ActionKeyword.Filter, false);
-        expect(result.length).toBe(2);
+        expect(result).toHaveLength(2);
         expect(result[0].isReadOnly).toBeUndefined();
         expect(result[1].isReadOnly).toBe('locked');
     });

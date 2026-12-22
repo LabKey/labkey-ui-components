@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, useState } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 
@@ -14,6 +14,7 @@ import {
     ChatPromptProps,
     ChatSessionProps,
     ChatSidebar,
+    ChatSidebarProps,
     RenderSegment,
 } from './ChatModal';
 import { ChatMessage, ChatRole, ChatSegment } from './models';
@@ -41,6 +42,7 @@ type PromptHarnessProps = Omit<ChatPromptProps, 'prompt' | 'setPrompt'>;
 
 function getPromptProps(overrides?: Partial<PromptHarnessProps>): PromptHarnessProps {
     return {
+        focusOnMount: false,
         isPending: false,
         onInterrupt: jest.fn(),
         sendPrompt: jest.fn().mockResolvedValue(undefined),
@@ -470,6 +472,24 @@ describe('ChatModal', () => {
 });
 
 describe('ChatSidebar', () => {
+    function getSidebarProps(overrides?: Partial<ChatSidebarProps>): ChatSidebarProps {
+        return {
+            ...getSessionProps(),
+            bottomOffset: 0,
+            loading: false,
+            minimized: false,
+            startNewChat: jest.fn(),
+            toggleMinimized: jest.fn(),
+            ...overrides,
+        };
+    }
+
+    const SidebarHarness: FC<Partial<ChatSidebarProps>> = props => {
+        const [minimized, setMinimized] = useState(false);
+        const toggleMinimized = useCallback(() => setMinimized(current => !current), []);
+        return <ChatSidebar {...getSidebarProps(props)} minimized={minimized} toggleMinimized={toggleMinimized} />;
+    };
+
     function getHeaderButton(selector: string): HTMLButtonElement {
         return document.querySelector(`.chat-sidebar__buttons ${selector}`).closest('button');
     }
@@ -480,7 +500,7 @@ describe('ChatSidebar', () => {
             const messages = [makeMessage({ id: 'u1', role: ChatRole.user, text: 'Hello there' })];
 
             // Act
-            render(<ChatSidebar {...getSessionProps({ messages })} loading={false} startNewChat={jest.fn()} />);
+            render(<ChatSidebar {...getSidebarProps({ messages })} />);
 
             // Assert
             expect(document.querySelector('.chat-sidebar')).toHaveClass('chat-sidebar--br');
@@ -495,7 +515,7 @@ describe('ChatSidebar', () => {
             const messages = [makeMessage({ id: 'a1', text: 'How can I help?' })];
 
             // Act
-            render(<ChatSidebar {...getSessionProps({ messages })} loading startNewChat={jest.fn()} />);
+            render(<ChatSidebar {...getSidebarProps({ loading: true, messages })} />);
 
             // Assert
             expect(screen.getByText('How can I help?')).toBeInTheDocument();
@@ -508,7 +528,7 @@ describe('ChatSidebar', () => {
             // Arrange
             const startNewChat = jest.fn();
             const onClose = jest.fn();
-            render(<ChatSidebar {...getSessionProps({ onClose })} loading={false} startNewChat={startNewChat} />);
+            render(<ChatSidebar {...getSidebarProps({ onClose, startNewChat })} />);
 
             // Act
             fireEvent.click(getHeaderButton('.fa-plus'));
@@ -522,9 +542,7 @@ describe('ChatSidebar', () => {
             // Arrange
             const onClose = jest.fn();
             const onInterrupt = jest.fn();
-            render(
-                <ChatSidebar {...getSessionProps({ onClose, onInterrupt })} loading={false} startNewChat={jest.fn()} />
-            );
+            render(<ChatSidebar {...getSidebarProps({ onClose, onInterrupt })} />);
 
             // Act
             fireEvent.click(screen.getByRole('button', { name: /end chat/i }));
@@ -536,9 +554,21 @@ describe('ChatSidebar', () => {
             expect(onInterrupt.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
         });
 
+        test('the minimize and restore buttons call toggleMinimized', () => {
+            const toggleMinimized = jest.fn();
+            const { rerender } = render(<ChatSidebar {...getSidebarProps({ toggleMinimized })} />);
+
+            fireEvent.click(getHeaderButton('.fa-minus'));
+            expect(toggleMinimized).toHaveBeenCalledTimes(1);
+
+            rerender(<ChatSidebar {...getSidebarProps({ minimized: true, toggleMinimized })} />);
+            fireEvent.click(getHeaderButton('.fa-chevron-up'));
+            expect(toggleMinimized).toHaveBeenCalledTimes(2);
+        });
+
         test('minimizing hides the history and prompt until restored', () => {
             // Arrange
-            render(<ChatSidebar {...getSessionProps()} loading={false} startNewChat={jest.fn()} />);
+            render(<SidebarHarness />);
 
             // Act
             fireEvent.click(getHeaderButton('.fa-minus'));
@@ -558,7 +588,7 @@ describe('ChatSidebar', () => {
         });
 
         test('keeps the drafted prompt across minimize and restore', () => {
-            render(<ChatSidebar {...getSessionProps()} loading={false} startNewChat={jest.fn()} />);
+            render(<SidebarHarness />);
             fireEvent.change(getTextarea(), { target: { value: 'unsent draft' } });
 
             fireEvent.click(getHeaderButton('.fa-minus'));
@@ -573,9 +603,7 @@ describe('ChatSidebar', () => {
         afterEach(() => jest.useRealTimers());
 
         test('focuses the prompt on mount and on restore with focusOnMount', () => {
-            render(
-                <ChatSidebar {...getSessionProps({ focusOnMount: true })} loading={false} startNewChat={jest.fn()} />
-            );
+            render(<SidebarHarness focusOnMount />);
             flushFocusTimer();
             expect(getTextarea()).toHaveFocus();
 
@@ -586,7 +614,7 @@ describe('ChatSidebar', () => {
         });
 
         test('does not take focus without focusOnMount', () => {
-            render(<ChatSidebar {...getSessionProps()} loading={false} startNewChat={jest.fn()} />);
+            render(<ChatSidebar {...getSidebarProps()} />);
             flushFocusTimer();
 
             expect(getTextarea()).not.toHaveFocus();
@@ -596,7 +624,7 @@ describe('ChatSidebar', () => {
     describe('position', () => {
         test('choosing a position moves the sidebar and marks the choice active', () => {
             // Arrange
-            render(<ChatSidebar {...getSessionProps()} loading={false} startNewChat={jest.fn()} />);
+            render(<ChatSidebar {...getSidebarProps()} />);
 
             // Act
             fireEvent.click(getHeaderButton('.dropdown-toggle'));
@@ -608,6 +636,66 @@ describe('ChatSidebar', () => {
             expect(sidebar).not.toHaveClass('chat-sidebar--br');
             expect(screen.getByText('Top Left').closest('li')).toHaveClass('active');
             expect(screen.getByText('Bottom Right').closest('li')).not.toHaveClass('active');
+        });
+    });
+
+    describe('bottom offset', () => {
+        beforeEach(() => localStorage.clear());
+
+        function getOffset(): string {
+            return document.querySelector<HTMLElement>('.chat-sidebar').style.getPropertyValue('--chat-bottom-offset');
+        }
+
+        test('raises the sidebar by the offset in bottom positions', () => {
+            render(<ChatSidebar {...getSidebarProps({ bottomOffset: 67 })} />);
+            expect(getOffset()).toBe('67px');
+
+            fireEvent.click(getHeaderButton('.dropdown-toggle'));
+            fireEvent.click(screen.getByText('Bottom Left'));
+            expect(getOffset()).toBe('67px');
+        });
+
+        test('applies the offset in top positions', () => {
+            render(<ChatSidebar {...getSidebarProps({ bottomOffset: 67 })} />);
+
+            fireEvent.click(getHeaderButton('.dropdown-toggle'));
+            fireEvent.click(screen.getByText('Top Right'));
+
+            expect(getOffset()).toBe('67px');
+        });
+
+        test('sets no offset when it is zero', () => {
+            render(<ChatSidebar {...getSidebarProps({ bottomOffset: 0 })} />);
+            expect(getOffset()).toBe('');
+        });
+    });
+
+    describe('position menu direction', () => {
+        beforeEach(() => localStorage.clear());
+
+        function getPositionMenu(): HTMLElement {
+            return getHeaderButton('.dropdown-toggle').closest('.btn-group');
+        }
+
+        test('opens upward only while minimized in a bottom position', () => {
+            render(<SidebarHarness />);
+            expect(getPositionMenu()).not.toHaveClass('dropup');
+
+            fireEvent.click(getHeaderButton('.fa-minus'));
+            expect(getPositionMenu()).toHaveClass('dropup');
+
+            fireEvent.click(getHeaderButton('.fa-chevron-up'));
+            expect(getPositionMenu()).not.toHaveClass('dropup');
+        });
+
+        test('opens downward while minimized in a top position', () => {
+            render(<SidebarHarness />);
+            fireEvent.click(getHeaderButton('.dropdown-toggle'));
+            fireEvent.click(screen.getByText('Top Left'));
+
+            fireEvent.click(getHeaderButton('.fa-minus'));
+
+            expect(getPositionMenu()).not.toHaveClass('dropup');
         });
     });
 });

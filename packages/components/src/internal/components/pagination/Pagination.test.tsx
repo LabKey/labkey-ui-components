@@ -35,7 +35,7 @@ describe('Pagination', () => {
         expect(document.querySelector('.pagination-button--next')).not.toBeDisabled();
 
         // Next page button should be disabled
-        rerender(<Pagination {...props} isLastPage={true} />);
+        rerender(<Pagination {...props} isLastPage />);
         expect(document.querySelector('.pagination-button--previous')).not.toBeDisabled();
         expect(document.querySelector('.pagination-button--next')).toBeDisabled();
 

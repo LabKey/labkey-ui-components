@@ -619,7 +619,7 @@ describe('generateColumnFillValues', () => {
 
 describe('parseIntIfNumber', () => {
     test('empty', () => {
-        expect(parseIntIfNumber(undefined)).toBe(undefined);
+        expect(parseIntIfNumber(undefined)).toBeUndefined();
         expect(parseIntIfNumber(null)).toBe(null);
         expect(parseIntIfNumber('')).toBe('');
         expect(parseIntIfNumber(' ')).toBe(' ');

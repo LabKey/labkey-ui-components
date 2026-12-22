@@ -1,6 +1,6 @@
 {
   "name": "@labkey/components",
-  "version": "7.84.1-fb-export-fasta.3",
+  "version": "7.86.0",
   "description": "Components, models, actions, and utility functions for LabKey applications and pages",
   "sideEffects": false,
   "files": [
@@ -23,8 +23,9 @@
     "clean": "rimraf dist",
     "cleanAll": "rimraf dist && rimraf node_modules",
     "prepublishOnly": "npm install --legacy-peer-deps && cross-env WEBPACK_STATS=errors-only npm run build",
-    "test": "cross-env NODE_ENV=test jest --maxWorkers=6",
-    "test-ci": "cross-env NODE_ENV=test jest --ci",
+    "test": "cross-env NODE_ENV=test JEST_TYPE_CHECK=false jest --maxWorkers=6",
+    "test-ci": "cross-env NODE_ENV=test JEST_TYPE_CHECK=false jest --ci",
+    "test-with-types": "cross-env NODE_ENV=test JEST_TYPE_CHECK=true jest --maxWorkers=6",
     "test-to-file": "cross-env NODE_ENV=test jest -i --no-color 2>jest-log.txt",
     "lint": "eslint",
     "lint-fix": "eslint --fix"

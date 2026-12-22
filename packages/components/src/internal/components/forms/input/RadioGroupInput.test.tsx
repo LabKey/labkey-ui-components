@@ -19,7 +19,7 @@ describe('RadioGroupInput', () => {
         if (hidden) {
             expect(element.textContent).toBe('');
         } else {
-            expect(element.textContent).toContain(option.label);
+            expect(element).toHaveTextContent(option.label);
         }
         const input = element.querySelector('input');
         expect(input.getAttribute('value')).toBe(option.value);
@@ -37,7 +37,7 @@ describe('RadioGroupInput', () => {
     }
 
     test('no options', () => {
-        render(<RadioGroupInput formsy={false} options={undefined} name="testRadio" />);
+        render(<RadioGroupInput formsy={false} name="testRadio" options={undefined} />);
         expect(document.querySelectorAll('.radio-input-wrapper')).toHaveLength(0);
         expect(document.querySelectorAll('input')).toHaveLength(0);
     });
@@ -48,7 +48,7 @@ describe('RadioGroupInput', () => {
             label: 'only me',
             description: "It's only me here",
         };
-        render(<RadioGroupInput formsy={false} options={[option]} name="testRadio" />);
+        render(<RadioGroupInput formsy={false} name="testRadio" options={[option]} />);
         const divs = document.querySelectorAll('.radio-input-wrapper');
         expect(divs).toHaveLength(1);
         validateOptionDisplay(divs[0], option, true, true);
@@ -74,7 +74,7 @@ describe('RadioGroupInput', () => {
             },
         ];
 
-        render(<RadioGroupInput formsy={false} options={options} name="testRadio" />);
+        render(<RadioGroupInput formsy={false} name="testRadio" options={options} />);
         const divs = document.querySelectorAll('.radio-input-wrapper');
         expect(divs).toHaveLength(3);
         validateOptionDisplay(divs[0], options[0], false, false);
@@ -101,7 +101,7 @@ describe('RadioGroupInput', () => {
             },
         ];
 
-        render(<RadioGroupInput formsy={false} options={options} name="testRadio" showDescriptions />);
+        render(<RadioGroupInput formsy={false} name="testRadio" options={options} showDescriptions />);
         const divs = document.querySelectorAll('.radio-input-wrapper');
         expect(divs).toHaveLength(3);
         validateOptionDisplay(divs[0], options[0], false, false, true);

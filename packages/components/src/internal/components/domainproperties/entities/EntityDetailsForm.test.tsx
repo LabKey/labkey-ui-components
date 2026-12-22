@@ -20,10 +20,10 @@ describe('<EntityDetailsForm/>', () => {
     test('nameExpression properties', () => {
         const component = (
             <EntityDetailsForm
-                noun="Entity"
-                onFormChange={jest.fn()}
                 nameExpressionInfoUrl="www.labkey.org"
                 nameExpressionPlaceholder="Enter a name expression"
+                noun="Entity"
+                onFormChange={jest.fn()}
             />
         );
 
@@ -34,14 +34,14 @@ describe('<EntityDetailsForm/>', () => {
     test('initial data', () => {
         const component = (
             <EntityDetailsForm
-                noun="Entity"
-                onFormChange={jest.fn()}
                 data={fromJS({
                     rowId: 1,
                     name: 'Test Entity Name',
                     description: 'Test Entity Description',
                     nameExpression: 'Test Name Expression',
                 })}
+                noun="Entity"
+                onFormChange={jest.fn()}
             />
         );
 
@@ -52,8 +52,6 @@ describe('<EntityDetailsForm/>', () => {
     test('with formValues', () => {
         const component = (
             <EntityDetailsForm
-                noun="Entity"
-                onFormChange={jest.fn()}
                 formValues={
                     {
                         'entity-name': 'Test Entity Name',
@@ -61,6 +59,8 @@ describe('<EntityDetailsForm/>', () => {
                         'entity-nameExpression': 'Test Name Expression',
                     } as IEntityDetails
                 }
+                noun="Entity"
+                onFormChange={jest.fn()}
             />
         );
 
@@ -73,17 +73,17 @@ describe('<EntityDetailsForm/>', () => {
 
         const component = (
             <EntityDetailsForm
-                noun="Entity"
-                onFormChange={jest.fn()}
                 data={fromJS({
                     rowId: 1,
                     name: 'Test Entity Name',
                     description: 'Test Entity Description',
                     nameExpression: 'Test Name Expression',
                 })}
+                noun="Entity"
+                onFormChange={jest.fn()}
                 onNameFieldHover={onNameFieldHover}
-                showPreviewName={true}
                 previewName="abc"
+                showPreviewName
             />
         );
 

@@ -50,14 +50,14 @@ describe('OntologySearchResultsMenu', () => {
         expect(container.querySelector('ul.result-menu')).toBeNull();
         expect(container.querySelectorAll('li')).toHaveLength(0);
 
-        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} isFocused={true} />);
+        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} isFocused />);
         expect(container.querySelector('ul.result-menu')).toBeNull();
 
-        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} isFocused={true} searchHits={[]} />);
+        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} isFocused searchHits={[]} />);
         expect(container.querySelector('ul.result-menu')).not.toBeNull();
         expect(container.querySelectorAll('li')).toHaveLength(1);
 
-        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} error="test error" isFocused={true} />);
+        rerender(<OntologySearchResultsMenu {...DEFAULT_PROPS} error="test error" isFocused />);
         expect(container.querySelector('ul.result-menu')).not.toBeNull();
         expect(container.querySelectorAll('li')).toHaveLength(0);
     });
@@ -80,7 +80,7 @@ describe('OntologySearchResultsMenu', () => {
         const { container } = render(<OntologySearchResultsMenu {...DEFAULT_PROPS} searchHits={[]} totalHits={2} />);
         expect(container.querySelector('ul.result-menu')).not.toBeNull();
         expect(container.querySelector('.result-footer')).not.toBeNull();
-        expect(container.querySelector('.result-footer').textContent).toContain('2 results found.');
+        expect(container.querySelector('.result-footer')).toHaveTextContent('2 results found.');
     });
 
     test('with searchHits, with descriptions', () => {

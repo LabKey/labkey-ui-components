@@ -60,9 +60,9 @@ describe('ExportMenu', () => {
             "Uses this view's field labels, which may not be recognized during import.",
             'Uses database field names, which work better for import.',
         ]);
-        expect(document.querySelectorAll('[role="heading"] .fa-question-circle[aria-hidden="true"]').length).toBe(2);
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(6);
-        expect(document.querySelectorAll('.divider').length).toBe(1);
+        expect(document.querySelectorAll('[role="heading"] .fa-question-circle[aria-hidden="true"]')).toHaveLength(2);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(6);
+        expect(document.querySelectorAll('.divider')).toHaveLength(1);
         await userEvent.click(document.querySelector('[role="menuitem"]'));
         expect(exportFn).toHaveBeenCalledTimes(1);
         expect(ACTIONS.addMessage).toHaveBeenCalledTimes(0); // not called directly for onExport override
@@ -125,8 +125,8 @@ describe('ExportMenu', () => {
         );
 
         expect(getHeadings()).toEqual([]);
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(3);
-        expect(document.querySelectorAll('.divider').length).toBe(0);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(3);
+        expect(document.querySelectorAll('.divider')).toHaveLength(0);
     });
 
     test('without selection', async () => {
@@ -164,7 +164,7 @@ describe('ExportMenu', () => {
             />
         );
 
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(7);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(7);
         await userEvent.click(document.querySelectorAll('[role="menuitem"]')[6]);
         expect(exportFn).toHaveBeenCalledTimes(1);
     });
@@ -247,8 +247,8 @@ describe('ExportMenu', () => {
 
         render(<ExportMenu actions={ACTIONS} exportRows={jest.fn()} model={MODEL} supportedTypes={supportedTypes} />);
 
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(7);
-        expect(document.querySelectorAll('.divider').length).toBe(2);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(7);
+        expect(document.querySelectorAll('.divider')).toHaveLength(2);
     });
 
     test('supported types, can print label, but not template', () => {
@@ -256,8 +256,8 @@ describe('ExportMenu', () => {
 
         render(<ExportMenu actions={ACTIONS} exportRows={jest.fn()} model={MODEL} supportedTypes={supportedTypes} />);
 
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(7);
-        expect(document.querySelectorAll('.divider').length).toBe(2);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(7);
+        expect(document.querySelectorAll('.divider')).toHaveLength(2);
     });
 
     test('supported types, can print label and template', () => {
@@ -265,8 +265,8 @@ describe('ExportMenu', () => {
 
         render(<ExportMenu actions={ACTIONS} exportRows={jest.fn()} model={MODEL} supportedTypes={supportedTypes} />);
 
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(8);
-        expect(document.querySelectorAll('.divider').length).toBe(2);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(8);
+        expect(document.querySelectorAll('.divider')).toHaveLength(2);
     });
 
     test('supported types: all', () => {
@@ -274,7 +274,7 @@ describe('ExportMenu', () => {
 
         render(<ExportMenu actions={ACTIONS} exportRows={jest.fn()} model={MODEL} supportedTypes={supportedTypes} />);
 
-        expect(document.querySelectorAll('.export-menu-icon').length).toBe(9);
-        expect(document.querySelectorAll('.divider').length).toBe(3);
+        expect(document.querySelectorAll('.export-menu-icon')).toHaveLength(9);
+        expect(document.querySelectorAll('.divider')).toHaveLength(3);
     });
 });

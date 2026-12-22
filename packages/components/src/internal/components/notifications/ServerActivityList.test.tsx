@@ -80,7 +80,7 @@ describe('ServerActivityList', () => {
 
         const listings = document.querySelectorAll('.server-notifications-listing li');
         expect(listings).toHaveLength(4);
-        expect(listings[1].textContent).toContain(DONE_AND_READ.HtmlContent);
+        expect(listings[1]).toHaveTextContent(DONE_AND_READ.HtmlContent);
         expect(container.querySelector('.server-notifications-footer')).toBeTruthy();
     });
 
@@ -153,7 +153,7 @@ describe('ServerActivityList', () => {
         const errorSubject = item.querySelector('.server-notifications-item-subject');
         const errorDetails = item.querySelector('.server-notifications-item-details');
         expect(errorSubject.textContent).toBe('Assay import failed from file file1.xlsx');
-        expect(errorDetails.textContent).toContain(
+        expect(errorDetails).toHaveTextContent(
             "SampleId: Failed to convert 'SampleId': Could not translate value: sdfs"
         );
     });

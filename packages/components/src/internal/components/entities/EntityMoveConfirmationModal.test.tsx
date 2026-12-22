@@ -45,7 +45,7 @@ describe('EntityMoveConfirmationModal', () => {
                 },
             });
         });
-        expect(document.body.textContent).toContain('This is an error message.');
+        expect(document.body).toHaveTextContent('This is an error message.');
     });
 
     test('no insert perm to any containers', async () => {
@@ -71,7 +71,7 @@ describe('EntityMoveConfirmationModal', () => {
                 },
             });
         });
-        expect(document.body.textContent).toContain(
+        expect(document.body).toHaveTextContent(
             'You do not have permission to move samples to any of the available folders.'
         );
     });

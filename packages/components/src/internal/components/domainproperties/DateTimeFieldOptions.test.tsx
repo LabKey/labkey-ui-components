@@ -3,13 +3,10 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React from 'react';
-
 import { userEvent } from '@testing-library/user-event';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
-
 import { isValidAltDateTimeFormatOptions } from '../../util/Date';
-
 import { AppContextTestProviderProps } from '../../test/testHelpers';
 
 import { createFormInputId } from './utils';
@@ -42,8 +39,8 @@ const CONTEXT: AppContextTestProviderProps = {
 function verifyInputs(
     type: string,
     inherit: boolean,
-    date: string = 'yyyy-MM-dd',
-    time: string = 'HH:mm',
+    date = 'yyyy-MM-dd',
+    time = 'HH:mm',
     dateInvalid?: boolean,
     timeInvalid?: boolean
 ): void {

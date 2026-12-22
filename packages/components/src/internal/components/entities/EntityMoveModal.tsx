@@ -14,7 +14,7 @@ import { capitalizeFirstChar, makeCommaSeparatedString, pronoun } from '../../ut
 import { HelpLink, MOVE_SAMPLES_TOPIC } from '../../util/helpLinks';
 import { isLoading, LoadingState } from '../../../public/LoadingState';
 import { AppURL } from '../../url/AppURL';
-import { ComponentsAPIWrapper, getDefaultAPIWrapper } from '../../APIWrapper';
+import { useAppContext } from '../../AppContext';
 import { EntityDataType, OperationConfirmationData } from './models';
 import { getEntityNoun } from './utils';
 import { EntityMoveConfirmationModal } from './EntityMoveConfirmationModal';
@@ -23,7 +23,6 @@ import { AppLink } from '../../url/AppLink';
 import { Security } from '@labkey/api';
 
 export interface EntityMoveModalProps {
-    api?: ComponentsAPIWrapper;
     currentContainer?: Container; // used in the single move case when the item is not in the current container
     dataTypeRowId?: number;
     entityDataType: EntityDataType;
@@ -38,7 +37,6 @@ export interface EntityMoveModalProps {
 
 export const EntityMoveModal: FC<EntityMoveModalProps> = memo(props => {
     const {
-        api = getDefaultAPIWrapper(),
         currentContainer,
         dataTypeRowId,
         entityDataType,
@@ -50,6 +48,7 @@ export const EntityMoveModal: FC<EntityMoveModalProps> = memo(props => {
         targetAppURL,
         permissionType,
     } = props;
+    const { api } = useAppContext();
     const { nounPlural } = entityDataType;
     const { createNotification } = useNotificationsContext();
     const [confirmationData, setConfirmationData] = useState<OperationConfirmationData>();

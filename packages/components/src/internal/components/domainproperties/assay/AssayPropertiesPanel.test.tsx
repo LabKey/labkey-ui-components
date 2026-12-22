@@ -126,7 +126,7 @@ describe('AssayPropertiesPanel', () => {
         await waitFor(() => {
             const readOnlyName = document.querySelectorAll('#assay-design-name');
             expect(readOnlyName).toHaveLength(1);
-            expect(readOnlyName[0].hasAttribute('disabled')).toBeTruthy();
+            expect(readOnlyName[0]).toBeDisabled();
             expect(readOnlyName[0].getAttribute('value')).toEqual('name should not be editable');
 
             expect(document.querySelectorAll('input#assay-design-editableRuns')).toHaveLength(1);
@@ -183,7 +183,7 @@ describe('AssayPropertiesPanel', () => {
 
             const transformScripts = document.querySelectorAll('div.module-transform-script');
             expect(transformScripts).toHaveLength(1);
-            expect(transformScripts[0].textContent).toContain('validation.pl');
+            expect(transformScripts[0]).toHaveTextContent('validation.pl');
 
             const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
             expect(sectionLabel.length).toEqual(5);
@@ -253,7 +253,7 @@ describe('AssayPropertiesPanel', () => {
 
             const transformScripts = document.querySelectorAll('div.module-transform-script');
             expect(transformScripts).toHaveLength(1);
-            expect(transformScripts[0].textContent).toContain('validation.pl');
+            expect(transformScripts[0]).toHaveTextContent('validation.pl');
 
             const sectionLabel = document.querySelectorAll('.domain-field-section-heading');
             expect(sectionLabel.length).toEqual(4);

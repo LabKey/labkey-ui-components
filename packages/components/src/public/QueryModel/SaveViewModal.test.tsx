@@ -3,27 +3,22 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import React from 'react';
-
 import { render } from '@testing-library/react';
-
 import { userEvent } from '@testing-library/user-event';
 
 import { ViewInfo } from '../../internal/ViewInfo';
-
 import { QuerySort } from '../QuerySort';
-
 import {
     TEST_USER_APP_ADMIN,
     TEST_USER_EDITOR,
     TEST_USER_PROJECT_ADMIN,
     TEST_USER_READER,
 } from '../../internal/userFixtures';
-
 import { renderWithAppContext } from '../../internal/test/reactTestLibraryHelpers';
+import { TEST_FOLDER_CONTAINER, TEST_PROJECT_CONTAINER } from '../../internal/containerFixtures';
 
 import { FilterAction } from './grid/actions/Filter';
 import { SortAction } from './grid/actions/Sort';
-
 import { SaveViewModal, ViewNameInput } from './SaveViewModal';
 
 describe('SaveViewModal', () => {
@@ -86,26 +81,31 @@ describe('SaveViewModal', () => {
         },
     };
 
+    function verifyModal(viewName?: string): void {
+        expect(document.querySelector('.modal-title')).toHaveTextContent('Save Grid View');
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
+            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
+        );
+        if (viewName) {
+            expect(document.querySelector('input[name="gridViewName"]')).toHaveAttribute('value', viewName);
+        } else {
+            expect(document.querySelector('input[name="gridViewName"]')).not.toBeInTheDocument();
+        }
+    }
+
     test('current view is default', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={DEFAULT_VIEW} />, {
             serverContext: {
                 user: TEST_USER_APP_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Save Grid View');
-        expect(document.querySelector('.modal-body').textContent).toContain(
-            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
-        );
-        expect(document.querySelectorAll('input[name="gridViewName"]')).toHaveLength(0);
-        expect(document.querySelector('input[id="defaultView"]').hasAttribute('checked')).toBeTruthy();
-        expect(document.querySelector('input[id="customView"]').hasAttribute('checked')).toBeFalsy();
-        expect(document.querySelector('input[name="setInherit"]').hasAttribute('checked')).toBe(true);
+        verifyModal();
+        expect(document.querySelector('input[id="defaultView"]')).toBeChecked();
+        expect(document.querySelector('input[id="customView"]')).not.toBeChecked();
+        expect(document.querySelector('input[name="setInherit"]')).toBeChecked();
         expect(document.querySelectorAll('input[name="setShared"]')).toHaveLength(0);
     });
 
@@ -113,87 +113,59 @@ describe('SaveViewModal', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={VIEW_1} />, {
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Save Grid View');
-        expect(document.querySelector('.modal-body').textContent).toContain(
-            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
-        );
-        expect(document.querySelector('input[name="gridViewName"]').getAttribute('value')).toBe('View1');
-        expect(document.querySelector('input[id="defaultView"]').hasAttribute('checked')).toBeFalsy();
-        expect(document.querySelector('input[id="customView"]').hasAttribute('checked')).toBeTruthy();
-        expect(document.querySelector('input[name="setInherit"]').hasAttribute('checked')).toBe(false);
-        expect(document.querySelector('input[name="setShared"]').hasAttribute('checked')).toBe(false);
+        verifyModal('View1');
+        expect(document.querySelector('input[id="defaultView"]')).not.toBeChecked();
+        expect(document.querySelector('input[id="customView"]')).toBeChecked();
+        expect(document.querySelector('input[name="setInherit"]')).not.toBeChecked();
+        expect(document.querySelector('input[name="setShared"]')).not.toBeChecked();
     });
 
     test('customized view in subfolder', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={VIEW_1} />, {
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: {
-                    path: '/home/folderA',
-                    type: 'folder',
-                },
+                container: TEST_FOLDER_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Save Grid View');
-        expect(document.querySelector('.modal-body').textContent).toContain(
-            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
-        );
-        expect(document.querySelector('input[name="gridViewName"]').getAttribute('value')).toBe('View1');
-        expect(document.querySelector('input[id="defaultView"]').hasAttribute('checked')).toBeFalsy();
-        expect(document.querySelector('input[id="customView"]').hasAttribute('checked')).toBeTruthy();
+        verifyModal('View1');
+        expect(document.querySelector('input[id="defaultView"]')).not.toBeChecked();
+        expect(document.querySelector('input[id="customView"]')).toBeChecked();
         expect(document.querySelectorAll('input[name="setInherit"]')).toHaveLength(0);
-        expect(document.querySelector('input[name="setShared"]').hasAttribute('checked')).toBe(false);
+        expect(document.querySelector('input[name="setShared"]')).not.toBeChecked();
     });
 
     test('no admin perm, but shared view perm', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={VIEW_2} />, {
             serverContext: {
                 user: TEST_USER_EDITOR,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Save Grid View');
-        expect(document.querySelector('.modal-body').textContent).toContain(
-            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
-        );
-        expect(document.querySelector('input[name="gridViewName"]').getAttribute('value')).toBe('View2');
-        expect(document.querySelectorAll('input[name="setDefaultView"]').length).toEqual(0);
-        expect(document.querySelector('input[name="setInherit"]').hasAttribute('checked')).toBe(true);
-        expect(document.querySelector('input[name="setShared"]').hasAttribute('checked')).toBe(false);
+        verifyModal('View2');
+        expect(document.querySelectorAll('input[name="setDefaultView"]')).toHaveLength(0);
+        expect(document.querySelector('input[name="setInherit"]')).toBeChecked();
+        expect(document.querySelector('input[name="setShared"]')).not.toBeChecked();
     });
 
     test('no shared view perm', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={VIEW_2} />, {
             serverContext: {
                 user: TEST_USER_READER,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('.modal-title').textContent).toBe('Save Grid View');
-        expect(document.querySelector('.modal-body').textContent).toContain(
-            'Once saved, this view will be available for all Blood Samples grids throughout the application.'
-        );
-        expect(document.querySelector('input[name="gridViewName"]').getAttribute('value')).toBe('View2');
+        verifyModal('View2');
         expect(document.querySelectorAll('input[name="setDefaultView"]')).toHaveLength(0);
         expect(document.querySelectorAll('input[name="setInherit"]')).toHaveLength(0);
         expect(document.querySelectorAll('input[name="setShared"]')).toHaveLength(0);
@@ -218,7 +190,7 @@ describe('SaveViewModal', () => {
                 currentView={VIEW_1}
                 filterActionValues={[
                     {
-                        action: new FilterAction('query'),
+                        action: new FilterAction(),
                         displayValue: 'Status = Available',
                         isRemovable: false,
                         value: 'Status = Available',
@@ -275,30 +247,24 @@ describe('SaveViewModal', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={SESSION_VIEW_SHADOWING_INHERITED} />, {
             serverContext: {
                 user: TEST_USER_APP_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('input[name="setInherit"]').hasAttribute('checked')).toBe(true);
+        expect(document.querySelector('input[name="setInherit"]')).toBeChecked();
     });
 
     test('session view shadowing a view that is not inherited', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={SESSION_VIEW_SHADOWING_LOCAL} />, {
             serverContext: {
                 user: TEST_USER_APP_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('input[name="setInherit"]').hasAttribute('checked')).toBe(false);
+        expect(document.querySelector('input[name="setInherit"]')).not.toBeChecked();
     });
 
     // GitHub Issue #899
@@ -309,10 +275,7 @@ describe('SaveViewModal', () => {
             {
                 serverContext: {
                     user: TEST_USER_APP_ADMIN,
-                    container: {
-                        path: '/home/folderA',
-                        type: 'folder',
-                    },
+                    container: TEST_FOLDER_CONTAINER,
                     moduleContext,
                 },
             }
@@ -337,16 +300,13 @@ describe('SaveViewModal', () => {
             {
                 serverContext: {
                     user: TEST_USER_PROJECT_ADMIN,
-                    container: {
-                        path: '/home',
-                        type: 'project',
-                    },
+                    container: TEST_PROJECT_CONTAINER,
                     moduleContext,
                 },
             }
         );
 
-        expect(document.querySelector('input[name="setShared"]').hasAttribute('checked')).toBe(true);
+        expect(document.querySelector('input[name="setShared"]')).toBeChecked();
 
         await userEvent.click(document.querySelector('.btn-success'));
 
@@ -358,15 +318,12 @@ describe('SaveViewModal', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={SESSION_VIEW_SHADOWING_PRIVATE} />, {
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext,
             },
         });
 
-        expect(document.querySelector('input[name="setShared"]').hasAttribute('checked')).toBe(false);
+        expect(document.querySelector('input[name="setShared"]')).not.toBeChecked();
     });
 
     // GitHub Issue #899: the core scenario — a subfolder session view over a view inherited from the home folder
@@ -381,10 +338,7 @@ describe('SaveViewModal', () => {
             {
                 serverContext: {
                     user: TEST_USER_APP_ADMIN,
-                    container: {
-                        path: '/home/folderA',
-                        type: 'folder',
-                    },
+                    container: TEST_FOLDER_CONTAINER,
                     moduleContext,
                 },
             }
@@ -410,10 +364,7 @@ describe('SaveViewModal', () => {
             {
                 serverContext: {
                     user: TEST_USER_READER,
-                    container: {
-                        path: '/home',
-                        type: 'project',
-                    },
+                    container: TEST_PROJECT_CONTAINER,
                     moduleContext,
                 },
             }
@@ -433,10 +384,7 @@ describe('SaveViewModal', () => {
         renderWithAppContext(<SaveViewModal {...DEFAULT_PROPS} currentView={VIEW_2} onConfirmSave={onConfirmSave} />, {
             serverContext: {
                 user: TEST_USER_PROJECT_ADMIN,
-                container: {
-                    path: '/home',
-                    type: 'project',
-                },
+                container: TEST_PROJECT_CONTAINER,
                 moduleContext: { query: { isProductFoldersEnabled: false } },
             },
         });

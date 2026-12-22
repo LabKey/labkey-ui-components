@@ -33,14 +33,14 @@ describe('Dataset Properties Panel', () => {
         await act(async () => {
             renderWithAppContext(
                 <DatasetPropertiesPanel
+                    controlledCollapse
                     initCollapsed={false}
                     model={DatasetModel.create(NEW_DATASET_MODEL_WITHOUT_DATASPACE)}
-                    controlledCollapse={true}
-                    panelStatus="COMPLETE"
-                    validate={false}
-                    studyProperties={studyProperties}
-                    onToggle={jest.fn()}
                     onChange={jest.fn()}
+                    onToggle={jest.fn()}
+                    panelStatus="COMPLETE"
+                    studyProperties={studyProperties}
+                    validate={false}
                 />
             );
         });
@@ -54,14 +54,14 @@ describe('Dataset Properties Panel', () => {
         await act(async () => {
             renderWithAppContext(
                 <DatasetPropertiesPanel
+                    controlledCollapse
                     initCollapsed={false}
                     model={DatasetModel.create(null, getDatasetDesign)}
-                    controlledCollapse={true}
-                    panelStatus="COMPLETE"
-                    validate={false}
-                    studyProperties={studyProperties}
-                    onToggle={jest.fn()}
                     onChange={jest.fn()}
+                    onToggle={jest.fn()}
+                    panelStatus="COMPLETE"
+                    studyProperties={studyProperties}
+                    validate={false}
                 />
             );
         });

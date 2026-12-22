@@ -66,13 +66,13 @@ describe('NumericFieldOptions', () => {
         };
 
         // All cases below should not display the field
-        render(<NumericFieldOptions {...props} showScannableOption={false} appPropertiesOnly={false} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly={false} showScannableOption={false} />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
 
-        render(<NumericFieldOptions {...props} showScannableOption={true} appPropertiesOnly={false} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly={false} showScannableOption />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
 
-        render(<NumericFieldOptions {...props} showScannableOption={false} appPropertiesOnly={true} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly showScannableOption={false} />);
         expect(document.querySelectorAll(SCANNABLE_OPTION_CLASS)).toHaveLength(0);
     });
 
@@ -90,7 +90,7 @@ describe('NumericFieldOptions', () => {
             lockType: DOMAIN_FIELD_NOT_LOCKED,
         };
 
-        render(<NumericFieldOptions {...props} appPropertiesOnly={true} showScannableOption={true} />);
+        render(<NumericFieldOptions {...props} appPropertiesOnly showScannableOption />);
         const scannable = document.querySelectorAll(SCANNABLE_OPTION_CLASS);
         expect(scannable.length).toEqual(1);
         expect(scannable[0].hasAttribute('checked')).toEqual(false);
@@ -112,7 +112,7 @@ describe('NumericFieldOptions', () => {
             appPropertiesOnly: true,
         };
 
-        render(<NumericFieldOptions {...props} scannable={true} />);
+        render(<NumericFieldOptions {...props} scannable />);
         let scannable = document.querySelectorAll(SCANNABLE_OPTION_CLASS);
         expect(scannable.length).toEqual(1);
         expect(scannable[0].hasAttribute('checked')).toEqual(true);

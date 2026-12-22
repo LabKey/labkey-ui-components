@@ -11,7 +11,7 @@ import { ExpandableContainer } from './ExpandableContainer';
 describe('<ExpandableContainer/>', () => {
     test('default props', () => {
         const component = (
-            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable={true} iconSrc="test">
+            <ExpandableContainer clause={<div>Clause</div>} iconSrc="test" isExpandable links={<div>links</div>}>
                 <div>Body</div>
             </ExpandableContainer>
         );
@@ -24,11 +24,11 @@ describe('<ExpandableContainer/>', () => {
         const component = (
             <ExpandableContainer
                 clause={<div>Clause</div>}
-                links={<div>links</div>}
-                isExpandable={false}
-                initExpanded={true}
-                iconFaCls="fa-test"
                 containerCls="test-container-cls"
+                iconFaCls="fa-test"
+                initExpanded
+                isExpandable={false}
+                links={<div>links</div>}
             >
                 <div>Body</div>
             </ExpandableContainer>
@@ -42,13 +42,13 @@ describe('<ExpandableContainer/>', () => {
         render(
             <ExpandableContainer
                 clause={<div>Clause</div>}
-                links={<div>links</div>}
+                containerCls="test-container-cls"
+                iconFaCls="fa-test"
+                initExpanded
                 isExpandable={false}
-                initExpanded={true}
+                links={<div>links</div>}
                 noIcon
                 rowCls="XY"
-                iconFaCls="fa-test"
-                containerCls="test-container-cls"
             >
                 <div>Body</div>
             </ExpandableContainer>
@@ -60,7 +60,7 @@ describe('<ExpandableContainer/>', () => {
 
     test('with state', async () => {
         render(
-            <ExpandableContainer clause={<div>Clause</div>} links={<div>links</div>} isExpandable={true}>
+            <ExpandableContainer clause={<div>Clause</div>} isExpandable links={<div>links</div>}>
                 <div className="expanded-body-cls">Body</div>
             </ExpandableContainer>
         );

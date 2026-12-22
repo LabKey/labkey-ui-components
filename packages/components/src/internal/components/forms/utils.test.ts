@@ -561,10 +561,10 @@ describe('hasAmountOrUnitChanged', () => {
 
 describe('resolveDetailFieldValue', () => {
     test('data value undefined', () => {
-        expect(resolveDetailFieldValue(undefined)).toBe(undefined);
-        expect(resolveDetailFieldValue(fromJS({ value: undefined }))).toBe(undefined);
-        expect(resolveDetailFieldValue(fromJS({ value: undefined, displayValue: undefined }))).toBe(undefined);
-        expect(resolveDetailFieldValue(fromJS({ value: null, displayValue: null }))).toBe(undefined);
+        expect(resolveDetailFieldValue(undefined)).toBeUndefined();
+        expect(resolveDetailFieldValue(fromJS({ value: undefined }))).toBeUndefined();
+        expect(resolveDetailFieldValue(fromJS({ value: undefined, displayValue: undefined }))).toBeUndefined();
+        expect(resolveDetailFieldValue(fromJS({ value: null, displayValue: null }))).toBeUndefined();
     });
 
     test('data value defined', () => {
@@ -579,7 +579,7 @@ describe('resolveDetailFieldValue', () => {
                 fromJS({ value: 'test1', displayValue: undefined, formattedValue: 'Formatted Test 1' }),
                 true
             )
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(resolveDetailFieldValue(fromJS({ value: 'test1' }), true)).toBe('test1');
         expect(
             resolveDetailFieldValue(
@@ -610,7 +610,7 @@ describe('resolveDetailFieldValue', () => {
                 undefined,
                 true
             )
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(resolveDetailFieldValue(fromJS({ value: 'test1' }), undefined, true)).toBe('test1');
         expect(
             resolveDetailFieldValue(

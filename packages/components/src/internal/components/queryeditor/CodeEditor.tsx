@@ -8,15 +8,15 @@ import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@cod
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting } from '@codemirror/language';
 import { classHighlighter } from '@lezer/highlight';
-import { html } from '@codemirror/lang-html';
-import { java } from '@codemirror/lang-java';
-import { javascript } from '@codemirror/lang-javascript';
 import { json } from '@codemirror/lang-json';
 import { PostgreSQL, sql } from '@codemirror/lang-sql';
 import { xml } from '@codemirror/lang-xml';
+import { java } from '@codemirror/legacy-modes/mode/clike';
 import { groovy } from '@codemirror/legacy-modes/mode/groovy';
+import { javascript } from '@codemirror/legacy-modes/mode/javascript';
 import { perl } from '@codemirror/legacy-modes/mode/perl';
 import { r } from '@codemirror/legacy-modes/mode/r';
+import { html } from '@codemirror/legacy-modes/mode/xml';
 
 export type CodeEditorMode = 'groovy' | 'html' | 'java' | 'javascript' | 'json' | 'perl' | 'r' | 'sql' | 'xml';
 
@@ -73,11 +73,11 @@ function languageExtension(mode: CodeEditorMode): Extension {
         case 'groovy':
             return StreamLanguage.define(groovy);
         case 'html':
-            return html();
+            return StreamLanguage.define(html);
         case 'java':
-            return java();
+            return StreamLanguage.define(java);
         case 'javascript':
-            return javascript();
+            return StreamLanguage.define(javascript);
         case 'json':
             return json();
         case 'perl':

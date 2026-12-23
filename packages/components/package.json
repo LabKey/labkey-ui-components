@@ -1,6 +1,6 @@
 {
   "name": "@labkey/components",
-  "version": "7.86.1-fb-module-editor-codemirror6.0",
+  "version": "7.86.1-fb-module-editor-codemirror6.1",
   "description": "Components, models, actions, and utility functions for LabKey applications and pages",
   "sideEffects": false,
   "files": [
@@ -45,9 +45,6 @@
   "homepage": "https://github.com/LabKey/labkey-ui-components#readme",
   "dependencies": {
     "@codemirror/commands": "~6.11.2",
-    "@codemirror/lang-html": "~6.4.12",
-    "@codemirror/lang-java": "~6.0.3",
-    "@codemirror/lang-javascript": "~6.2.5",
     "@codemirror/lang-json": "~6.0.2",
     "@codemirror/lang-sql": "~6.10.0",
     "@codemirror/lang-xml": "~6.1.0",

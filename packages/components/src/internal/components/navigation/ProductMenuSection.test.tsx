@@ -83,7 +83,6 @@ describe('ProductMenuSection', () => {
         },
     ]);
 
-
     test('empty section no text', () => {
         const section = MenuSectionModel.create({
             label: 'Sample Sets',
@@ -93,17 +92,17 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct/images/samples.svg',
                     })
                 }
-            />,
+                containerPath="/test/path"
+                section={section}
+            />
         );
 
-        expect(document.querySelectorAll('li').length).toBe(2); // header and hr
+        expect(document.querySelectorAll('li')).toHaveLength(2); // header and hr
     });
 
     test('empty section with empty text and create link', () => {
@@ -122,12 +121,12 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(<ProductMenuSection config={config} containerPath="/test/path" section={section} />);
 
-        expect(document.querySelectorAll('li.empty-section').length).toBe(1);
+        expect(document.querySelectorAll('li.empty-section')).toHaveLength(1);
         expect(document.querySelector('.empty-section').textContent).toBe('Test empty text');
-        expect(document.querySelector('.empty-section').textContent).not.toContain('Empty due to exclusion');
+        expect(document.querySelector('.empty-section')).not.toHaveTextContent('Empty due to exclusion');
 
-        expect(document.querySelectorAll('.menu-section-header').length).toBe(1);
-        expect(document.querySelectorAll('.clickable-item').length).toBe(1);
+        expect(document.querySelectorAll('.menu-section-header')).toHaveLength(1);
+        expect(document.querySelectorAll('.clickable-item')).toHaveLength(1);
     });
 
     test('not empty, but all items hidden', () => {
@@ -146,12 +145,12 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(<ProductMenuSection config={config} containerPath="/test/path" section={section} />);
 
-        expect(document.querySelectorAll('.empty-section').length).toBe(1);
-        expect(document.querySelector('.empty-section').textContent).not.toContain('Test empty text');
+        expect(document.querySelectorAll('.empty-section')).toHaveLength(1);
+        expect(document.querySelector('.empty-section')).not.toHaveTextContent('Test empty text');
         expect(document.querySelector('.empty-section').textContent).toBe('Empty due to exclusion');
 
-        expect(document.querySelectorAll('.menu-section-header').length).toBe(1);
-        expect(document.querySelectorAll('.clickable-item').length).toBe(1);
+        expect(document.querySelectorAll('.menu-section-header')).toHaveLength(1);
+        expect(document.querySelectorAll('.clickable-item')).toHaveLength(1);
     });
 
     test('some items hidden', () => {
@@ -170,8 +169,8 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(<ProductMenuSection config={config} containerPath="/test/path" section={section} />);
 
-        expect(document.querySelectorAll('.empty-section').length).toBe(0);
-        expect(document.querySelectorAll('li').length).toBe(3);
+        expect(document.querySelectorAll('.empty-section')).toHaveLength(0);
+        expect(document.querySelectorAll('li')).toHaveLength(3);
     });
 
     test('section with custom headerURL and headerText', () => {
@@ -183,8 +182,6 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct/images/samples.svg',
@@ -192,12 +189,14 @@ describe('ProductMenuSection', () => {
                         headerText: 'Custom Sample Sets',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
-        expect(document.querySelectorAll('.menu-section-header').length).toBe(1);
-        expect(document.querySelectorAll('.clickable-item').length).toBe(1);
-        expect(document.querySelectorAll('.product-menu-section').length).toBe(1);
+        expect(document.querySelectorAll('.menu-section-header')).toHaveLength(1);
+        expect(document.querySelectorAll('.clickable-item')).toHaveLength(1);
+        expect(document.querySelectorAll('.product-menu-section')).toHaveLength(1);
     });
 
     test('one-column section', () => {
@@ -210,17 +209,17 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         iconURL: '/testProduct3Columns/images/samples.svg',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
-        expect(document.querySelectorAll('ul').length).toBe(2);
-        expect(document.querySelectorAll('i.fa-spinner').length).toBe(1); // verify active job indicator
+        expect(document.querySelectorAll('ul')).toHaveLength(2);
+        expect(document.querySelectorAll('i.fa-spinner')).toHaveLength(1); // verify active job indicator
 
         const listItems = document.querySelector('.product-menu-section').querySelectorAll('li');
         expect(listItems[0].textContent).toBe('Sample Set 1');
@@ -241,11 +240,11 @@ describe('ProductMenuSection', () => {
         });
 
         renderWithAppContext(
-            <ProductMenuSection section={section} containerPath="/test/path" config={sectionConfig} />
+            <ProductMenuSection config={sectionConfig} containerPath="/test/path" section={section} />
         );
 
-        expect(document.querySelectorAll('ul').length).toBe(2);
-        expect(document.querySelectorAll('i.fa-spinner').length).toBe(0); // no active jobs present
+        expect(document.querySelectorAll('ul')).toHaveLength(2);
+        expect(document.querySelectorAll('i.fa-spinner')).toHaveLength(0); // no active jobs present
 
         const listItems = document.querySelector('.product-menu-section').querySelectorAll('li');
         expect(listItems[0].textContent).toBe('Assay 1');
@@ -263,17 +262,17 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         showActiveJobIcon: false,
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
-        expect(document.querySelectorAll('i.fa-spinner').length).toBe(0);
+        expect(document.querySelectorAll('i.fa-spinner')).toHaveLength(0);
     });
 
     test('use custom active job cls', () => {
@@ -285,18 +284,18 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/path"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         activeJobIconCls: 'job-running-icon',
                     })
                 }
+                containerPath="/test/path"
+                section={section}
             />
         );
 
-        expect(document.querySelectorAll('i.fa-spinner').length).toBe(0);
-        expect(document.querySelectorAll('i.job-running-icon').length).toBe(0);
+        expect(document.querySelectorAll('i.fa-spinner')).toHaveLength(0);
+        expect(document.querySelectorAll('i.job-running-icon')).toHaveLength(0);
     });
 
     test('home project', () => {
@@ -308,8 +307,6 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/DefaultTestContainer"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         emptyText: 'Testing empty',
@@ -317,11 +314,13 @@ describe('ProductMenuSection', () => {
                         emptyURLText: 'Create it',
                     })
                 }
+                containerPath="/DefaultTestContainer"
+                section={section}
             />
         );
 
         expect(document.querySelector('.empty-section').textContent).toBe('Testing empty');
-        expect(document.querySelectorAll('.empty-section-link').length).toBe(1);
+        expect(document.querySelectorAll('.empty-section-link')).toHaveLength(1);
         expect(document.querySelectorAll('.empty-section-link')[0].textContent).toBe('Create it');
         expect(document.querySelectorAll('.empty-section-link')[0].querySelector('a').getAttribute('href')).toBe(
             '/home'
@@ -338,17 +337,17 @@ describe('ProductMenuSection', () => {
 
         renderWithAppContext(
             <ProductMenuSection
-                containerPath="/test/sub"
-                section={section}
                 config={
                     new MenuSectionConfig({
                         useOriginalURL: true,
                     })
                 }
+                containerPath="/test/sub"
+                section={section}
             />
         );
 
-        expect(document.querySelectorAll('.menu-section-header').length).toBe(1);
+        expect(document.querySelectorAll('.menu-section-header')).toHaveLength(1);
         expect(document.querySelectorAll('.menu-section-header')[0].querySelector('a').getAttribute('href')).toBe(
             'www.labkey.org'
         );

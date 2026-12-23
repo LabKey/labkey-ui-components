@@ -525,8 +525,8 @@ describe('ChartBuilderModal', () => {
 describe('getChartRenderMsg', () => {
     test('isPreview and max rows', () => {
         const chartConfig = { renderType: 'bar_chart', geomOptions: {} } as ChartConfig;
-        expect(getChartRenderMsg(chartConfig, MAX_ROWS_PREVIEW - 1, false)).toBe(undefined);
-        expect(getChartRenderMsg(chartConfig, MAX_ROWS_PREVIEW - 1, true)).toBe(undefined);
+        expect(getChartRenderMsg(chartConfig, MAX_ROWS_PREVIEW - 1, false)).toBeUndefined();
+        expect(getChartRenderMsg(chartConfig, MAX_ROWS_PREVIEW - 1, true)).toBeUndefined();
         expect(getChartRenderMsg(chartConfig, MAX_ROWS_PREVIEW, true)).toBe(
             'The preview is being limited to 10,000 rows.'
         );
@@ -534,8 +534,8 @@ describe('getChartRenderMsg', () => {
 
     test('line plot bin threshold', () => {
         const chartConfig = { renderType: 'line_plot', geomOptions: { binThreshold: 10 } } as ChartConfig;
-        expect(getChartRenderMsg(chartConfig, 9, false)).toBe(undefined);
-        expect(getChartRenderMsg(chartConfig, 9, true)).toBe(undefined);
+        expect(getChartRenderMsg(chartConfig, 9, false)).toBeUndefined();
+        expect(getChartRenderMsg(chartConfig, 9, true)).toBeUndefined();
         expect(getChartRenderMsg(chartConfig, 11, false)).toBe(
             'The number of individual points exceeds 10,000. Data points will not be shown on this line plot.'
         );
@@ -546,8 +546,8 @@ describe('getChartRenderMsg', () => {
 
     test('scatter plot max point display', () => {
         const chartConfig = { renderType: 'scatter_plot' } as ChartConfig;
-        expect(getChartRenderMsg(chartConfig, MAX_POINT_DISPLAY - 1, false)).toBe(undefined);
-        expect(getChartRenderMsg(chartConfig, MAX_POINT_DISPLAY - 1, true)).toBe(undefined);
+        expect(getChartRenderMsg(chartConfig, MAX_POINT_DISPLAY - 1, false)).toBeUndefined();
+        expect(getChartRenderMsg(chartConfig, MAX_POINT_DISPLAY - 1, true)).toBeUndefined();
         expect(getChartRenderMsg(chartConfig, MAX_POINT_DISPLAY + 1, false)).toBe(
             'The number of individual points exceeds 10,000. The data is now grouped by density.'
         );
@@ -595,6 +595,6 @@ describe('getChartBuilderQueryConfig', () => {
         expect(config.viewName).toBe('savedView');
         expect(config.sort).toBe('lsid');
         expect(config.columns).toStrictEqual(['field1']);
-        expect(config.filterArray.length).toBe(1);
+        expect(config.filterArray).toHaveLength(1);
     });
 });

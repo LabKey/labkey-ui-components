@@ -22,13 +22,13 @@ const TEST_ASSAY_STATE_MODEL = new AssayStateModel({
 
 describe('AssayStateModel', () => {
     test('getById', () => {
-        expect(TEST_ASSAY_STATE_MODEL.getById(0)?.name).toBe(undefined);
+        expect(TEST_ASSAY_STATE_MODEL.getById(0)?.name).toBeUndefined();
         expect(TEST_ASSAY_STATE_MODEL.getById(1)?.name).toBe('GPAT 1');
         expect(TEST_ASSAY_STATE_MODEL.getById(3)?.name).toBe('NAb 1');
     });
 
     test('getByName', () => {
-        expect(TEST_ASSAY_STATE_MODEL.getByName('BOGUS')?.id).toBe(undefined);
+        expect(TEST_ASSAY_STATE_MODEL.getByName('BOGUS')?.id).toBeUndefined();
         expect(TEST_ASSAY_STATE_MODEL.getByName('GPAT 1')?.id).toBe(1);
         expect(TEST_ASSAY_STATE_MODEL.getByName('NAb 1')?.id).toBe(3);
     });

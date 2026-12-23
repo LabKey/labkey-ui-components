@@ -16,7 +16,7 @@ describe('DropdownMenu', () => {
         expect(document.querySelectorAll('a')).toHaveLength(1);
         expect(document.querySelector('a').getAttribute('title')).toBe(null);
         expect(document.querySelectorAll('.dropdown-menu-right')).toHaveLength(0);
-        expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+        expect(document.querySelector('.lk-dropdown')).toHaveTextContent('Test title');
         expect(document.querySelectorAll('.caret')).toHaveLength(1);
     });
 
@@ -32,7 +32,7 @@ describe('DropdownMenu', () => {
         expect(document.querySelectorAll('.dropdown-menu')).toHaveLength(1);
         expect(document.querySelectorAll('a')).toHaveLength(0);
         expect(document.querySelectorAll('span')).toHaveLength(1);
-        expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+        expect(document.querySelector('.lk-dropdown')).toHaveTextContent('Test title');
     });
 
     test('custom props', () => {
@@ -43,7 +43,7 @@ describe('DropdownMenu', () => {
         expect(document.querySelector('a').getAttribute('title')).toBe('Test label');
         expect(document.querySelectorAll('.test-class')).toHaveLength(1);
         expect(document.querySelectorAll('.dropdown-menu-right')).toHaveLength(1);
-        expect(document.querySelector('.lk-dropdown').textContent).toContain('Test title');
+        expect(document.querySelector('.lk-dropdown')).toHaveTextContent('Test title');
     });
 });
 

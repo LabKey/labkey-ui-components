@@ -36,7 +36,7 @@ describe('ListPropertiesPanel', () => {
         let container;
         await act(async () => {
             container = renderWithAppContext(
-                <ListPropertiesPanel {...BASE_PROPS} model={emptyNewModel} panelStatus="NONE" onChange={jest.fn()} />
+                <ListPropertiesPanel {...BASE_PROPS} model={emptyNewModel} onChange={jest.fn()} panelStatus="NONE" />
             );
         });
 
@@ -50,8 +50,8 @@ describe('ListPropertiesPanel', () => {
                 <ListPropertiesPanel
                     {...BASE_PROPS}
                     model={populatedExistingModel}
-                    panelStatus="COMPLETE"
                     onChange={jest.fn()}
+                    panelStatus="COMPLETE"
                 />
             );
         });
@@ -66,8 +66,8 @@ describe('ListPropertiesPanel', () => {
                 <ListPropertiesPanel
                     {...BASE_PROPS}
                     model={invalidModelHasException}
-                    panelStatus="TODO"
                     onChange={jest.fn()}
+                    panelStatus="TODO"
                 />
             );
         });
@@ -82,8 +82,8 @@ describe('ListPropertiesPanel', () => {
                 <ListPropertiesPanel
                     {...BASE_PROPS}
                     model={populatedExistingModel}
-                    panelStatus="COMPLETE"
                     onChange={jest.fn()}
+                    panelStatus="COMPLETE"
                 />
             );
         });
@@ -101,9 +101,9 @@ describe('ListPropertiesPanel', () => {
                 <ListPropertiesPanelImpl
                     {...BASE_PROPS}
                     model={populatedExistingModel}
-                    togglePanel={jest.fn()}
-                    panelStatus="TODO"
                     onChange={jest.fn()}
+                    panelStatus="TODO"
+                    togglePanel={jest.fn()}
                 />
             );
         });
@@ -113,14 +113,14 @@ describe('ListPropertiesPanel', () => {
         expect(document.getElementsByClassName('domain-field-float-right')).toHaveLength(2);
         expect(document.getElementsByClassName('domain-panel-header')).toHaveLength(1);
         expect(document.getElementsByClassName('alert')).toHaveLength(0);
-        expect(document.getElementsByClassName('fa-exclamation-circle').length).toBe(1);
+        expect(document.getElementsByClassName('fa-exclamation-circle')).toHaveLength(1);
         expect(document.getElementsByClassName('fa-check-circle')).toHaveLength(0);
     });
 
     test('clicking advanced settings renders modal', async () => {
         await act(async () => {
             renderWithAppContext(
-                <ListPropertiesPanel {...BASE_PROPS} model={emptyNewModel} panelStatus="NONE" onChange={jest.fn()} />
+                <ListPropertiesPanel {...BASE_PROPS} model={emptyNewModel} onChange={jest.fn()} panelStatus="NONE" />
             );
         });
 

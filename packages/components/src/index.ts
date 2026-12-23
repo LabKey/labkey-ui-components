@@ -620,6 +620,16 @@ import {
 } from './internal/test/testHelpers';
 import { renderWithAppContext } from './internal/test/reactTestLibraryHelpers';
 import {
+    setTestRouterLocation,
+    setTestRouterMatch,
+    setTestRouterNavigate,
+    setTestRouterParams,
+    setTestRouterSearchParams,
+    setTestRouterSetSearchParams,
+} from './internal/test/reactRouter';
+import { restoreTestLocationAfterEach, setTestLocation } from './internal/test/location';
+import { restoreTestServerContextAfterEach, setTestServerContext } from './internal/test/serverContext';
+import {
     flattenValuesFromRow,
     QueryModel,
     queryParametersFromSearchParams,
@@ -897,6 +907,7 @@ import { registerModalRenderer } from './internal/ModalRenderFactory';
 import { useIsInModal } from './internal/components/forms/AddEntitiesModal';
 import { ModalButtons } from './internal/ModalButtons';
 import { getSecurityTestAPIWrapper } from './internal/components/security/APIWrapper';
+import { getEntityTestAPIWrapper } from './internal/components/entities/APIWrapper';
 import { getFolderTestAPIWrapper } from './internal/components/container/FolderAPIWrapper';
 import { getLabelsTestAPIWrapper } from './internal/components/labels/APIWrapper';
 import { getSamplesTestAPIWrapper } from './internal/components/samples/APIWrapper';
@@ -1000,6 +1011,7 @@ const App = {
     getFolderDataClassExclusion,
     getFolderSampleTypeExclusion,
     getProjectPath,
+    getEntityTestAPIWrapper,
     getFolderTestAPIWrapper,
     getLabelsTestAPIWrapper,
     getSecurityTestAPIWrapper,
@@ -1704,6 +1716,8 @@ export {
     resolveRequestError,
     ResponsiveMenuButton,
     ResponsiveMenuButtonGroup,
+    restoreTestLocationAfterEach,
+    restoreTestServerContextAfterEach,
     runDetailsColumnsForQueryModel,
     SAMPLE_COLOR_COLOR_COLUMN_NAME,
     SAMPLE_COLOR_COLUMN_NAME,
@@ -1768,6 +1782,14 @@ export {
     setDomainFields,
     setSelected,
     setSnapshotSelections,
+    setTestLocation,
+    setTestRouterLocation,
+    setTestRouterMatch,
+    setTestRouterNavigate,
+    setTestRouterParams,
+    setTestRouterSearchParams,
+    setTestRouterSetSearchParams,
+    setTestServerContext,
     Setting,
     SHARED_CONTAINER_PATH,
     showPremiumFeatures,
@@ -1927,6 +1949,7 @@ export type {
     UpdatedRowValue,
     ValueDescriptor,
 } from './internal/components/editable/models';
+export type { EntityAPIWrapper } from './internal/components/entities/APIWrapper';
 export type {
     CrossFolderSelectionResult,
     DataTypeEntity,
@@ -1941,6 +1964,7 @@ export type {
 } from './internal/components/entities/models';
 export type { FileAttachmentFormModel, IFile } from './internal/components/files/models';
 export type { UsersLoader } from './internal/components/forms/actions';
+export type { DetailRenderer } from './internal/components/forms/detail/DetailDisplay';
 export type { WithFormStepsProps } from './internal/components/forms/FormStep';
 export type { DisableableInputProps } from './internal/components/forms/input/DisableableInput';
 export type { FormsySelectOption } from './internal/components/forms/input/FormsyReactComponents';
@@ -2005,6 +2029,7 @@ export type {
 } from './internal/query/selectRows';
 export type { IAttachment } from './internal/renderers/AttachmentCard';
 export type { RequestHandler, RequestOptions } from './internal/request';
+export type { TestLocation } from './internal/test/location';
 export type { AppContextTestProviderProps } from './internal/test/testHelpers';
 export type { QueryParamValue } from './internal/url/AppURL';
 export type { AppRouteResolver } from './internal/url/models';

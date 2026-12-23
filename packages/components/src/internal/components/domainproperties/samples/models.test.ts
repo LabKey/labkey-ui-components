@@ -36,14 +36,14 @@ describe('SampleTypeModel', () => {
     });
 
     test('labelColor value', () => {
-        expect(SampleTypeModel.create({ options: fromJS({}) } as DomainDetails, undefined).labelColor).toBe(undefined);
+        expect(SampleTypeModel.create({ options: fromJS({}) } as DomainDetails, undefined).labelColor).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ labelColor: undefined }) } as DomainDetails, undefined)
                 .labelColor
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ labelColor: null }) } as DomainDetails, undefined).labelColor
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ labelColor: '#000000' }) } as DomainDetails, undefined)
                 .labelColor
@@ -51,14 +51,14 @@ describe('SampleTypeModel', () => {
     });
 
     test('metricUnit value', () => {
-        expect(SampleTypeModel.create({ options: fromJS({}) } as DomainDetails, undefined).metricUnit).toBe(undefined);
+        expect(SampleTypeModel.create({ options: fromJS({}) } as DomainDetails, undefined).metricUnit).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ metricUnit: undefined }) } as DomainDetails, undefined)
                 .metricUnit
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ metricUnit: null }) } as DomainDetails, undefined).metricUnit
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
             SampleTypeModel.create({ options: fromJS({ metricUnit: 'ml' }) } as DomainDetails, undefined).metricUnit
         ).toBe('ml');

@@ -9,20 +9,10 @@ import { User } from '../base/models/User';
 import { MenuItem } from '../../dropdowns';
 
 import { renderWithAppContext } from '../../test/reactTestLibraryHelpers';
+import { setTestServerContext } from '../../test/serverContext';
 
 import { UserMenuGroupImpl } from './UserMenuGroup';
 import { MenuSectionModel } from './model';
-
-let lk = LABKEY;
-beforeEach(() => {
-    LABKEY = {
-        ...LABKEY,
-        devMode: false,
-    };
-});
-afterEach(() => {
-   LABKEY = lk;
-});
 
 describe('UserMenuGroup', () => {
     const section = MenuSectionModel.create({
@@ -94,7 +84,7 @@ describe('UserMenuGroup', () => {
         sectionKey: 'user',
     });
 
-    function verifyMenuOptions(menu, options: string[]) {
+    function verifyMenuOptions(menu: Element, options: string[]) {
         const menuOptions = menu.querySelectorAll('.lk-menu-item');
         expect(menuOptions).toHaveLength(options?.length);
         expect(menuOptions[0].textContent).toEqual(options[0]);
@@ -128,32 +118,26 @@ describe('UserMenuGroup', () => {
 
     test('not initialized', () => {
         const model = new MenuSectionModel({});
-        renderWithAppContext(<UserMenuGroupImpl model={model} user={new User()} />);
+        renderWithAppContext(<UserMenuGroupImpl model={model} user={new User({})} />);
         verify(['Sign In'], null, ['Release Notes']);
     });
 
     test('user not logged in', () => {
-        const user = new User({
-            isSignedIn: false,
-        });
+        const user = new User({ isSignedIn: false });
 
         renderWithAppContext(<UserMenuGroupImpl model={section} user={user} />);
         verify(['Sign In'], null, ['Help', 'Release Notes']);
     });
 
     test('no help icon', () => {
-        const user = new User({
-            isSignedIn: false,
-        });
+        const user = new User({ isSignedIn: false });
 
         renderWithAppContext(<UserMenuGroupImpl model={noHelpSection} user={user} />);
         verify(['Documentation', 'Sign In'], null, ['Release Notes']);
     });
 
     test('with admin items', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
+        const user = new User({ isSignedIn: true });
 
         renderWithAppContext(<UserMenuGroupImpl model={withAdmins} user={user} />);
 
@@ -161,28 +145,22 @@ describe('UserMenuGroup', () => {
     });
 
     test('user logged in, but not in dev mode', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
+        const user = new User({ isSignedIn: true });
 
         renderWithAppContext(<UserMenuGroupImpl model={section} user={user} />);
         verify(['Profile', 'Sign Out'], null, ['Help', 'Release Notes']);
     });
 
     test('user logged in dev mode', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
-        LABKEY.devMode = true;
+        const user = new User({ isSignedIn: true });
+        setTestServerContext({ devMode: true });
 
         renderWithAppContext(<UserMenuGroupImpl model={section} user={user} />);
         verify(['Profile', 'Sign Out'], ['Enable Redux Tools'], ['Help', 'Release Notes']);
     });
 
     test('user logged in extra items', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
+        const user = new User({ isSignedIn: true });
 
         const extraUserItems = (
             <>
@@ -190,15 +168,13 @@ describe('UserMenuGroup', () => {
                 <MenuItem key="e2">Extra Two</MenuItem>
             </>
         );
-        renderWithAppContext(<UserMenuGroupImpl model={section} user={user} extraUserItems={extraUserItems} />);
+        renderWithAppContext(<UserMenuGroupImpl extraUserItems={extraUserItems} model={section} user={user} />);
 
         verify(['Profile', 'Extra One', 'Extra Two', 'Sign Out'], null, ['Help', 'Release Notes']);
     });
 
     test('user logged in extra dev mode items', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
+        const user = new User({ isSignedIn: true });
 
         const extraUserItems = (
             <>
@@ -213,7 +189,7 @@ describe('UserMenuGroup', () => {
             </>
         );
 
-        LABKEY.devMode = true;
+        setTestServerContext({ devMode: true });
         renderWithAppContext(
             <UserMenuGroupImpl
                 extraDevItems={extraDevItems}
@@ -231,9 +207,7 @@ describe('UserMenuGroup', () => {
     });
 
     test('with release note, with help', () => {
-        const user = new User({
-            isSignedIn: true,
-        });
+        const user = new User({ isSignedIn: true });
 
         renderWithAppContext(<UserMenuGroupImpl model={withAdmins} user={user} />);
 
@@ -241,9 +215,7 @@ describe('UserMenuGroup', () => {
     });
 
     test('with release note, without help', () => {
-        const user = new User({
-            isSignedIn: false,
-        });
+        const user = new User({ isSignedIn: false });
 
         renderWithAppContext(<UserMenuGroupImpl model={noHelpSection} user={user} />);
         verify(['Documentation', 'Sign In'], null, ['Release Notes']);

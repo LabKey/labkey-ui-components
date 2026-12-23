@@ -142,9 +142,9 @@ describe('MetricUnit utils', () => {
             ])
         );
 
-        expect(getMetricUnitOptions(null).length).toBe(22);
-        expect(getMetricUnitOptions('').length).toBe(22);
-        expect(getMetricUnitOptions('bad').length).toBe(22);
+        expect(getMetricUnitOptions(null)).toHaveLength(22);
+        expect(getMetricUnitOptions('')).toHaveLength(22);
+        expect(getMetricUnitOptions('bad')).toHaveLength(22);
     });
 
     test('getMetricUnitOptions with filterFn', () => {
@@ -217,9 +217,9 @@ describe('MetricUnit utils', () => {
         ]);
 
         // include all options when no unitTypeStr or an invalid unitTypeStr is provided
-        expect(getAltUnitKeys(null).length).toBe(22);
-        expect(getAltUnitKeys('').length).toBe(22);
-        expect(getAltUnitKeys('bad').length).toBe(22);
+        expect(getAltUnitKeys(null)).toHaveLength(22);
+        expect(getAltUnitKeys('')).toHaveLength(22);
+        expect(getAltUnitKeys('bad')).toHaveLength(22);
     });
 
     test('getMeasurementUnit', () => {

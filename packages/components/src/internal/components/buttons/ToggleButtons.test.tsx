@@ -13,10 +13,10 @@ describe('ToggleButtons', () => {
         const onClickFn = jest.fn();
         render(<ToggleButtons active="Enabled" onClick={onClickFn} />);
 
-        expect(document.getElementsByTagName('input').length).toBe(0);
-        expect(document.getElementsByClassName('toggle').length).toBe(1);
-        expect(document.getElementsByClassName('toggle-on').length).toBe(1);
-        expect(document.getElementsByClassName('toggle-off').length).toBe(0);
+        expect(document.getElementsByTagName('input')).toHaveLength(0);
+        expect(document.getElementsByClassName('toggle')).toHaveLength(1);
+        expect(document.getElementsByClassName('toggle-on')).toHaveLength(1);
+        expect(document.getElementsByClassName('toggle-off')).toHaveLength(0);
 
         expect(document.getElementsByTagName('button')[0].innerHTML).toBe('Enabled');
         expect(document.getElementsByTagName('button')[0].className).toBe('btn btn-primary');
@@ -35,8 +35,8 @@ describe('ToggleButtons', () => {
         const onClickFn = jest.fn();
         render(<ToggleButtons active="No" first="Yes" onClick={onClickFn} second="No" />);
 
-        expect(document.getElementsByClassName('toggle-on').length).toBe(0);
-        expect(document.getElementsByClassName('toggle-off').length).toBe(1);
+        expect(document.getElementsByClassName('toggle-on')).toHaveLength(0);
+        expect(document.getElementsByClassName('toggle-off')).toHaveLength(1);
 
         expect(document.getElementsByTagName('button')[0].innerHTML).toBe('Yes');
         expect(document.getElementsByTagName('button')[0].className).toBe('btn btn-default');
@@ -90,8 +90,8 @@ describe('ToggleButtons', () => {
         const onClickFn = jest.fn();
         render(<ToggleButtons active="Enabled" className="test-class" onClick={onClickFn} />);
 
-        expect(document.getElementsByClassName('toggle').length).toBe(1);
-        expect(document.getElementsByClassName('test-class').length).toBe(1);
+        expect(document.getElementsByClassName('toggle')).toHaveLength(1);
+        expect(document.getElementsByClassName('test-class')).toHaveLength(1);
     });
 });
 
@@ -100,12 +100,12 @@ describe('ToggleIcon', () => {
         const onClickFn = jest.fn();
         render(<ToggleIcon active="off" onClick={onClickFn} />);
 
-        expect(document.getElementsByTagName('input').length).toBe(0);
-        expect(document.getElementsByClassName('toggle').length).toBe(1);
-        expect(document.getElementsByClassName('toggle-on').length).toBe(0);
-        expect(document.getElementsByClassName('fa-toggle-on').length).toBe(0);
-        expect(document.getElementsByClassName('toggle-off').length).toBe(1);
-        expect(document.getElementsByClassName('fa-toggle-off').length).toBe(1);
+        expect(document.getElementsByTagName('input')).toHaveLength(0);
+        expect(document.getElementsByClassName('toggle')).toHaveLength(1);
+        expect(document.getElementsByClassName('toggle-on')).toHaveLength(0);
+        expect(document.getElementsByClassName('fa-toggle-on')).toHaveLength(0);
+        expect(document.getElementsByClassName('toggle-off')).toHaveLength(1);
+        expect(document.getElementsByClassName('fa-toggle-off')).toHaveLength(1);
 
         await userEvent.click(document.getElementsByTagName('button')[0]);
         expect(onClickFn).toHaveBeenCalledTimes(1);
@@ -116,19 +116,19 @@ describe('ToggleIcon', () => {
         const onClickFn = jest.fn();
         render(<ToggleIcon active="on" onClick={onClickFn} />);
 
-        expect(document.getElementsByClassName('toggle').length).toBe(1);
-        expect(document.getElementsByClassName('toggle-on').length).toBe(1);
-        expect(document.getElementsByClassName('fa-toggle-on').length).toBe(1);
-        expect(document.getElementsByClassName('toggle-off').length).toBe(0);
-        expect(document.getElementsByClassName('fa-toggle-off').length).toBe(0);
+        expect(document.getElementsByClassName('toggle')).toHaveLength(1);
+        expect(document.getElementsByClassName('toggle-on')).toHaveLength(1);
+        expect(document.getElementsByClassName('fa-toggle-on')).toHaveLength(1);
+        expect(document.getElementsByClassName('toggle-off')).toHaveLength(0);
+        expect(document.getElementsByClassName('fa-toggle-off')).toHaveLength(0);
     });
 
     test('className prop', () => {
         const onClickFn = jest.fn();
         render(<ToggleIcon active="on" className="test-class" onClick={onClickFn} />);
 
-        expect(document.getElementsByClassName('toggle').length).toBe(1);
-        expect(document.getElementsByClassName('test-class').length).toBe(1);
+        expect(document.getElementsByClassName('toggle')).toHaveLength(1);
+        expect(document.getElementsByClassName('test-class')).toHaveLength(1);
     });
 
     test('disabled', async () => {
@@ -143,7 +143,7 @@ describe('ToggleIcon', () => {
         const onClickFn = jest.fn();
         render(<ToggleIcon active="off" onClick={onClickFn} toolTip="test tooltip" />);
 
-        expect(document.getElementsByClassName('overlay-trigger').length).toBe(1);
+        expect(document.getElementsByClassName('overlay-trigger')).toHaveLength(1);
 
         await userEvent.click(document.getElementsByTagName('button')[0]);
         expect(onClickFn).toHaveBeenCalledTimes(1);

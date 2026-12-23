@@ -138,7 +138,7 @@ describe('SearchSuggestInput', () => {
         ]);
         expect(document.querySelectorAll('.grid-panel__search-suggestion-loading')).toHaveLength(0);
         const active = document.querySelector('[role="option"].active');
-        expect(active.textContent).toContain(TUBE_TYPE.label);
+        expect(active).toHaveTextContent(TUBE_TYPE.label);
         expect(input.getAttribute('aria-activedescendant')).toBe(active.id);
     });
 
@@ -267,7 +267,7 @@ describe('SearchSuggestInput', () => {
 
         await user.keyboard('{ArrowDown}');
         const active = document.querySelector('[role="option"].active');
-        expect(active.textContent).toContain(COMPOSE.label);
+        expect(active).toHaveTextContent(COMPOSE.label);
         expect(input.getAttribute('aria-activedescendant')).toBe(active.id);
 
         await user.keyboard('{Enter}');

@@ -4,7 +4,7 @@
  */
 import { List } from 'immutable';
 
-import { __setController, Domain } from '@labkey/api';
+import { Domain } from '@labkey/api';
 
 import { QueryColumn } from '../../../public/QueryColumn';
 
@@ -74,22 +74,13 @@ import {
     STRING_RANGE_URI,
 } from './constants';
 import { getDomainPropertiesTestAPIWrapper } from './APIWrapper';
+import { ModuleContext } from '../base/ServerContext';
+import { setTestLocation } from '../../test/location';
+import { setTestServerContext } from '../../test/serverContext';
 
 describe('domain properties actions', () => {
-    const lk = LABKEY;
-    afterEach(() => {
-        __setController('samplemanager');
-        LABKEY = lk;
-    });
-
-    function setModuleContext(moduleContext: any) {
-        LABKEY = {
-            ...LABKEY,
-            moduleContext: {
-                ...LABKEY.moduleContext,
-                ...moduleContext,
-            },
-        };
+    function setModuleContext(moduleContext: ModuleContext): void {
+        setTestServerContext(ctx => ({ moduleContext: { ...ctx.moduleContext, ...moduleContext } }));
     }
 
     test('create id', () => {
@@ -277,8 +268,8 @@ describe('domain properties actions', () => {
             'errors in the properties panel'
         );
 
-        expect(getDomainBottomErrorMessage(undefined, List.of(), true, List.of())).toBe(undefined);
-        expect(getDomainBottomErrorMessage(undefined, List.of(), true, List.of(0))).toBe(undefined);
+        expect(getDomainBottomErrorMessage(undefined, List.of(), true, List.of())).toBeUndefined();
+        expect(getDomainBottomErrorMessage(undefined, List.of(), true, List.of(0))).toBeUndefined();
     });
 
     test('getDomainPanelClass', () => {
@@ -340,7 +331,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, all optional allowed', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext(TEST_LKS_STARTER_MODULE_CONTEXT);
         const domain = DomainDesign.create({
             allowFileLinkProperties: true,
@@ -368,7 +359,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, no optional allowed', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext(TEST_LKS_STARTER_MODULE_CONTEXT);
         const domain = DomainDesign.create({
             allowFileLinkProperties: false,
@@ -464,7 +455,7 @@ describe('domain properties actions', () => {
     });
 
     test('getAvailableTypes, sampleType Professional', () => {
-        __setController('project');
+        setTestLocation({ controller: 'project' });
         setModuleContext({ api: { moduleNames: ['premium', 'professional'] } });
         const domain = DomainDesign.create({
             domainKindName: Domain.KINDS.SAMPLE_TYPE,
@@ -543,7 +534,7 @@ describe('domain properties actions', () => {
         testDomain = updateOntologyFieldProperties(0, 0, removedChangesDomain, origDomain, removedFieldIndexes);
         expect(testDomain.fields.get(0).sourceOntology).toBe('SRC');
         expect(testDomain.fields.get(0).conceptImportColumn).toBe('text1');
-        expect(testDomain.fields.get(0).conceptLabelColumn).toBe(undefined);
+        expect(testDomain.fields.get(0).conceptLabelColumn).toBeUndefined();
 
         const dataTypeChangesDomain = DomainDesign.create({
             fields: [
@@ -561,8 +552,8 @@ describe('domain properties actions', () => {
         });
         testDomain = updateOntologyFieldProperties(0, 0, dataTypeChangesDomain, origDomain, undefined);
         expect(testDomain.fields.get(0).sourceOntology).toBe('SRC');
-        expect(testDomain.fields.get(0).conceptImportColumn).toBe(undefined);
-        expect(testDomain.fields.get(0).conceptLabelColumn).toBe(undefined);
+        expect(testDomain.fields.get(0).conceptImportColumn).toBeUndefined();
+        expect(testDomain.fields.get(0).conceptLabelColumn).toBeUndefined();
     });
 
     test('getOntologyUpdatedFieldName', () => {

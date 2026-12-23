@@ -226,7 +226,7 @@ describe('removeFilterValueForFilterProps', () => {
 
     it('removes the filter value when it exists in the filter array', () => {
         const updatedFilters = removeFilterValueForFilterProps(entityFilterProps, actionValues, 0);
-        expect(updatedFilters.length).toBe(2);
+        expect(updatedFilters).toHaveLength(2);
         expect(updatedFilters[0].filter).toBe(filter2);
         expect(updatedFilters[1].filter).toBe(filter3);
     });
@@ -242,7 +242,7 @@ describe('removeFilterValueForFilterProps', () => {
             },
         ];
         const updatedFilters = removeFilterValueForFilterProps(entityFilterProps, nonMatchingActionValues, 0);
-        expect(updatedFilters.length).toBe(3);
+        expect(updatedFilters).toHaveLength(3);
         expect(updatedFilters[0].filter).toBe(filter2);
     });
 
@@ -252,12 +252,12 @@ describe('removeFilterValueForFilterProps', () => {
             filterArray: [],
         } as FilterProps;
         const updatedFilters = removeFilterValueForFilterProps(emptyFilterProps, actionValues, 0);
-        expect(updatedFilters.length).toBe(0);
+        expect(updatedFilters).toHaveLength(0);
     });
 
     it('does not throw an error when valueIndex is out of bounds', () => {
         const updatedFilters = removeFilterValueForFilterProps(entityFilterProps, actionValues, 3);
-        expect(updatedFilters.length).toBe(3);
+        expect(updatedFilters).toHaveLength(3);
         expect(updatedFilters[0].filter).toBe(filter2);
     });
 });

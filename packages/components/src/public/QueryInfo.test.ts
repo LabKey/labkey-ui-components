@@ -73,14 +73,14 @@ describe('QueryInfo', () => {
     describe('getUpdateColumns', () => {
         test('without readOnly columns', () => {
             const columns = queryInfo.getUpdateColumns();
-            expect(columns.length).toBe(2);
+            expect(columns).toHaveLength(2);
             expect(columns[0].fieldKey).toBe('Description');
             expect(columns[1].fieldKey).toBe('New');
         });
 
         test('with readOnly columns', () => {
             const columns = queryInfo.getUpdateColumns(['Name']);
-            expect(columns.length).toBe(3);
+            expect(columns).toHaveLength(3);
             expect(columns[0].fieldKey).toBe('Name');
             expect(columns[1].fieldKey).toBe('Description');
             expect(columns[2].fieldKey).toBe('New');
@@ -230,14 +230,14 @@ describe('QueryInfo', () => {
 
         test('system default view with addToSystemView', () => {
             const columns = queryInfoWithViews.getDisplayColumns();
-            expect(columns.length).toBe(2);
+            expect(columns).toHaveLength(2);
             expect(columns[0].fieldKey).toBe('test2');
             expect(columns[1].fieldKey).toBe('test3');
         });
 
         test('system default view with omittedColumns', () => {
             const columns = queryInfoWithViews.getDisplayColumns('', ['test2']);
-            expect(columns.length).toBe(1);
+            expect(columns).toHaveLength(1);
             expect(columns[0].fieldKey).toBe('test3');
         });
 
@@ -254,7 +254,7 @@ describe('QueryInfo', () => {
                 true
             );
             const columns = qv.getDisplayColumns();
-            expect(columns.length).toBe(0);
+            expect(columns).toHaveLength(0);
         });
     });
 
@@ -277,36 +277,36 @@ describe('QueryInfo', () => {
         test('with disabledSystemFields and addToSystemView fields', () => {
             let added = new Set<string>();
             let extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, []);
-            expect(extras.length).toBe(1);
+            expect(extras).toHaveLength(1);
             expect(extras[0].fieldKey).toBe('test2');
             added.add('test1');
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, []);
-            expect(extras.length).toBe(1);
+            expect(extras).toHaveLength(1);
             expect(extras[0].fieldKey).toBe('test2');
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, [], ['test4', 'test5']);
-            expect(extras.length).toBe(2);
+            expect(extras).toHaveLength(2);
             expect(extras[0].fieldKey).toBe('test2');
             expect(extras[1].fieldKey).toBe('test5');
             added.add('test2');
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, []);
-            expect(extras.length).toBe(0);
+            expect(extras).toHaveLength(0);
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, [], ['test4', 'test5']);
-            expect(extras.length).toBe(1);
+            expect(extras).toHaveLength(1);
             expect(extras[0].fieldKey).toBe('test5');
             added = new Set();
             added.add('test1');
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, ['test2']);
-            expect(extras.length).toBe(0);
+            expect(extras).toHaveLength(0);
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(
                 added,
                 ['test2'],
                 ['test4', 'test5']
             );
-            expect(extras.length).toBe(1);
+            expect(extras).toHaveLength(1);
             expect(extras[0].fieldKey).toBe('test5');
             added.add('test2');
             extras = queryInfoWithAddAndDisabledSystemFields.getExtraDisplayColumns(added, ['test2']);
-            expect(extras.length).toBe(0);
+            expect(extras).toHaveLength(0);
         });
     });
 
@@ -370,7 +370,7 @@ describe('QueryInfo', () => {
                     },
                 ],
             }).getInsertColumns();
-            expect(insertCol1.length).toBe(1);
+            expect(insertCol1).toHaveLength(1);
             expect(insertCol1[0].fieldKey).toBe('test1');
         });
     });
@@ -429,13 +429,13 @@ describe('QueryInfo', () => {
                 }),
             });
 
-            expect(queryInfo.getView(undefined)?.name).toBe(undefined);
+            expect(queryInfo.getView(undefined)?.name).toBeUndefined();
             expect(queryInfo.getView(undefined, true)?.name).toBe('default');
             expect(queryInfo.getView('')?.name).toBe('default');
             expect(queryInfo.getView('', true)?.name).toBe('default');
 
-            expect(queryInfo.getView('bogus')?.name).toBe(undefined);
-            expect(queryInfo.getView('bogus', false)?.name).toBe(undefined);
+            expect(queryInfo.getView('bogus')?.name).toBeUndefined();
+            expect(queryInfo.getView('bogus', false)?.name).toBeUndefined();
             expect(queryInfo.getView('bogus', true)?.name).toBe('default');
 
             expect(queryInfo.getView('view1')?.name).toBe('view1');

@@ -97,7 +97,7 @@ describe('Value', () => {
             <Value
                 {...DEFAULT_PROPS}
                 actionValue={readOnlyAction}
-                lockReadOnlyForDelete={true}
+                lockReadOnlyForDelete
                 onClick={onClick}
                 onRemove={onRemove}
             />

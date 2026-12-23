@@ -1,6 +1,6 @@
 {
   "name": "@labkey/components",
-  "version": "7.84.1-fb-module-editor-codemirror6.2",
+  "version": "7.86.0",
   "description": "Components, models, actions, and utility functions for LabKey applications and pages",
   "sideEffects": false,
   "files": [
@@ -23,8 +23,9 @@
     "clean": "rimraf dist",
     "cleanAll": "rimraf dist && rimraf node_modules",
     "prepublishOnly": "npm install --legacy-peer-deps && cross-env WEBPACK_STATS=errors-only npm run build",
-    "test": "cross-env NODE_ENV=test jest --maxWorkers=6",
-    "test-ci": "cross-env NODE_ENV=test jest --ci",
+    "test": "cross-env NODE_ENV=test JEST_TYPE_CHECK=false jest --maxWorkers=6",
+    "test-ci": "cross-env NODE_ENV=test JEST_TYPE_CHECK=false jest --ci",
+    "test-with-types": "cross-env NODE_ENV=test JEST_TYPE_CHECK=true jest --maxWorkers=6",
     "test-to-file": "cross-env NODE_ENV=test jest -i --no-color 2>jest-log.txt",
     "lint": "eslint",
     "lint-fix": "eslint --fix"
@@ -44,14 +45,9 @@
   "homepage": "https://github.com/LabKey/labkey-ui-components#readme",
   "dependencies": {
     "@codemirror/commands": "~6.11.2",
-    "@codemirror/lang-html": "~6.4.12",
-    "@codemirror/lang-java": "~6.0.3",
-    "@codemirror/lang-javascript": "~6.2.5",
-    "@codemirror/lang-json": "~6.0.2",
     "@codemirror/lang-sql": "~6.10.0",
     "@codemirror/lang-xml": "~6.1.0",
     "@codemirror/language": "~6.12.0",
-    "@codemirror/legacy-modes": "6.5.4",
     "@codemirror/state": "~6.7.6",
     "@codemirror/view": "~6.44.2",
     "@hello-pangea/dnd": "18.0.1",

@@ -5,10 +5,9 @@
 import React, { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createHashRouter, RouterProvider } from 'react-router';
-// @ts-expect-error These helpers exist only in the Jest mock, not the package's types
-import { __setAction, __setContainerPath, __setController } from '@labkey/api';
 
 import { AppLink, parseAppPath } from './AppLink';
+import { setTestLocation } from '../test/location';
 
 jest.unmock('react-router');
 
@@ -26,18 +25,14 @@ const TEST_SIBLING = '/SiblingFolder';
  * Initializes the mocked ActionURL to point to a project folder
  */
 function initProject(controller = 'samplemanager'): void {
-    __setController(controller);
-    __setAction('app');
-    __setContainerPath(`${TEST_PROJECT}`);
+    setTestLocation({ action: 'app', containerPath: `${TEST_PROJECT}`, controller });
 }
 
 /**
  * Initializes the mock ActionURL to point to a child folder
  */
 function initChild(controller = 'samplemanager'): void {
-    __setController(controller);
-    __setAction('app');
-    __setContainerPath(`${TEST_PROJECT}${TEST_CHILD}`);
+    setTestLocation({ action: 'app', containerPath: `${TEST_PROJECT}${TEST_CHILD}`, controller });
 }
 
 const projectUrl = (appPath: string): string => encodeURI(`/labkey${TEST_PROJECT}/samplemanager-app.view#${appPath}`);

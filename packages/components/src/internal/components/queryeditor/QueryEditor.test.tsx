@@ -6,12 +6,11 @@ import React, { FC, useEffect } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
-// @ts-expect-error __setController exists only in the Jest mock (__mocks__/@labkey/api.ts), not the package's types
-import { __setController, ActionURL } from '@labkey/api';
 
 import { DataPreviewRendererProps, PREVIEW_DATA_TAB, QueryEditor, XML_METADATA_TAB } from './QueryEditor';
 import { getQueryEditorTestAPIWrapper, QueryEditorAPIWrapper, SaveQueryResponse } from './APIWrapper';
 import { QueryEditorDefinition, QueryParseError } from './models';
+import { setTestLocation } from '../../test/location';
 
 const SQL = 'SELECT "Cell Banks".Name FROM "Cell Banks"';
 const XML = '<tables><table tableName="MyQuery"/></tables>';
@@ -649,13 +648,6 @@ describe('QueryEditor delete', () => {
 });
 
 describe('QueryEditor chrome', () => {
-    // isApp() reads the controller, so the footer test below sets it. Put it back, or it changes how every later
-    // test renders.
-    const defaultController = ActionURL.getController();
-    afterEach(() => {
-        __setController(defaultController);
-    });
-
     // One Help menu, in the page header beside Delete Query, per the spec's "move to the top right". rel is
     // required with target="_blank": without it the opened page keeps a window.opener handle back to this one,
     // and Crawler fails any link that omits it.
@@ -663,7 +655,7 @@ describe('QueryEditor chrome', () => {
         const { container } = renderEditor();
         await ready();
         const header = container.querySelector('.query-editor__header');
-        expect(header.textContent).toContain('Help');
+        expect(header).toHaveTextContent('Help');
 
         await userEvent.click(screen.getByRole('button', { name: /Help/ }));
 
@@ -681,14 +673,14 @@ describe('QueryEditor chrome', () => {
     // Green is app styling; LabKey Server's themed primary class is the orange button in the mockup. The footer
     // is sticky in both, per the spec -- only the submit button's class varies, via getSubmitButtonClass().
     test('uses the themed submit button outside an app and the app one inside', async () => {
-        __setController('query');
+        setTestLocation({ controller: 'query' });
         const { container, unmount } = renderEditor();
         await ready();
         expect(screen.getByRole('button', { name: 'Save & Finish' })).toHaveClass('btn-primary');
         expect(container.querySelector('.form-buttons')).toHaveClass('form-buttons--sticky');
         unmount();
 
-        __setController('sampleManager');
+        setTestLocation({ controller: 'sampleManager' });
         renderEditor();
         await ready();
         expect(screen.getByRole('button', { name: 'Save & Finish' })).toHaveClass('btn-success');

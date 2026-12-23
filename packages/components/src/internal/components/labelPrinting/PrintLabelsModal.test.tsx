@@ -23,7 +23,7 @@ describe('PrintLabelsModal', () => {
     const TEST_SCHEMA = 'testSchema';
     const TEST_QUERY = 'testQuery';
 
-    const DEFAULT_PROPS = (): PrintModalProps & InjectedQueryModels => {
+    const DEFAULT_PROPS = (): InjectedQueryModels & PrintModalProps => {
         return {
             defaultLabel: undefined,
             api: getTestAPIWrapper(),
@@ -57,18 +57,18 @@ describe('PrintLabelsModal', () => {
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain('Select samples to print labels for.');
+        expect(document.querySelector('.modal-body')).toHaveTextContent('Select samples to print labels for.');
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBe('');
     });
 
     test('single sample with selection', async () => {
         await act(async () => {
-            renderWithAppContext(<PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1']} defaultLabel={0} />);
+            renderWithAppContext(<PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1']} />);
         });
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 1 Sample with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             "Confirm you've selected the samples you want and the proper label template."
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();
@@ -77,13 +77,13 @@ describe('PrintLabelsModal', () => {
     test('single sample without selection', async () => {
         await act(async () => {
             renderWithAppContext(
-                <PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1']} showSelection={false} defaultLabel={0} />
+                <PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1']} showSelection={false} />
             );
         });
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 1 Sample with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(1);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             'Choose the number of copies of the label for this sample'
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();
@@ -92,13 +92,13 @@ describe('PrintLabelsModal', () => {
     test('multiple labels', async () => {
         await act(async () => {
             renderWithAppContext(
-                <PrintLabelsModalImpl {...DEFAULT_PROPS()} sampleIds={['1', '2', '3']} defaultLabel={0} />
+                <PrintLabelsModalImpl {...DEFAULT_PROPS()} defaultLabel={0} sampleIds={['1', '2', '3']} />
             );
         });
 
         expect(document.querySelector('.modal-title').textContent).toBe('Print Labels for 3 Samples with BarTender');
         expect(document.getElementsByClassName('select-input-container')).toHaveLength(2);
-        expect(document.querySelector('.modal-body').textContent).toContain(
+        expect(document.querySelector('.modal-body')).toHaveTextContent(
             "Confirm you've selected the samples you want and the proper label template."
         );
         expect(document.querySelector('.btn-success').getAttribute('disabled')).toBeNull();

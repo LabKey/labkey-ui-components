@@ -30,13 +30,13 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[0].querySelector('input')).not.toBeDisabled();
         expect(radios[0].textContent).toBe('Editable for parent data only (default)');
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[1].querySelector('input')).not.toBeDisabled();
         expect(radios[1].textContent).toBe('Editable for child data only');
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
         expect(radios[2].textContent).toBe('Editable for parent and child data independently');
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
     });
@@ -57,11 +57,11 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[0].querySelector('input')).not.toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
     });
 
@@ -81,11 +81,11 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[0].querySelector('input')).not.toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
     });
 
@@ -105,13 +105,13 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[0].querySelector('input')).toBeDisabled();
         expect(radios[0].textContent).toBe('Editable for parent data only (default)');
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[1].querySelector('input')).not.toBeDisabled();
         expect(radios[1].textContent).toBe('Editable for child data only');
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
         expect(radios[2].textContent).toBe('Editable for parent and child data independently');
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
     });
@@ -132,11 +132,11 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[0].querySelector('input')).toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
     });
 
@@ -156,11 +156,11 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[0].querySelector('input')).not.toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[2].querySelector('input')).toBeDisabled();
     });
 
     test('Required field, existing field, value = ParentOnly', () => {
@@ -180,12 +180,12 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[0].querySelector('input')).not.toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         // a required field cannot be switched to All, since aliquots would not have a value for it
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[2].querySelector('input')).toBeDisabled();
     });
 
     test('Required field, existing field, value = All', () => {
@@ -205,12 +205,12 @@ describe('DerivationDataScopeFieldOptions', () => {
         const radios = document.querySelectorAll('.radio');
         expect(radios).toHaveLength(3);
         expect(radios[0].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[0].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[0].querySelector('input')).toBeDisabled();
         expect(radios[1].querySelector('input').hasAttribute('checked')).toBeFalsy();
-        expect(radios[1].querySelector('input').hasAttribute('disabled')).toBeTruthy();
+        expect(radios[1].querySelector('input')).toBeDisabled();
         // the already selected All option stays enabled so it doesn't render as an invalid selection
         expect(radios[2].querySelector('input').hasAttribute('checked')).toBeTruthy();
-        expect(radios[2].querySelector('input').hasAttribute('disabled')).toBeFalsy();
+        expect(radios[2].querySelector('input')).not.toBeDisabled();
     });
 
     test('With config, show = true', () => {

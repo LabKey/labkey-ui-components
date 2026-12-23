@@ -30,7 +30,7 @@ describe('UserResetPasswordConfirmModal', () => {
         );
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
     });
 
     test('without login', () => {
@@ -39,7 +39,7 @@ describe('UserResetPasswordConfirmModal', () => {
         expect(document.querySelector('.modal-body').innerHTML).toContain('You are about to send');
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(false);
+        expect(document.querySelector('.btn-success')).not.toBeDisabled();
     });
 
     test('with error', async () => {

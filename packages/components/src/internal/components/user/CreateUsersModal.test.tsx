@@ -29,11 +29,11 @@ describe('CreateUsersModal', () => {
         expect(document.querySelectorAll('.select-input')).toHaveLength(0);
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(true); // no emailText
+        expect(document.querySelector('.btn-success')).toBeDisabled(); // no emailText
     });
 
     test('with roleOptions', () => {
-        const component = <CreateUsersModal roleOptions={ROLE_OPTIONS} onCancel={jest.fn()} onComplete={jest.fn()} />;
+        const component = <CreateUsersModal onCancel={jest.fn()} onComplete={jest.fn()} roleOptions={ROLE_OPTIONS} />;
 
         render(component);
         expect(document.querySelectorAll('.alert')).toHaveLength(0);
@@ -44,15 +44,15 @@ describe('CreateUsersModal', () => {
         expect(document.querySelectorAll('.select-input')).toHaveLength(1);
         expect(document.querySelectorAll('.btn')).toHaveLength(2);
         expect(document.querySelectorAll('.btn-success')).toHaveLength(1);
-        expect(document.querySelector('.btn-success').hasAttribute('disabled')).toBe(true); // no emailText
+        expect(document.querySelector('.btn-success')).toBeDisabled(); // no emailText
     });
 
     test('with userLimitSettings', () => {
         const component = (
             <CreateUsersModal
-                userLimitSettings={{ userLimit: true, remainingUsers: 2 }}
                 onCancel={jest.fn()}
                 onComplete={jest.fn()}
+                userLimitSettings={{ userLimit: true, remainingUsers: 2 }}
             />
         );
 

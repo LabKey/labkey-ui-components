@@ -39,9 +39,11 @@ export function saveConversationId(id: string): void {
 }
 
 interface AssistantServiceState extends ModalState {
+    bottomOffset: number;
     enabled: boolean;
     focusOnMount: boolean;
     open: (sourceButtonId?: string) => void;
+    setBottomOffset: (bottomOffset: number) => void;
 }
 
 const voidFn = (): void => {}; // eslint-disable-line @typescript-eslint/no-empty-function
@@ -49,15 +51,18 @@ const voidFn = (): void => {}; // eslint-disable-line @typescript-eslint/no-empt
 // Note: in the near future we are going to add a mechanism for our apps to send additional context to LabKey Assistant,
 // we will use this context to add that functionality.
 export const AssistantServiceContext = createContext<AssistantServiceState>({
+    bottomOffset: 0,
     close: voidFn,
     enabled: false,
     focusOnMount: false,
     open: voidFn,
     show: false,
+    setBottomOffset: voidFn,
 });
 
 export const AssistantService: FC<PropsWithChildren> = ({ children }) => {
     const { close: closeModal, open: openModal, ...modalState } = useModalState();
+    const [bottomOffset, setBottomOffset] = useState<number>(0);
     const [sourceButtonId, setSourceButtonId] = useState<string>(undefined);
     const open = useCallback(
         (sourceButtonId_?: string) => {
@@ -78,9 +83,9 @@ export const AssistantService: FC<PropsWithChildren> = ({ children }) => {
     // For accessibility reasons we only want to focus the prompt input on mount when the user opens it by clicking the
     // menu. We shouldn't steal focus if the user navigates from one page to another.
     const focusOnMount = !!sourceButtonId;
-    const state = useMemo(
-        () => ({ ...modalState, close, enabled, focusOnMount, open }),
-        [close, enabled, focusOnMount, modalState, open]
+    const state = useMemo<AssistantServiceState>(
+        () => ({ ...modalState, bottomOffset, close, enabled, focusOnMount, open, setBottomOffset }),
+        [bottomOffset, close, enabled, focusOnMount, modalState, open]
     );
     return <AssistantServiceContext.Provider value={state}>{children}</AssistantServiceContext.Provider>;
 };

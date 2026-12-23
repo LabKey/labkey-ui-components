@@ -9,6 +9,8 @@ import { GRID_NAME_INDEX, GRID_SELECTION_INDEX } from '../../constants';
 import { CONCEPT_CACHE } from '../ontology/actions';
 
 import { GridColumn } from '../base/models/GridColumn';
+import { TEST_PROJECT_CONTAINER } from '../../containerFixtures';
+import { setTestServerContext } from '../../test/serverContext';
 
 import { ConceptModel } from '../ontology/models';
 
@@ -49,7 +51,6 @@ import {
     getValidValuesDetailStr,
     getValidValuesFromArray,
     IDomainField,
-    IDomainIndex,
     isPropertyTypeAllowed,
     isValidTextChoiceValue,
     PropertyValidator,
@@ -82,14 +83,6 @@ import {
     UNLIMITED_TEXT_LENGTH,
     USER_RANGE_URI,
 } from './constants';
-
-beforeAll(() => {
-    LABKEY.container = {
-        id: 'testContainerEntityId',
-        title: 'Test Container',
-        path: '/testContainer',
-    };
-});
 
 const GRID_DATA = DomainDesign.create({
     fields: [
@@ -169,7 +162,6 @@ const noop: any = () => {};
 const selectionCol = new GridColumn({
     index: GRID_SELECTION_INDEX,
     title: GRID_SELECTION_INDEX,
-    width: 20,
     cell: noop,
 });
 const nameCol = new GridColumn({
@@ -259,7 +251,7 @@ const gridColumnsConst = [
 ];
 
 beforeEach(() => {
-    LABKEY.moduleContext.api = { moduleNames: [] };
+    setTestServerContext(ctx => ({ moduleContext: { ...ctx.moduleContext, api: { moduleNames: [] } } }));
 });
 
 describe('PropDescType', () => {
@@ -435,10 +427,10 @@ describe('PropDescType', () => {
     });
 
     test('fromName', () => {
-        expect(PropDescType.fromName('text')).toBe(undefined);
-        expect(PropDescType.fromName('Text')).toBe(undefined);
+        expect(PropDescType.fromName('text')).toBeUndefined();
+        expect(PropDescType.fromName('Text')).toBeUndefined();
         expect(PropDescType.fromName('string')).toBe(TEXT_TYPE);
-        expect(PropDescType.fromName('DateTime')).toBe(undefined);
+        expect(PropDescType.fromName('DateTime')).toBeUndefined();
         expect(PropDescType.fromName('dateTime')).toBe(DATETIME_TYPE);
         expect(PropDescType.fromName('date')).toBe(DATE_TYPE);
         expect(PropDescType.fromName('time')).toBe(TIME_TYPE);
@@ -498,7 +490,7 @@ describe('PropDescType', () => {
     });
 
     test('isPropertyTypeAllowed with premium', () => {
-        LABKEY.moduleContext.api = { moduleNames: ['premium'] };
+        setTestServerContext(ctx => ({ moduleContext: { ...ctx.moduleContext, api: { moduleNames: ['premium'] } } }));
         expect(isPropertyTypeAllowed(true, TEXT_TYPE, true, false)).toBeTruthy();
         expect(isPropertyTypeAllowed(true, LOOKUP_TYPE, true, false)).toBeTruthy();
         expect(isPropertyTypeAllowed(true, MULTILINE_TYPE, true, false)).toBeTruthy();
@@ -566,6 +558,10 @@ describe('PropDescType', () => {
 });
 
 describe('DomainDesign', () => {
+    beforeEach(() => {
+        setTestServerContext({ container: TEST_PROJECT_CONTAINER });
+    });
+
     test('isNameSuffixMatch', () => {
         const d = DomainDesign.create({ name: 'Foo Fields' });
         expect(d.isNameSuffixMatch('Foo')).toBeTruthy();
@@ -603,7 +599,7 @@ describe('DomainDesign', () => {
 
     test('getDomainContainer', () => {
         const domain = DomainDesign.create({ name: 'Test Container' });
-        expect(domain.getDomainContainer()).toBe('testContainerEntityId');
+        expect(domain.getDomainContainer()).toBe(TEST_PROJECT_CONTAINER.id);
 
         const domain2 = DomainDesign.create({ name: 'Test Container', container: 'SOMETHINGELSE' });
         expect(domain2.getDomainContainer()).toBe('SOMETHINGELSE');
@@ -654,7 +650,7 @@ describe('DomainDesign', () => {
 
     test('getFirstFieldError', () => {
         let domain = DomainDesign.create({ name: 'Test Fields', fields: [{ name: 'abc' }, { name: 'def' }] });
-        expect(domain.getFirstFieldError()).toBe(undefined);
+        expect(domain.getFirstFieldError()).toBeUndefined();
 
         domain = DomainDesign.create({ name: 'Test Fields', fields: [{ name: 'abc' }, { name: '' }] });
         expect(domain.getFirstFieldError()).toBe(FieldErrors.MISSING_FIELD_NAME);
@@ -696,9 +692,9 @@ describe('DomainDesign', () => {
                 { name: 'text2', rangeURI: TEXT_TYPE.rangeURI },
             ],
         }).getFieldDetails();
-        expect(fieldDetails.ontologyLookupIndices.length).toBe(0);
-        expect(fieldDetails.detailsInfo['text1']).toBe(undefined);
-        expect(fieldDetails.detailsInfo['text2']).toBe(undefined);
+        expect(fieldDetails.ontologyLookupIndices).toHaveLength(0);
+        expect(fieldDetails.detailsInfo['text1']).toBeUndefined();
+        expect(fieldDetails.detailsInfo['text2']).toBeUndefined();
 
         fieldDetails = DomainDesign.create({
             fields: [
@@ -714,7 +710,7 @@ describe('DomainDesign', () => {
                 },
             ],
         }).getFieldDetails();
-        expect(fieldDetails.ontologyLookupIndices.length).toBe(1);
+        expect(fieldDetails.ontologyLookupIndices).toHaveLength(1);
         expect(fieldDetails.ontologyLookupIndices[0]).toBe(2);
         expect(fieldDetails.detailsInfo['text1']).toBe('Ontology Lookup: ont');
         expect(fieldDetails.detailsInfo['text2']).toBe('Ontology Lookup: ont');
@@ -733,9 +729,9 @@ describe('DomainDesign', () => {
                 },
             ],
         }).getFieldDetails();
-        expect(fieldDetails.ontologyLookupIndices.length).toBe(0);
-        expect(fieldDetails.detailsInfo['text1']).toBe(undefined);
-        expect(fieldDetails.detailsInfo['text2']).toBe(undefined);
+        expect(fieldDetails.ontologyLookupIndices).toHaveLength(0);
+        expect(fieldDetails.detailsInfo['text1']).toBeUndefined();
+        expect(fieldDetails.detailsInfo['text2']).toBeUndefined();
     });
 
     test('getGridData with ontology', () => {
@@ -840,7 +836,7 @@ describe('DomainDesign', () => {
             ],
         });
         const ddJson = DomainDesign.serialize(dd);
-        expect(ddJson.indices.length).toBe(3);
+        expect(ddJson.indices).toHaveLength(3);
         expect(ddJson.indices[0].columnNames).toStrictEqual(['a', 'b', 'c']);
         expect(ddJson.indices[0].unique).toBe(true);
         expect(ddJson.indices[1].columnNames).toStrictEqual(['a']);
@@ -1162,7 +1158,7 @@ describe('DomainField', () => {
     });
 
     test('serialize, name trim', () => {
-        expect(DomainField.serialize(DomainField.create({})).name).toBe(undefined);
+        expect(DomainField.serialize(DomainField.create({})).name).toBeUndefined();
         expect(DomainField.serialize(DomainField.create({ name: '' })).name).toBe('');
         expect(DomainField.serialize(DomainField.create({ name: ' ' })).name).toBe('');
         expect(DomainField.serialize(DomainField.create({ name: 'test1 test2 ' })).name).toBe('test1 test2');
@@ -1453,20 +1449,20 @@ describe('DomainField', () => {
 
 describe('DomainIndex', () => {
     test('isSingleFieldUniqueConstraint', () => {
-        let index = DomainIndex.fromJS([{ columnNames: ['a'], unique: true } as IDomainIndex]).get(0);
+        let index = DomainIndex.fromJS([{ columns: ['a'], type: 'unique' }]).get(0);
         expect(index.isSingleFieldUniqueConstraint()).toBe(true);
-        index = DomainIndex.fromJS([{ columnNames: ['a'], unique: false } as IDomainIndex]).get(0);
+        index = DomainIndex.fromJS([{ columns: ['a'], type: 'nonunique' }]).get(0);
         expect(index.isSingleFieldUniqueConstraint()).toBe(false);
-        index = DomainIndex.fromJS([{ columnNames: ['a', 'b'], unique: true } as IDomainIndex]).get(0);
+        index = DomainIndex.fromJS([{ columns: ['a', 'b'], type: 'unique' }]).get(0);
         expect(index.isSingleFieldUniqueConstraint()).toBe(false);
     });
 
     test('isSingleFieldNonUniqueConstraint', () => {
-        let index = DomainIndex.fromJS([{ columnNames: ['a'], unique: false } as IDomainIndex]).get(0);
+        let index = DomainIndex.fromJS([{ columns: ['a'], type: 'nonunique' }]).get(0);
         expect(index.isSingleFieldNonUniqueConstraint()).toBe(true);
-        index = DomainIndex.fromJS([{ columnNames: ['a'], unique: true } as IDomainIndex]).get(0);
+        index = DomainIndex.fromJS([{ columns: ['a'], type: 'unique' }]).get(0);
         expect(index.isSingleFieldNonUniqueConstraint()).toBe(false);
-        index = DomainIndex.fromJS([{ columnNames: ['a', 'b'], unique: false } as IDomainIndex]).get(0);
+        index = DomainIndex.fromJS([{ columns: ['a', 'b'], type: 'nonunique' }]).get(0);
         expect(index.isSingleFieldNonUniqueConstraint()).toBe(false);
     });
 });
@@ -1509,7 +1505,7 @@ describe('PropertyValidator', () => {
 
     test('serialize', () => {
         const pvs = PropertyValidator.serialize(PropertyValidator.fromJS(validators, 'TextChoice').toJS());
-        expect(pvs.length).toBe(1);
+        expect(pvs).toHaveLength(1);
         expect(pvs[0].properties.failOnMatch).toBeDefined();
         expect(pvs[0].properties.validValues).toBeUndefined();
         expect(pvs[0].shouldShowWarning).toBeUndefined();
@@ -1566,7 +1562,7 @@ describe('PropertyValidatorProperties', () => {
     test('constructor default', () => {
         const props = new PropertyValidatorProperties({});
         expect(props.failOnMatch).toBe(false);
-        expect(props.validValues).toBe(undefined);
+        expect(props.validValues).toBeUndefined();
     });
 
     test('constructor failOnMatch', () => {
@@ -1676,18 +1672,18 @@ describe('resolveBaseProperties', () => {
     test('infer SampleId', () => {
         let field = DomainField.resolveBaseProperties({ name: 'OtherId' });
         expect(field.dataType).toBe(TEXT_TYPE);
-        expect(field.conceptURI).toBe(undefined);
-        expect(field.rangeURI).toBe(undefined);
-        expect(field.required).toBe(undefined);
+        expect(field.conceptURI).toBeUndefined();
+        expect(field.rangeURI).toBeUndefined();
+        expect(field.required).toBeUndefined();
 
         field = DomainField.resolveBaseProperties({
             propertyId: 1,
             name: 'SampleId',
         });
         expect(field.dataType).toBe(LOOKUP_TYPE);
-        expect(field.conceptURI).toBe(undefined);
-        expect(field.rangeURI).toBe(undefined);
-        expect(field.required).toBe(undefined);
+        expect(field.conceptURI).toBeUndefined();
+        expect(field.rangeURI).toBeUndefined();
+        expect(field.required).toBeUndefined();
 
         field = DomainField.resolveBaseProperties({ name: 'SampleId' });
         expect(field.dataType).toBe(SAMPLE_TYPE);
@@ -1723,11 +1719,15 @@ describe('resolveBaseProperties', () => {
     });
 
     test('isTargetBlank', () => {
-        expect(DomainField.resolveBaseProperties({}).isTargetBlank).toBeUndefined();
-        expect(DomainField.resolveBaseProperties({ urltarget: '_self' }).isTargetBlank).toBeUndefined();
-        expect(DomainField.resolveBaseProperties({ URLTarget: '_self' }).isTargetBlank).toBeUndefined();
-        expect(DomainField.resolveBaseProperties({ urltarget: '_blank' }).isTargetBlank).toBe(true);
-        expect(DomainField.resolveBaseProperties({ URLTarget: '_blank' }).isTargetBlank).toBe(true);
+        // the server sends the target as urltarget or URLTarget, neither of which IDomainField declares
+        const isTargetBlank = (raw: Record<string, string>): boolean =>
+            DomainField.resolveBaseProperties(raw as Partial<IDomainField>).isTargetBlank;
+
+        expect(isTargetBlank({})).toBeUndefined();
+        expect(isTargetBlank({ urltarget: '_self' })).toBeUndefined();
+        expect(isTargetBlank({ URLTarget: '_self' })).toBeUndefined();
+        expect(isTargetBlank({ urltarget: '_blank' })).toBe(true);
+        expect(isTargetBlank({ URLTarget: '_blank' })).toBe(true);
     });
 });
 

@@ -67,7 +67,7 @@ describe('AssayDefinitionModel', () => {
     test('getSampleColumnFieldKeys()', () => {
         const modelWithSampleId = AssayDefinitionModel.create(assayDefJSON);
         const fieldKeys = modelWithSampleId.getSampleColumnFieldKeys();
-        expect(fieldKeys.length).toBe(1);
+        expect(fieldKeys).toHaveLength(1);
         expect(fieldKeys[0]).toBe('SampleID');
     });
 
@@ -90,10 +90,10 @@ describe('AssayDefinitionModel', () => {
 
     test('getDomainFileColumns', () => {
         const model = new AssayDefinitionModel();
-        expect(model.getDomainFileColumns(AssayDomainTypes.RESULT).length).toBe(0);
+        expect(model.getDomainFileColumns(AssayDomainTypes.RESULT)).toHaveLength(0);
 
         const modelWithSampleId = AssayDefinitionModel.create(assayDefJSON);
-        expect(modelWithSampleId.getDomainFileColumns(AssayDomainTypes.RESULT).length).toBe(0);
+        expect(modelWithSampleId.getDomainFileColumns(AssayDomainTypes.RESULT)).toHaveLength(0);
 
         const modelWithFiles = AssayDefinitionModel.create({
             domains: {

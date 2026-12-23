@@ -15,14 +15,14 @@ describe('SpecialtyAssayPanel', () => {
     test('with AssayProvider values and selected prop', async () => {
         await act(async () => {
             render(
-                <SpecialtyAssayPanel values={[first, second, third]} selected={second} hasPremium onChange={jest.fn} />
+                <SpecialtyAssayPanel hasPremium onChange={jest.fn} selected={second} values={[first, second, third]} />
             );
         });
 
         // verify the options for the select
         expect(document.querySelector('select')).toHaveTextContent('Other One');
         const options = document.querySelectorAll('option');
-        expect(options.length).toBe(2);
+        expect(options).toHaveLength(2);
         expect(options[0]).toHaveTextContent('Other One');
         expect(options[1]).toHaveTextContent('Other Two');
 
@@ -46,10 +46,10 @@ describe('SpecialtyAssayPanel', () => {
         await act(async () => {
             render(
                 <SpecialtyAssayPanel
-                    values={[first, second, third]}
-                    selected={second}
-                    onChange={jest.fn}
                     hasPremium={false}
+                    onChange={jest.fn}
+                    selected={second}
+                    values={[first, second, third]}
                 >
                     <div>child</div>
                 </SpecialtyAssayPanel>
@@ -64,7 +64,7 @@ describe('SpecialtyAssayPanel', () => {
 
     test('without options', async () => {
         await act(async () => {
-            render(<SpecialtyAssayPanel values={[]} selected={second} onChange={jest.fn} hasPremium />);
+            render(<SpecialtyAssayPanel hasPremium onChange={jest.fn} selected={second} values={[]} />);
         });
 
         // verify that the warning is displayed

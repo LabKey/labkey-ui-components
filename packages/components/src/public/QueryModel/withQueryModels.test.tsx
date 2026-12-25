@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LabKey Corporation. All rights reserved. No portion of this work may be reproduced
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
-import React, { FC, ReactNode, useCallback, useState } from 'react';
+import React, { FC, ReactElement, ReactNode, useCallback, useState } from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Filter } from '@labkey/api';
@@ -13,14 +13,18 @@ import { QuerySort, SORT_ASC, SORT_DESC } from '../QuerySort';
 import { SchemaQuery } from '../SchemaQuery';
 import { selectRows } from '../../internal/query/selectRows';
 import { makeQueryInfo, makeTestData } from '../../internal/test/testHelpers';
-import { setTestRouterSearchParams, setTestRouterSetSearchParams } from '../../internal/test/reactRouter';
+import {
+    setTestRouterLocation,
+    setTestRouterSearchParams,
+    setTestRouterSetSearchParams,
+} from '../../internal/test/reactRouter';
 import { MockQueryModelLoader } from '../../test/MockQueryModelLoader';
 import mixturesQueryInfo from '../../test/data/mixtures-getQueryDetails.json';
 import mixturesQuery from '../../test/data/mixtures-getQueryPaging.json';
 import aminoAcidsQueryInfo from '../../test/data/assayAminoAcidsData-getQueryDetails.json';
 import aminoAcidsQuery from '../../test/data/assayAminoAcidsData-getQuery.json';
 
-import { DEFAULT_MAX_ROWS, QueryModel } from './QueryModel';
+import { DEFAULT_MAX_ROWS, getSettingsFromLocalStorage, QueryModel, SavedSettings } from './QueryModel';
 import { QueryModelLoader, RowsResponse } from './QueryModelLoader';
 import {
     Actions,
@@ -1147,82 +1151,76 @@ describe('withQueryModels saved settings on navigation', () => {
     const ROWS_RESPONSE: RowsResponse = { messages: [], orderedRows: [], rowCount: 0, rows: {} };
     const MODEL_ID = 'navigationSettingsModel';
     const CONTAINER_PATH = '/Test';
-    const STORAGE_KEY = ['QUERY_MODEL_SETTINGS', CONTAINER_PATH, MODEL_ID].join(';');
-    const SAVED_SETTINGS = {
-        filterArray: [{ columnName: 'color', value: 'red', type: 'eq' }],
-        maxRows: 20,
-        sorts: [],
-        viewName: undefined,
-    };
-
-    function testLoader(): QueryModelLoader {
-        return {
-            clearSelections: jest.fn().mockResolvedValue({ count: 0 }),
-            loadCharts: jest.fn().mockResolvedValue([]),
-            loadQueryInfo: jest.fn().mockResolvedValue(QUERY_INFO),
-            loadRows: jest.fn().mockResolvedValue(ROWS_RESPONSE),
-            loadSelections: jest.fn().mockResolvedValue(new Set<string>()),
-            replaceSelections: jest.fn().mockResolvedValue({ count: 0 }),
-            selectAllRows: jest.fn().mockResolvedValue(new Set<string>()),
-            setSelections: jest.fn().mockResolvedValue({ count: 0 }),
-        };
-    }
+    const GRID_PATH = '/grid/colors';
+    const SAVED_FILTER = [{ columnName: 'color', value: 'red', type: 'eq' }];
+    const SAVED_FILTER_TEXT = ['color~eq=red'];
 
     const Empty: FC<InjectedQueryModels> = () => <div className="rendered" />;
     const EmptyWithQueryModels = withQueryModels(Empty);
 
+    // A factory, not a shared element: React can bail out of reconciliation on an identical element reference.
+    const grid = () => (
+        <EmptyWithQueryModels
+            autoLoad
+            modelLoader={new MockQueryModelLoader(QUERY_INFO, ROWS_RESPONSE)}
+            queryConfigs={{
+                [MODEL_ID]: {
+                    bindURL: true,
+                    containerPath: CONTAINER_PATH,
+                    id: MODEL_ID,
+                    schemaQuery: SCHEMA_QUERY,
+                    urlPrefix: MODEL_ID,
+                    useSavedSettings: SavedSettings.all,
+                },
+            }}
+        />
+    );
+
+    /** Renders the filtered grid with its filter already saved, and returns rerender for the navigation step. */
+    async function renderFilteredGrid(): Promise<(ui: ReactElement) => void> {
+        localStorage.setItem(
+            ['QUERY_MODEL_SETTINGS', CONTAINER_PATH, MODEL_ID].join(';'),
+            JSON.stringify({ filterArray: SAVED_FILTER, maxRows: 20, sorts: [] })
+        );
+        setTestRouterLocation({ pathname: GRID_PATH });
+        setTestRouterSearchParams(new URLSearchParams({ [`${MODEL_ID}.color~eq`]: 'red' }));
+
+        const { rerender } = render(grid());
+        await waitFor(() => expect(document.querySelector('.rendered')).not.toBeNull());
+        return rerender;
+    }
+
+    /** The stored filters, as "<column>~<op>=<value>"; getSettingsFromLocalStorage rehydrates them into Filters. */
+    const savedFilters = () =>
+        getSettingsFromLocalStorage(MODEL_ID, CONTAINER_PATH).filterArray.map(
+            f => `${f.getColumnName()}~${f.getFilterType().getURLSuffix()}=${f.getValue()}`
+        );
+
     beforeEach(() => {
         jest.mocked(selectRows).mockResolvedValue({ rowCount: 0 } as any);
+        setTestRouterSetSearchParams(jest.fn());
         localStorage.clear();
     });
 
-    // GH Issue 2004: leaving the grid puts the app on a URL with none of the model's params. That used to clear the
-    // model and save the empty state over the user's stored filters, so the filter was gone when they came back.
-    it('does not overwrite saved settings when the URL loses the model params', async () => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVED_SETTINGS));
-        setTestRouterSearchParams(new URLSearchParams({ [`${MODEL_ID}.query.color~eq`]: 'red' }));
+    // GH Issue 2004: leaving the grid used to clear the model and save that empty state over the user's stored
+    // filters, so the filter was gone when they came back.
+    it('does not overwrite saved settings when the app navigates away', async () => {
+        const rerender = await renderFilteredGrid();
 
-        const { rerender } = render(
-            <EmptyWithQueryModels
-                autoLoad
-                modelLoader={testLoader()}
-                queryConfigs={{
-                    [MODEL_ID]: {
-                        bindURL: true,
-                        containerPath: CONTAINER_PATH,
-                        id: MODEL_ID,
-                        schemaQuery: SCHEMA_QUERY,
-                        urlPrefix: MODEL_ID,
-                        useSavedSettings: true,
-                    },
-                }}
-            />
-        );
-        await waitFor(() => expect(document.querySelector('.rendered')).not.toBeNull());
+        setTestRouterLocation({ pathname: '/grid/other' });
+        setTestRouterSearchParams(new URLSearchParams({ 'other.name~eq': 'x' }));
+        rerender(grid());
 
-        // Navigate away: a new URL carrying none of this model's params
-        act(() => {
-            setTestRouterSearchParams(new URLSearchParams({ 'other.query.name~eq': 'x' }));
-        });
-        rerender(
-            <EmptyWithQueryModels
-                autoLoad
-                modelLoader={testLoader()}
-                queryConfigs={{
-                    [MODEL_ID]: {
-                        bindURL: true,
-                        containerPath: CONTAINER_PATH,
-                        id: MODEL_ID,
-                        schemaQuery: SCHEMA_QUERY,
-                        urlPrefix: MODEL_ID,
-                        useSavedSettings: true,
-                    },
-                }}
-            />
-        );
+        await waitFor(() => expect(savedFilters()).toEqual(SAVED_FILTER_TEXT));
+    });
 
-        await waitFor(() => {
-            expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).filterArray).toEqual(SAVED_SETTINGS.filterArray);
-        });
+    // The flip side: params dropped while still on the grid's own route is the user clearing the filter.
+    it('saves the cleared state when the model params are removed on the same route', async () => {
+        const rerender = await renderFilteredGrid();
+
+        setTestRouterSearchParams(new URLSearchParams());
+        rerender(grid());
+
+        await waitFor(() => expect(savedFilters()).toEqual([]));
     });
 });

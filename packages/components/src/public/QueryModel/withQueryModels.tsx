@@ -7,7 +7,7 @@ import { Filter } from '@labkey/api';
 // eslint cannot find Draft for some reason, but Intellij can.
 
 import { Draft, produce, WritableDraft } from 'immer';
-import { SetURLSearchParams, useSearchParams } from 'react-router';
+import { SetURLSearchParams, useLocation, useSearchParams } from 'react-router';
 
 import { getQueryParams } from '../../internal/util/URL';
 
@@ -36,6 +36,7 @@ import {
 } from './QueryModel';
 
 export interface SearchParamsProps {
+    pathname: string;
     searchParams: URLSearchParams;
     setSearchParams: SetURLSearchParams;
 }
@@ -44,19 +45,30 @@ type WithSearchParamsComponent<T> = ComponentType<SearchParamsProps & T>;
 
 const DEFAULT_SEARCH_PARAMS = new URLSearchParams();
 const DEFAULT_SET_SEARCH_PARAMS = () => {};
+const DEFAULT_PATHNAME = '';
 
 export function withSearchParams<T>(Component: WithSearchParamsComponent<T>): ComponentType<T> {
     const Wrapped: FC<SearchParamsProps & T> = (props: T) => {
         let searchParams;
         let setSearchParams;
+        let pathname;
         try {
             [searchParams, setSearchParams] = useSearchParams();
+            pathname = useLocation().pathname;
         } catch (error) {
             // We are not in a react router context, so we revert to injecting a default set of these props
             searchParams = DEFAULT_SEARCH_PARAMS;
             setSearchParams = DEFAULT_SET_SEARCH_PARAMS;
+            pathname = DEFAULT_PATHNAME;
         }
-        return <Component searchParams={searchParams} setSearchParams={setSearchParams} {...props} />;
+        return (
+            <Component
+                pathname={pathname}
+                searchParams={searchParams}
+                setSearchParams={setSearchParams}
+                {...props}
+            />
+        );
     };
 
     return Wrapped;
@@ -502,6 +514,10 @@ export function withQueryModels<Props>(
             const prevSearch = prevProps.searchParams;
             const currSearch = this.props.searchParams;
 
+            // GH Issue 2004: a changed pathname means the app left this grid's route, so the model's params dropping
+            // off the URL is navigation, not the user clearing their settings.
+            const navigatedAway = prevProps.pathname !== this.props.pathname;
+
             if (prevSearch !== undefined && currSearch !== undefined && prevSearch !== currSearch) {
                 Object.values(this.state.queryModels)
                     .filter(model => model.bindURL)
@@ -527,7 +543,7 @@ export function withQueryModels<Props>(
                             !paramsEqual(modelParamsFromURL, model.urlQueryParams)
                         ) {
                             // The params for the model have changed on the URL, so update the model.
-                            this.updateModelFromURL(model.id);
+                            this.updateModelFromURL(model.id, navigatedAway);
                         }
                     });
             }
@@ -572,7 +588,7 @@ export function withQueryModels<Props>(
             );
         };
 
-        updateModelFromURL = (id: string): void => {
+        updateModelFromURL = (id: string, navigatedAway = false): void => {
             const { searchParams } = this.props;
             let loadSelections = false;
 
@@ -589,13 +605,11 @@ export function withQueryModels<Props>(
                 }),
                 () => {
                     this.maybeLoad(id, false, true, loadSelections);
-                    const model = this.state.queryModels[id];
-
-                    // GH Issue 2004: A URL carrying none of this model's params means we navigated away, not that the user cleared
-                    // their settings, so don't persist the resulting empty state over them. A deliberate clear goes
-                    // through setFilters/setSorts/setView, which save on their own.
-                    if (locationHasQueryParamSettings(model.urlPrefix, searchParams)) {
-                        saveSettingsToLocalStorage(model);
+                    // GH Issue 2004: don't persist the state this leaves behind when the app navigated away, or the
+                    // emptied model overwrites the user's saved settings. Params cleared on the same route are a real
+                    // change and still save.
+                    if (!navigatedAway) {
+                        saveSettingsToLocalStorage(this.state.queryModels[id]);
                     }
                 }
             );

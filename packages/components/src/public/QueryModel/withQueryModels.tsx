@@ -589,7 +589,14 @@ export function withQueryModels<Props>(
                 }),
                 () => {
                     this.maybeLoad(id, false, true, loadSelections);
-                    saveSettingsToLocalStorage(this.state.queryModels[id]);
+                    const model = this.state.queryModels[id];
+
+                    // GH Issue 2004: A URL carrying none of this model's params means we navigated away, not that the user cleared
+                    // their settings, so don't persist the resulting empty state over them. A deliberate clear goes
+                    // through setFilters/setSorts/setView, which save on their own.
+                    if (locationHasQueryParamSettings(model.urlPrefix, searchParams)) {
+                        saveSettingsToLocalStorage(model);
+                    }
                 }
             );
         };

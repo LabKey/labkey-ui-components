@@ -54,6 +54,8 @@ export function withSearchParams<T>(Component: WithSearchParamsComponent<T>): Co
         let pathname;
         try {
             [searchParams, setSearchParams] = useSearchParams();
+            // useSearchParams calls useLocation internally, so outside a router it throws first and the hook count holds
+            // eslint-disable-next-line react-hooks/rules-of-hooks
             pathname = useLocation().pathname;
         } catch (error) {
             // We are not in a react router context, so we revert to injecting a default set of these props
@@ -62,12 +64,7 @@ export function withSearchParams<T>(Component: WithSearchParamsComponent<T>): Co
             pathname = DEFAULT_PATHNAME;
         }
         return (
-            <Component
-                pathname={pathname}
-                searchParams={searchParams}
-                setSearchParams={setSearchParams}
-                {...props}
-            />
+            <Component {...props} pathname={pathname} searchParams={searchParams} setSearchParams={setSearchParams} />
         );
     };
 
@@ -514,9 +511,9 @@ export function withQueryModels<Props>(
             const prevSearch = prevProps.searchParams;
             const currSearch = this.props.searchParams;
 
-            // GH Issue 2004: a changed pathname means the app left this grid's route, so the model's params dropping
-            // off the URL is navigation, not the user clearing their settings.
-            const navigatedAway = prevProps.pathname !== this.props.pathname;
+            // GH Issue 2004: leaving the route drops this model's params from the URL; updating it would save that
+            // empty state over the user's filters, and its reload would delete them outright if the request failed.
+            if (prevProps.pathname !== this.props.pathname) return;
 
             if (prevSearch !== undefined && currSearch !== undefined && prevSearch !== currSearch) {
                 Object.values(this.state.queryModels)
@@ -543,7 +540,7 @@ export function withQueryModels<Props>(
                             !paramsEqual(modelParamsFromURL, model.urlQueryParams)
                         ) {
                             // The params for the model have changed on the URL, so update the model.
-                            this.updateModelFromURL(model.id, navigatedAway);
+                            this.updateModelFromURL(model.id);
                         }
                     });
             }
@@ -588,7 +585,7 @@ export function withQueryModels<Props>(
             );
         };
 
-        updateModelFromURL = (id: string, navigatedAway = false): void => {
+        updateModelFromURL = (id: string): void => {
             const { searchParams } = this.props;
             let loadSelections = false;
 
@@ -605,12 +602,7 @@ export function withQueryModels<Props>(
                 }),
                 () => {
                     this.maybeLoad(id, false, true, loadSelections);
-                    // GH Issue 2004: don't persist the state this leaves behind when the app navigated away, or the
-                    // emptied model overwrites the user's saved settings. Params cleared on the same route are a real
-                    // change and still save.
-                    if (!navigatedAway) {
-                        saveSettingsToLocalStorage(this.state.queryModels[id]);
-                    }
+                    saveSettingsToLocalStorage(this.state.queryModels[id]);
                 }
             );
         };

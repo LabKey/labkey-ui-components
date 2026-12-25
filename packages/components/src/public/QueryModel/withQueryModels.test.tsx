@@ -1140,3 +1140,89 @@ describe('withQueryModels onModelChange', () => {
         expect(statesAfterSave[0]).toBe(LoadingState.LOADING);
     });
 });
+
+describe('withQueryModels saved settings on navigation', () => {
+    const SCHEMA_QUERY = new SchemaQuery('schema', 'query');
+    const QUERY_INFO = new QueryInfo({ schemaQuery: SCHEMA_QUERY });
+    const ROWS_RESPONSE: RowsResponse = { messages: [], orderedRows: [], rowCount: 0, rows: {} };
+    const MODEL_ID = 'navigationSettingsModel';
+    const CONTAINER_PATH = '/Test';
+    const STORAGE_KEY = ['QUERY_MODEL_SETTINGS', CONTAINER_PATH, MODEL_ID].join(';');
+    const SAVED_SETTINGS = {
+        filterArray: [{ columnName: 'color', value: 'red', type: 'eq' }],
+        maxRows: 20,
+        sorts: [],
+        viewName: undefined,
+    };
+
+    function testLoader(): QueryModelLoader {
+        return {
+            clearSelections: jest.fn().mockResolvedValue({ count: 0 }),
+            loadCharts: jest.fn().mockResolvedValue([]),
+            loadQueryInfo: jest.fn().mockResolvedValue(QUERY_INFO),
+            loadRows: jest.fn().mockResolvedValue(ROWS_RESPONSE),
+            loadSelections: jest.fn().mockResolvedValue(new Set<string>()),
+            replaceSelections: jest.fn().mockResolvedValue({ count: 0 }),
+            selectAllRows: jest.fn().mockResolvedValue(new Set<string>()),
+            setSelections: jest.fn().mockResolvedValue({ count: 0 }),
+        };
+    }
+
+    const Empty: FC<InjectedQueryModels> = () => <div className="rendered" />;
+    const EmptyWithQueryModels = withQueryModels(Empty);
+
+    beforeEach(() => {
+        jest.mocked(selectRows).mockResolvedValue({ rowCount: 0 } as any);
+        localStorage.clear();
+    });
+
+    // GH Issue 2004: leaving the grid puts the app on a URL with none of the model's params. That used to clear the
+    // model and save the empty state over the user's stored filters, so the filter was gone when they came back.
+    it('does not overwrite saved settings when the URL loses the model params', async () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVED_SETTINGS));
+        setTestRouterSearchParams(new URLSearchParams({ [`${MODEL_ID}.query.color~eq`]: 'red' }));
+
+        const { rerender } = render(
+            <EmptyWithQueryModels
+                autoLoad
+                modelLoader={testLoader()}
+                queryConfigs={{
+                    [MODEL_ID]: {
+                        bindURL: true,
+                        containerPath: CONTAINER_PATH,
+                        id: MODEL_ID,
+                        schemaQuery: SCHEMA_QUERY,
+                        urlPrefix: MODEL_ID,
+                        useSavedSettings: true,
+                    },
+                }}
+            />
+        );
+        await waitFor(() => expect(document.querySelector('.rendered')).not.toBeNull());
+
+        // Navigate away: a new URL carrying none of this model's params
+        act(() => {
+            setTestRouterSearchParams(new URLSearchParams({ 'other.query.name~eq': 'x' }));
+        });
+        rerender(
+            <EmptyWithQueryModels
+                autoLoad
+                modelLoader={testLoader()}
+                queryConfigs={{
+                    [MODEL_ID]: {
+                        bindURL: true,
+                        containerPath: CONTAINER_PATH,
+                        id: MODEL_ID,
+                        schemaQuery: SCHEMA_QUERY,
+                        urlPrefix: MODEL_ID,
+                        useSavedSettings: true,
+                    },
+                }}
+            />
+        );
+
+        await waitFor(() => {
+            expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).filterArray).toEqual(SAVED_SETTINGS.filterArray);
+        });
+    });
+});

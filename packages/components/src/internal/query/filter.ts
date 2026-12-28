@@ -60,6 +60,7 @@ export function isEqual(first: List<Filter.IFilter>, second: List<Filter.IFilter
 /**
  * Make a legal LK SQL identifier from the column name by decoding parts, escaping quotes, and adding table alias if provided.
  * See usage in ui-premium entities/utils.tsx getLabKeySql()
+ * Pass a null separator to treat fieldKey as a single name.
  */
 export function getLegalIdentifier(
     fieldKey: string,
@@ -67,7 +68,7 @@ export function getLegalIdentifier(
     separator = '/',
     skipDecode?: boolean
 ): string {
-    const fieldParts = fieldKey.split(separator);
+    const fieldParts = separator === null ? [fieldKey] : fieldKey.split(separator);
     const formattedParts = [];
     fieldParts.forEach(part => {
         if (part) {
@@ -86,7 +87,7 @@ export function getLegalIdentifier(
     return columnSelect;
 }
 
-function getLabKeySqlValue(value: any, jsonType: JsonType, suppressQuote?: boolean): any {
+export function getLabKeySqlValue(value: any, jsonType: JsonType, suppressQuote?: boolean): any {
     if (jsonType === 'string' || jsonType === 'date' || jsonType === 'time') {
         const quote = suppressQuote ? '' : "'";
         return quote + (value == null ? '' : value.toString().replace(/'/g, "''")) + quote;

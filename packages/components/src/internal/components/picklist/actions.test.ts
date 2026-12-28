@@ -6,12 +6,40 @@ import { Filter } from '@labkey/api';
 
 import { selectDistinctRows } from '../../query/api';
 
-import { getSamplesNotInList } from './actions';
+import { executeSql } from '../../query/executeSql';
+import { selectRows } from '../../query/selectRows';
+
+import { getPicklistCountsBySampleType, getPicklistFromId, getSamplesNotInList } from './actions';
 
 jest.mock('../../query/api', () => ({
     ...jest.requireActual('../../query/api'),
     selectDistinctRows: jest.fn(),
 }));
+
+jest.mock('../../query/executeSql', () => ({ executeSql: jest.fn() }));
+jest.mock('../../query/selectRows', () => ({
+    ...jest.requireActual('../../query/selectRows'),
+    selectRows: jest.fn(),
+}));
+
+describe('picklist name in SQL', () => {
+    const name = 'a/b "c" $S';
+
+    beforeEach(() => {
+        (executeSql as jest.Mock).mockReset().mockResolvedValue({ rows: [] });
+    });
+
+    test('getPicklistCountsBySampleType', async () => {
+        await getPicklistCountsBySampleType(name);
+        expect((executeSql as jest.Mock).mock.calls[0][0].sql).toContain('FROM lists."a/b ""c"" $S" p');
+    });
+
+    test('getPicklistFromId', async () => {
+        (selectRows as jest.Mock).mockResolvedValue({ rows: [{ name: { value: name } }] });
+        await getPicklistFromId(1);
+        expect((executeSql as jest.Mock).mock.calls[0][0].sql).toContain('FROM "a/b ""c"" $S" p');
+    });
+});
 
 describe('getSamplesNotInList', () => {
     beforeEach(() => {

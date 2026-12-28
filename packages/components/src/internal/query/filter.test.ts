@@ -6,7 +6,7 @@ import { Filter } from '@labkey/api';
 
 import { formatDate, getNDaysStrFromToday } from '../util/Date';
 
-import { COLUMN_NOT_IN_FILTER_TYPE, getFilterLabKeySql, getLegalIdentifier } from './filter';
+import { COLUMN_NOT_IN_FILTER_TYPE, getFilterLabKeySql, getLabKeySqlValue, getLegalIdentifier } from './filter';
 
 const datePOSIX = 1596750283812; // Aug 6, 2020 14:44 America/Los_Angeles
 const testDate = new Date(datePOSIX);
@@ -579,6 +579,21 @@ describe('getFilterLabKeySql', () => {
     });
 });
 
+describe('getLabKeySqlValue', () => {
+    test('string', () => {
+        expect(getLabKeySqlValue('test', 'string')).toBe("'test'");
+        expect(getLabKeySqlValue("Bob's 'test'", 'string')).toBe("'Bob''s ''test'''");
+        expect(getLabKeySqlValue("Bob's", 'string', true)).toBe("Bob''s");
+        expect(getLabKeySqlValue(null, 'string')).toBe("''");
+    });
+
+    test('non-string', () => {
+        expect(getLabKeySqlValue(5, 'int')).toBe(5);
+        expect(getLabKeySqlValue('yes', 'boolean')).toBe('TRUE');
+        expect(getLabKeySqlValue('no', 'boolean')).toBe('FALSE');
+    });
+});
+
 describe('getLegalIdentifier', () => {
     test('columnName', () => {
         expect(getLegalIdentifier('testColumn')).toBe('"testColumn"');
@@ -599,6 +614,8 @@ describe('getLegalIdentifier', () => {
         expect(getLegalIdentifier('test', undefined, '.')).toBe('"test"');
         expect(getLegalIdentifier('test/a/b/c', undefined, '.')).toBe('"test/a/b/c"');
         expect(getLegalIdentifier('test.a.b.c', undefined, '.')).toBe('"test"."a"."b"."c"');
+        expect(getLegalIdentifier('test/a.b', undefined, null)).toBe('"test/a.b"');
+        expect(getLegalIdentifier('Annulled', undefined, null)).toBe('"Annulled"');
     });
 
     test('skipDecode=true handles raw fieldKeys without decoding', () => {

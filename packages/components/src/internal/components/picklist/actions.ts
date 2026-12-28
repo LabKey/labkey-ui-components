@@ -24,6 +24,7 @@ import { getOrderedSelectedMappedKeys } from '../entities/actions';
 import { Picklist, PICKLIST_KEY_COLUMN, PICKLIST_SAMPLE_ID_COLUMN } from './models';
 import { PRIVATE_PICKLIST_CATEGORY, PUBLIC_PICKLIST_CATEGORY } from './constants';
 import { executeSql } from '../../query/executeSql';
+import { getLegalIdentifier } from '../../query/filter';
 import { getSelectedRows, selectRows } from '../../query/selectRows';
 import { request } from '../../request';
 
@@ -140,7 +141,7 @@ export async function getPicklistCountsBySampleType(listName: string): Promise<S
             'SELECT COUNT(*) as ItemCount,',
             'm.SampleSet.Name AS SampleType,',
             'm.SampleSet.LabelColor AS LabelColor',
-            `FROM ${SCHEMAS.PICKLIST_TABLES.SCHEMA}."${listName}" p`,
+            `FROM ${SCHEMAS.PICKLIST_TABLES.SCHEMA}.${getLegalIdentifier(listName, undefined, null, true)} p`,
             // Kanban Issue 2239: join to exp.material to avoid pulling in SampleId column from inventory.SampleItems
             'INNER JOIN exp.materials m ON p.SampleID = m.RowId',
             'GROUP BY m.SampleSet.Name, m.SampleSet.LabelColor',
@@ -296,7 +297,7 @@ export const getPicklistFromId = async (listId: number, loadSampleTypes = true):
         const result = await executeSql({
             schemaName: SCHEMAS.PICKLIST_TABLES.SCHEMA,
             // Joins exp.materials rather than traversing the SampleID lookup, for the reason in getPicklistCountsBySampleType
-            sql: `SELECT DISTINCT m.SampleSet, m.SampleSet.Category FROM "${picklist.name}" p INNER JOIN exp.materials m ON p.SampleID = m.RowId`,
+            sql: `SELECT DISTINCT m.SampleSet, m.SampleSet.Category FROM ${getLegalIdentifier(picklist.name, undefined, null, true)} p INNER JOIN exp.materials m ON p.SampleID = m.RowId`,
         });
 
         picklist = picklist.mutate({

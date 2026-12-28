@@ -1452,7 +1452,8 @@ export async function getTextChoiceInUseValues(
         });
     } else {
         const fieldNameSelect = getLegalIdentifier(fieldName, null, null, true /*domain.name is not encoded*/);
-        const sql = `SELECT ${fieldNameSelect}, ${lockedSqlFragment} AS IsLocked, COUNT(*) AS RowCount FROM "${queryName}" WHERE ${fieldNameSelect} IS NOT NULL GROUP BY ${fieldNameSelect}`;
+        const queryNameSelect = getLegalIdentifier(queryName, null, null, true);
+        const sql = `SELECT ${fieldNameSelect}, ${lockedSqlFragment} AS IsLocked, COUNT(*) AS RowCount FROM ${queryNameSelect} WHERE ${fieldNameSelect} IS NOT NULL GROUP BY ${fieldNameSelect}`;
         const response = await executeSql({
             containerFilter,
             schemaName,

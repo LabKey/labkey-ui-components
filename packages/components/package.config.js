@@ -12,4 +12,14 @@ module.exports = merge(baseConfig, {
     output: {
         filename: '[name].js',
     },
+    // CodeEditor's languages share @codemirror/language with the app, so they must resolve from its node_modules too.
+    externals: [
+        '@codemirror/lang-json',
+        '@codemirror/legacy-modes/mode/clike',
+        '@codemirror/legacy-modes/mode/groovy',
+        '@codemirror/legacy-modes/mode/javascript',
+        '@codemirror/legacy-modes/mode/perl',
+        '@codemirror/legacy-modes/mode/r',
+        '@codemirror/legacy-modes/mode/xml',
+    ],
 });

@@ -69,9 +69,7 @@ export class ChangePasswordModal extends React.Component<Props, State> {
         super(props);
 
         this.state = {
-            model: new ChangePasswordModel({
-                userId: props.user.id,
-            }),
+            model: new ChangePasswordModel(),
             passwordRule: undefined,
             submitting: false,
             error: undefined,

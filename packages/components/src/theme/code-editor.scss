@@ -38,8 +38,8 @@
         color: $text-color;
     }
 
-    // Token colors, matching the CodeMirror 4 default theme the ExtJS editor shipped with. Only the classes the SQL
-    // and XML languages actually emit are listed; SQL's double-quoted identifiers are string2, not string.
+    // Token colors, matching the CodeMirror default theme the earlier editors shipped with. Only the classes
+    // CodeEditor's languages actually emit are listed; SQL's double-quoted identifiers are string2, not string.
     .tok-keyword {
         color: #708;
     }
@@ -59,7 +59,28 @@
         color: #a50;
     }
 
-    // XML tag names.
+    .tok-atom {
+        color: #219;
+    }
+
+    .tok-definition {
+        color: #00f;
+    }
+
+    .tok-variableName2 {
+        color: #05a;
+    }
+
+    .tok-className {
+        color: #085;
+    }
+
+    .tok-meta,
+    .tok-macroName {
+        color: #555;
+    }
+
+    // XML and HTML tag names, Java types.
     .tok-typeName {
         color: #170;
     }

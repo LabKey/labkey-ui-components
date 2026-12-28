@@ -6,12 +6,46 @@ import React, { FC, memo, useEffect, useRef } from 'react';
 import { Compartment, EditorSelection, EditorState, Extension, Prec } from '@codemirror/state';
 import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { syntaxHighlighting } from '@codemirror/language';
+import { StreamLanguage, syntaxHighlighting } from '@codemirror/language';
 import { classHighlighter } from '@lezer/highlight';
+import { json } from '@codemirror/lang-json';
 import { PostgreSQL, sql } from '@codemirror/lang-sql';
 import { xml } from '@codemirror/lang-xml';
+import { java } from '@codemirror/legacy-modes/mode/clike';
+import { groovy } from '@codemirror/legacy-modes/mode/groovy';
+import { javascript } from '@codemirror/legacy-modes/mode/javascript';
+import { perl } from '@codemirror/legacy-modes/mode/perl';
+import { r } from '@codemirror/legacy-modes/mode/r';
+import { html } from '@codemirror/legacy-modes/mode/xml';
 
-export type CodeEditorMode = 'sql' | 'xml';
+export type CodeEditorMode = 'groovy' | 'html' | 'java' | 'javascript' | 'json' | 'perl' | 'r' | 'sql' | 'xml';
+
+/** The mode for a file name or bare extension, or undefined when the file type has no highlighting. */
+export function getCodeEditorMode(fileName: string): CodeEditorMode | undefined {
+    switch (fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase()) {
+        case 'gradle':
+            return 'groovy';
+        case 'html':
+        case 'jsp':
+            return 'html';
+        case 'java':
+            return 'java';
+        case 'js':
+            return 'javascript';
+        case 'json':
+            return 'json';
+        case 'pl':
+            return 'perl';
+        case 'r':
+            return 'r';
+        case 'sql':
+            return 'sql';
+        case 'xml':
+            return 'xml';
+        default:
+            return undefined;
+    }
+}
 
 /**
  * The shape CodeMirror 4 instances exposed on LABKEY.CodeMirror. Selenium's CodeMirrorHelper drives the editor
@@ -35,8 +69,29 @@ function unregisterEditorInstance(editorId: string): void {
 }
 
 function languageExtension(mode: CodeEditorMode): Extension {
-    // LabKey SQL is closest to Postgres among the bundled dialects; it is used for highlighting only, never parsing.
-    return mode === 'sql' ? sql({ dialect: PostgreSQL }) : xml();
+    switch (mode) {
+        case 'groovy':
+            return StreamLanguage.define(groovy);
+        case 'html':
+            return StreamLanguage.define(html);
+        case 'java':
+            return StreamLanguage.define(java);
+        case 'javascript':
+            return StreamLanguage.define(javascript);
+        case 'json':
+            return json();
+        case 'perl':
+            return StreamLanguage.define(perl);
+        case 'r':
+            return StreamLanguage.define(r);
+        case 'sql':
+            // LabKey SQL is closest to Postgres among the bundled dialects; it is used for highlighting only, never parsing.
+            return sql({ dialect: PostgreSQL });
+        case 'xml':
+            return xml();
+        default:
+            return [];
+    }
 }
 
 function readOnlyExtension(readOnly: boolean): Extension {
@@ -63,7 +118,7 @@ export interface CodeEditorHandle {
     select: (line: number, col: number, length: number, focus?: boolean) => void;
 }
 
-interface CodeEditorProps {
+export interface CodeEditorProps {
     /** The id of the element listing this editor's parse errors; announced only while invalid is set. */
     'aria-errormessage'?: string;
     'aria-label'?: string;
@@ -72,7 +127,10 @@ interface CodeEditorProps {
     handleRef?: React.MutableRefObject<CodeEditorHandle>;
     /** Marks the content aria-invalid, for the parse errors listed under the editor. */
     invalid?: boolean;
-    mode: CodeEditorMode;
+    /** Defaults to true. */
+    lineWrapping?: boolean;
+    /** Omit for plain text. */
+    mode?: CodeEditorMode;
     onChange?: (value: string) => void;
     readOnly?: boolean;
     value: string;
@@ -85,6 +143,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
         editorId,
         handleRef,
         invalid = false,
+        lineWrapping = true,
         mode,
         onChange,
         readOnly = false,
@@ -123,7 +182,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
                     // CodeMirror renders its own role="textbox" element inside the host div, and that is what
                     // assistive technology lands on; a label on the wrapper is not exposed as its name.
                     contentAttributesRef.current.of(contentAttributesExtension(ariaLabel, invalid, ariaErrorMessage)),
-                    EditorView.lineWrapping,
+                    lineWrapping ? EditorView.lineWrapping : [],
                     compartment.of(readOnlyExtension(readOnly)),
                     EditorView.updateListener.of(update => {
                         if (update.docChanged && !syncingRef.current) {
@@ -150,7 +209,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(props => {
             viewRef.current = undefined;
         };
         // Everything but editorId is read for its initial value only; the effects below push later changes in.
-        // mode is baked into the initial state; changing it would need a reconfigure, and no caller does.
+        // mode and lineWrapping are baked into the initial state; remount with a new key to change them.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [editorId]);
 

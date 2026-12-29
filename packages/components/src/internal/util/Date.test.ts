@@ -23,8 +23,9 @@ import {
     getDateFNSDateTimeFormat,
     getDateFNSTimeFormat,
     getDateTimeInputOptions,
+    getJsonDateFormatString,
     getJsonDateTimeFormatString,
-    getJsonFormatString,
+    getJsonTimeFormatString,
     getNextDateStr,
     getNonStandardDateTimeFormatWarning,
     getNonStandardFormatWarning,
@@ -362,24 +363,27 @@ describe('Date Utilities', () => {
         });
     });
 
-    describe('getJsonFormatString', () => {
+    describe('getJsonDateFormatString', () => {
         test('without date', () => {
-            expect(getJsonFormatString(undefined, 'Date')).toBeUndefined();
-            expect(getJsonFormatString(null, 'Date')).toBeUndefined();
-            expect(getJsonFormatString(undefined, 'DateTime')).toBeUndefined();
-            expect(getJsonFormatString(null, 'DateTime')).toBeUndefined();
-            expect(getJsonFormatString(undefined, 'Time')).toBeUndefined();
-            expect(getJsonFormatString(null, 'Time')).toBeUndefined();
-            expect(getJsonFormatString(new Date(NaN), 'Time')).toBeUndefined();
+            expect(getJsonDateFormatString(undefined)).toBeUndefined();
+            expect(getJsonDateFormatString(null)).toBeUndefined();
         });
 
         test('with date', () => {
-            expect(getJsonFormatString(new Date('2021-12-03 00:00'), 'Date')).toBe('2021-12-03');
-            expect(getJsonFormatString(new Date('2021-12-03 23:59'), 'Date')).toBe('2021-12-03');
-            expect(getJsonFormatString(new Date('2021-12-03 00:00'), 'DateTime')).toBe('2021-12-03 00:00:00.000');
-            expect(getJsonFormatString(new Date('2021-12-03 23:59'), 'DateTime')).toBe('2021-12-03 23:59:00.000');
-            expect(getJsonFormatString(new Date('2021-12-03 00:00'), 'Time')).toBe('00:00:00.000');
-            expect(getJsonFormatString(new Date('2021-12-03 23:59'), 'Time')).toBe('23:59:00.000');
+            expect(getJsonDateFormatString(new Date('2021-12-03 00:00'))).toBe('2021-12-03');
+            expect(getJsonDateFormatString(new Date('2021-12-03 23:59'))).toBe('2021-12-03');
+        });
+    });
+
+    describe('getJsonTimeFormatString', () => {
+        test('without date', () => {
+            expect(getJsonTimeFormatString(undefined)).toBeUndefined();
+            expect(getJsonTimeFormatString(null)).toBeUndefined();
+        });
+
+        test('with date', () => {
+            expect(getJsonTimeFormatString(new Date('2021-12-03 00:00'))).toBe('00:00:00.000');
+            expect(getJsonTimeFormatString(new Date('2021-12-03 23:59'))).toBe('23:59:00.000');
         });
     });
 

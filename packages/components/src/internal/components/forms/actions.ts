@@ -3,11 +3,8 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { PermissionTypes, Security, User } from '@labkey/api';
-import { useCallback, useEffect, useState } from 'react';
 
 import { naturalSortByProperty } from '../../../public/sort';
-
-import { LoadingState } from '../../../public/LoadingState';
 
 // "target" is not typed as an Element in base TypeScript library due to non-DOM events
 // Not exactly correct typings but suffices for the usages below
@@ -61,37 +58,3 @@ export function getUsersWithPermissions(
 }
 
 export type UsersLoader = (permissions: string | string[], containerPath?: string) => Promise<User[]>;
-
-interface UsersState {
-    error: string;
-    loadingState: LoadingState;
-    users: User[];
-}
-
-export function useUsersWithPermissions(
-    permissions: string | string[] = PermissionTypes.Read,
-    containerPath?: string,
-    loader: UsersLoader = getUsersWithPermissions
-): UsersState {
-    const [users, setUsers_] = useState<User[]>();
-    const [loadingState, setLoadingState] = useState<LoadingState>(LoadingState.INITIALIZED);
-    const [error, setError] = useState<string>();
-    const load = useCallback(async () => {
-        setLoadingState(LoadingState.LOADING);
-
-        try {
-            const users_ = await loader(permissions, containerPath);
-            setUsers_(users_);
-        } catch (e) {
-            setError(e);
-        } finally {
-            setLoadingState(LoadingState.LOADED);
-        }
-    }, [containerPath, loader, permissions]);
-
-    useEffect(() => {
-        load();
-    }, [load]);
-
-    return { error, loadingState, users };
-}

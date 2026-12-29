@@ -727,13 +727,6 @@ export function getJsonDateFormatString(date: Date | number | string): string {
     return _formatDate(date, ISO_DATE_FORMAT_STRING);
 }
 
-export function getJsonFormatString(date: Date | number | string, rawFormat: string): string {
-    if (!isValid(date)) return undefined;
-    if (rawFormat === DateFormatType.DateTime) return getJsonDateTimeFormatString(date);
-    if (rawFormat === DateFormatType.Time) return getJsonTimeFormatString(date);
-    return getJsonDateFormatString(date);
-}
-
 export function generateNameWithTimestamp(name: string): string {
     const date = new Date();
     const dateStr = date.toISOString().split('T')[0];

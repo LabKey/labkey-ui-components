@@ -397,6 +397,16 @@ textarea.form-control {
     font-weight: 700;
 }
 
+.radioinput-label.disabled,
+.radioinput-label.disabled ~ .radioinput-description {
+    color: $text-muted;
+    cursor: not-allowed;
+}
+
+.radioinput-label.disabled ~ .radioinput-description {
+    font-style: italic;
+}
+
 .framed-input__container {
     display: flex;
 }

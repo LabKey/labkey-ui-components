@@ -213,7 +213,7 @@ export enum DataViewInfoTypes {
     XYSeriesLinePlot = 'XY Series Line Plot',
 }
 
-export const GRID_REPORTS = new Set([DataViewInfoTypes.Query, DataViewInfoTypes.Dataset]);
+export const GRID_REPORTS = new Set([DataViewInfoTypes.Dataset, DataViewInfoTypes.Query]);
 export const GENERIC_CHART_REPORTS = [
     DataViewInfoTypes.AutomaticPlot,
     DataViewInfoTypes.BarChart,

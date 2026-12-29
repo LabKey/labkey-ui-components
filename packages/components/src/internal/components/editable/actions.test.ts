@@ -26,7 +26,6 @@ import {
     loadEditorModelData,
     parseIntIfNumber,
     parsePastedLookup,
-    removeColumn,
     removeColumns,
     resolveValueDescriptors,
     splitPrefixedNumber,
@@ -255,11 +254,9 @@ describe('column mutation actions', () => {
         });
     });
 
-    describe('removeColumn', () => {
+    describe('removeColumns', () => {
         test('column not found', () => {
-            let updates = removeColumn(editorModel, 'Modified'); // not an insert column, so cannot be removed
-            expect(updates).toEqual({});
-            updates = removeColumns(editorModel, ['Modified']);
+            const updates = removeColumns(editorModel, ['Modified']); // not an insert column, so cannot be removed
             expect(updates).toEqual({});
         });
 
@@ -277,10 +274,6 @@ describe('column mutation actions', () => {
         }
         test('first column', () => {
             const firstInputColumnFieldKey = queryModel.queryInfo.getInsertColumns()[0].fieldKey;
-            verifyRemoveFirstColumnUpdates(
-                removeColumn(editorModel, firstInputColumnFieldKey),
-                firstInputColumnFieldKey
-            );
             verifyRemoveFirstColumnUpdates(
                 removeColumns(editorModel, [firstInputColumnFieldKey]),
                 firstInputColumnFieldKey
@@ -302,7 +295,6 @@ describe('column mutation actions', () => {
         test('last column', () => {
             const insertCols = queryModel.queryInfo.getInsertColumns();
             const lastInputColumnFK = insertCols[insertCols.length - 1].fieldKey;
-            verifyRemoveLastColumnUpdates(removeColumn(editorModel, lastInputColumnFK), lastInputColumnFK);
             verifyRemoveLastColumnUpdates(removeColumns(editorModel, [lastInputColumnFK]), lastInputColumnFK);
         });
 
@@ -320,7 +312,6 @@ describe('column mutation actions', () => {
         }
         test('middle column', () => {
             const fieldKey = 'Description';
-            verifyRemoveMiddleColumnUpdates(removeColumn(editorModel, fieldKey), fieldKey);
             verifyRemoveMiddleColumnUpdates(removeColumns(editorModel, [fieldKey]), fieldKey);
         });
 

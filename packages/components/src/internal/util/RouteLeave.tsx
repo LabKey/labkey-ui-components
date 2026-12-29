@@ -17,10 +17,6 @@ export interface InjectedRouteLeaveProps {
     setIsDirty: SetIsDirty;
 }
 
-export interface WrappedRouteLeaveProps {
-    confirmMessage?: string;
-}
-
 type GetSetIsDirty = [GetIsDirty, SetIsDirty];
 
 /**

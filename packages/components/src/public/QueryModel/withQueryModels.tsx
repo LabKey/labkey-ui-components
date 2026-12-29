@@ -7,7 +7,7 @@ import { Filter } from '@labkey/api';
 // eslint cannot find Draft for some reason, but Intellij can.
 
 import { Draft, produce, WritableDraft } from 'immer';
-import { SetURLSearchParams, useSearchParams } from 'react-router';
+import { SetURLSearchParams, useLocation, useSearchParams } from 'react-router';
 
 import { getQueryParams } from '../../internal/util/URL';
 
@@ -36,6 +36,7 @@ import {
 } from './QueryModel';
 
 export interface SearchParamsProps {
+    pathname: string;
     searchParams: URLSearchParams;
     setSearchParams: SetURLSearchParams;
 }
@@ -44,19 +45,27 @@ type WithSearchParamsComponent<T> = ComponentType<SearchParamsProps & T>;
 
 const DEFAULT_SEARCH_PARAMS = new URLSearchParams();
 const DEFAULT_SET_SEARCH_PARAMS = () => {};
+const DEFAULT_PATHNAME = '';
 
 export function withSearchParams<T>(Component: WithSearchParamsComponent<T>): ComponentType<T> {
     const Wrapped: FC<SearchParamsProps & T> = (props: T) => {
         let searchParams;
         let setSearchParams;
+        let pathname;
         try {
             [searchParams, setSearchParams] = useSearchParams();
+            // useSearchParams calls useLocation internally, so outside a router it throws first and the hook count holds
+            // eslint-disable-next-line react-hooks/rules-of-hooks
+            pathname = useLocation().pathname;
         } catch (error) {
             // We are not in a react router context, so we revert to injecting a default set of these props
             searchParams = DEFAULT_SEARCH_PARAMS;
             setSearchParams = DEFAULT_SET_SEARCH_PARAMS;
+            pathname = DEFAULT_PATHNAME;
         }
-        return <Component searchParams={searchParams} setSearchParams={setSearchParams} {...props} />;
+        return (
+            <Component {...props} pathname={pathname} searchParams={searchParams} setSearchParams={setSearchParams} />
+        );
     };
 
     return Wrapped;
@@ -501,6 +510,10 @@ export function withQueryModels<Props>(
         componentDidUpdate(prevProps: Readonly<WrappedProps>): void {
             const prevSearch = prevProps.searchParams;
             const currSearch = this.props.searchParams;
+
+            // GH Issue 2004: leaving the route drops this model's params from the URL; updating it would save that
+            // empty state over the user's filters, and its reload would delete them outright if the request failed.
+            if (prevProps.pathname !== this.props.pathname) return;
 
             if (prevSearch !== undefined && currSearch !== undefined && prevSearch !== currSearch) {
                 Object.values(this.state.queryModels)

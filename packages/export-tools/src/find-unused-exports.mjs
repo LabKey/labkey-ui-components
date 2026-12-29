@@ -65,6 +65,8 @@ if (process.env.EHR_MODULE_DIRS !== undefined) {
     modulePaths.push(`${ehrModules}/ehr`);
     modulePaths.push(`${ehrModules}/EHR_App`);
     modulePaths.push(`${baseEHRPath}/snprcEHRModules/snprc_ehr`);
+    modulePaths.push(`${baseEHRPath}/wnprc-modules/CageUI`);
+    modulePaths.push(`${baseEHRPath}/wnprc-modules/WNPRC_EHR`);
     modulePaths.push(`${baseEHRPath}/wnprc-modules/WNPRC_Purchasing`);
 }
 

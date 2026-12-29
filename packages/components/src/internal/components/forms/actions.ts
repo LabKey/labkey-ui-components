@@ -3,15 +3,8 @@
  * in any form or by any electronic or mechanical means without written permission from LabKey Corporation.
  */
 import { PermissionTypes, Security, User } from '@labkey/api';
-import { useCallback, useEffect, useState } from 'react';
-
-import { QueryCommandResponse, updateRows } from '../../query/api';
 
 import { naturalSortByProperty } from '../../../public/sort';
-
-import { LoadingState } from '../../../public/LoadingState';
-
-import { QueryModel } from '../../../public/QueryModel/QueryModel';
 
 // "target" is not typed as an Element in base TypeScript library due to non-DOM events
 // Not exactly correct typings but suffices for the usages below
@@ -30,12 +23,6 @@ export function handleInputTab(evt: ITargetElementEvent): void {
         const s = element.selectionStart;
         element.value = element.value.substring(0, s) + '\t' + element.value.substring(element.selectionEnd);
         element.selectionEnd = s + 1;
-    }
-}
-
-export function handleTabKeyOnTextArea(evt: ITargetElementEvent): void {
-    if (evt && evt.target && evt.target.type === 'textarea') {
-        handleInputTab(evt);
     }
 }
 
@@ -71,53 +58,3 @@ export function getUsersWithPermissions(
 }
 
 export type UsersLoader = (permissions: string | string[], containerPath?: string) => Promise<User[]>;
-
-interface UsersState {
-    error: string;
-    loadingState: LoadingState;
-    users: User[];
-}
-
-export function useUsersWithPermissions(
-    permissions: string | string[] = PermissionTypes.Read,
-    containerPath?: string,
-    loader: UsersLoader = getUsersWithPermissions
-): UsersState {
-    const [users, setUsers_] = useState<User[]>();
-    const [loadingState, setLoadingState] = useState<LoadingState>(LoadingState.INITIALIZED);
-    const [error, setError] = useState<string>();
-    const load = useCallback(async () => {
-        setLoadingState(LoadingState.LOADING);
-
-        try {
-            const users_ = await loader(permissions, containerPath);
-            setUsers_(users_);
-        } catch (e) {
-            setError(e);
-        } finally {
-            setLoadingState(LoadingState.LOADED);
-        }
-    }, [containerPath, loader, permissions]);
-
-    useEffect(() => {
-        load();
-    }, [load]);
-
-    return { error, loadingState, users };
-}
-
-/**
- * @deprecated Use api.query.updateRows instead
- */
-export function updateRowFieldValue(model: QueryModel, name: string, value: any): Promise<QueryCommandResponse> {
-    return updateRows({
-        schemaQuery: model.schemaQuery,
-        rows: [
-            {
-                rowId: model.getRowValue('rowId'),
-                [name]: value,
-            },
-        ],
-        containerPath: model.containerPath,
-    });
-}

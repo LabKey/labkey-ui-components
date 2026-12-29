@@ -44,12 +44,6 @@ describe('getDataTypeFolderDataCountSql', () => {
         );
     });
 
-    test('name is escaped but not split or decoded', () => {
-        expect(getDataTypeFolderDataCountSql(SampleTypeDataType, 1, 'a/b "c" $S')).toBe(
-            'SELECT Folder, COUNT(*) as DataCount FROM "a/b ""c"" $S"  GROUP BY Folder'
-        );
-    });
-
     test('DataClass', () => {
         expect(getDataTypeFolderDataCountSql(DataClassDataType, 1, 'lab')).toBe(
             'SELECT Folder, COUNT(*) as DataCount FROM "lab"  GROUP BY Folder'

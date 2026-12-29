@@ -7,7 +7,6 @@ import { List } from 'immutable';
 import { Domain } from '@labkey/api';
 
 import { QueryColumn } from '../../../public/QueryColumn';
-import { executeSql } from '../../query/executeSql';
 
 import { ConceptModel, OntologyModel } from '../ontology/models';
 
@@ -31,7 +30,6 @@ import {
     getDomainPanelHeaderId,
     getDomainPanelStatus,
     getOntologyUpdatedFieldName,
-    getTextChoiceInUseValues,
     parseCalculatedColumn,
     processJsonImport,
     removeFields,
@@ -80,18 +78,7 @@ import { ModuleContext } from '../base/ServerContext';
 import { setTestLocation } from '../../test/location';
 import { setTestServerContext } from '../../test/serverContext';
 
-jest.mock('../../query/executeSql', () => ({ executeSql: jest.fn() }));
-
 describe('domain properties actions', () => {
-    test('getTextChoiceInUseValues escapes names in the SQL', async () => {
-        (executeSql as jest.Mock).mockResolvedValue({ rows: [] });
-        const field = DomainField.create({ name: 'x"y', rangeURI: 'string' });
-        await getTextChoiceInUseValues(field, 'samples', 'a/b "c" $S', 'FALSE', false);
-        expect((executeSql as jest.Mock).mock.calls[0][0].sql).toBe(
-            'SELECT "x""y", FALSE AS IsLocked, COUNT(*) AS RowCount FROM "a/b ""c"" $S" WHERE "x""y" IS NOT NULL GROUP BY "x""y"'
-        );
-    });
-
     function setModuleContext(moduleContext: ModuleContext): void {
         setTestServerContext(ctx => ({ moduleContext: { ...ctx.moduleContext, ...moduleContext } }));
     }

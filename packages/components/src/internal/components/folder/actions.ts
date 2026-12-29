@@ -10,7 +10,6 @@ import { getContainerFilterForFolder } from '../../query/api';
 import { SCHEMAS } from '../../schemas';
 import { isAllProductFoldersFilteringEnabled, isProductFoldersDataListingScopedToFolder } from '../../app/utils';
 import { executeSql } from '../../query/executeSql';
-import { getLegalIdentifier } from '../../query/filter';
 
 export function getFolderDataTypeDataCountSql(dataType: FolderConfigurableDataType): string {
     if (!dataType) return null;
@@ -92,8 +91,7 @@ export function getDataTypeFolderDataCountSql(
     const whereClause = isAssay ? `WHERE Protocol.RowId = ${dataTypeRowId}` : '';
     if (!queryName) return null;
 
-    const from = getLegalIdentifier(queryName, undefined, null, true);
-    return `SELECT Folder, COUNT(*) as DataCount FROM ${from} ${whereClause} GROUP BY Folder`;
+    return `SELECT Folder, COUNT(*) as DataCount FROM "${queryName}" ${whereClause} GROUP BY Folder`;
 }
 
 export async function getDataTypeFolderDataCount(

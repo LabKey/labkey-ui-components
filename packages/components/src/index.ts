@@ -244,7 +244,6 @@ import {
     EXPORT_TYPES,
     ExportHeaderTypes,
     GRID_CHECKBOX_OPTIONS,
-    IMPORT_DATA_FORM_TYPES,
     MAX_EDITABLE_GRID_ROWS,
     MAX_SELECTION_ACTION_ROWS,
     NO_UPDATES_MESSAGE,
@@ -321,13 +320,7 @@ import {
 } from './internal/components/forms/input/InputRenderFactory';
 import { Help } from './internal/components/forms/input/Help';
 
-import {
-    getUsersWithPermissions,
-    handleInputTab,
-    handleTabKeyOnTextArea,
-    updateRowFieldValue,
-    useUsersWithPermissions,
-} from './internal/components/forms/actions';
+import { getUsersWithPermissions, handleInputTab, useUsersWithPermissions } from './internal/components/forms/actions';
 import { FormStep, FormTabs, useFormStepActive, withFormSteps } from './internal/components/forms/FormStep';
 import {
     EntityIdCreationModel,
@@ -1508,7 +1501,6 @@ export {
     handleFileInputChange,
     handleInputTab,
     handleRequestFailure,
-    handleTabKeyOnTextArea,
     hasAllPermissions,
     hasAnyPermissions,
     hasIdentifiedCol,
@@ -1524,7 +1516,6 @@ export {
     HorizontalBarSection,
     Icon,
     imageURL,
-    IMPORT_DATA_FORM_TYPES,
     ImportAliasRenderer,
     importData,
     IN_EXP_DESCENDANTS_OF_FILTER_TYPE,
@@ -1833,7 +1824,6 @@ export {
     updateCellValuesForSampleIds,
     updateColumnLookup,
     updateGridFromBulkForm,
-    updateRowFieldValue,
     updateRows,
     updateSampleStorageData,
     uploadWebDavFile,
@@ -2038,7 +2028,7 @@ export type { NavigateFn } from './internal/url/useAppNavigate';
 export type { LoadableState, Loader } from './internal/useLoadableState';
 export type { ContainerFormats, DateTimeSettingProp } from './internal/util/Date';
 export type { UseRequestHandler } from './internal/util/RequestHandler';
-export type { InjectedRouteLeaveProps, WrappedRouteLeaveProps } from './internal/util/RouteLeave';
+export type { InjectedRouteLeaveProps } from './internal/util/RouteLeave';
 export type { QueryParams } from './internal/util/URL';
 export type { FileSizeLimitProps } from './public/files/models';
 export type { ImportTemplate, NamedParameter } from './public/QueryInfo';

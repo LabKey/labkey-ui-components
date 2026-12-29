@@ -224,13 +224,6 @@ export const GENERIC_CHART_REPORTS = [
 ];
 export const VISUALIZATION_REPORTS = new Set([...GENERIC_CHART_REPORTS, DataViewInfoTypes.RReport]);
 
-export enum IMPORT_DATA_FORM_TYPES {
-    GRID = 1, // This designates the starting point for the enum. By default it starts at 0, but since that is falsy, it makes the check "if (inputFormType)" problematic.
-    TEXT,
-    FILE,
-    OTHER,
-}
-
 export const GRID_EDIT_INDEX = '__editing__';
 export const GRID_SELECTION_INDEX = '__selection__';
 export const GRID_NAME_INDEX = '__name__';

@@ -761,10 +761,6 @@ export function removeColumns(editorModel: EditorModel, fieldKeys: string[]): Pa
     };
 }
 
-export function removeColumn(editorModel: EditorModel, fieldKey: string): Partial<EditorModel> {
-    return removeColumns(editorModel, [fieldKey]);
-}
-
 // altColumns is used when the columns to be updated do not correspond with the insert columns on queryInfo
 async function prepareUpdateRowDataFromBulkForm(
     queryInfo: QueryInfo,

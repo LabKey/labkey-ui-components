@@ -4,7 +4,7 @@
  */
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import { RadioGroupInput, RadioGroupOption } from './RadioGroupInput';
 
@@ -107,5 +107,37 @@ describe('RadioGroupInput', () => {
         validateOptionDisplay(divs[0], options[0], false, false, true);
         validateOptionDisplay(divs[1], options[1], true, false, true);
         validateOptionDisplay(divs[2], options[2], false, false, true);
+    });
+
+    test('radios are named by their visible label', () => {
+        const options = [
+            { value: 'AminoAcid', label: 'Protein' },
+            { value: 'Nucleotide', label: 'Nucleotide sequence' },
+        ];
+        render(<RadioGroupInput formsy={false} name="testRadio" options={options} />);
+        expect(screen.getByRole('radio', { name: 'Protein' })).toHaveAttribute('value', 'AminoAcid');
+        expect(screen.getByRole('radio', { name: 'Nucleotide sequence' })).toHaveAttribute('value', 'Nucleotide');
+        expect(screen.queryByRole('radio', { name: 'AminoAcid' })).toBeNull();
+    });
+
+    test('inline descriptions describe their radios', () => {
+        const options = [
+            { value: 'AminoAcid', label: 'Protein', description: 'Amino acid sequence' },
+            { value: 'Nucleotide', label: 'Nucleotide', description: 'Coding DNA, if available' },
+        ];
+        render(<RadioGroupInput formsy={false} name="testRadio" options={options} showDescriptions />);
+        expect(screen.getByRole('radio', { name: 'Protein' })).toHaveAccessibleDescription('Amino acid sequence');
+        expect(screen.getByRole('radio', { name: 'Nucleotide' })).toHaveAccessibleDescription(
+            'Coding DNA, if available'
+        );
+    });
+
+    test('help tip descriptions are not linked', () => {
+        const options = [
+            { value: 'AminoAcid', label: 'Protein', description: 'Amino acid sequence' },
+            { value: 'Nucleotide', label: 'Nucleotide' },
+        ];
+        render(<RadioGroupInput formsy={false} name="testRadio" options={options} />);
+        screen.getAllByRole('radio').forEach(radio => expect(radio).not.toHaveAttribute('aria-describedby'));
     });
 });

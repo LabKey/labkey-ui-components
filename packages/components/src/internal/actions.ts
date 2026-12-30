@@ -13,7 +13,6 @@ import { getContainerFilter, invalidateQueryDetailsCache } from './query/api';
 import {
     BARTENDER_EXPORT_CONTROLLER,
     EXPORT_TYPES,
-    FASTA_EXPORT_CONTROLLER,
     GENBANK_EXPORT_CONTROLLER,
     VIEW_NOT_FOUND_EXCEPTION_CLASS,
 } from './constants';
@@ -247,10 +246,6 @@ export function exportRows(type: EXPORT_TYPES, exportParams: Record<string, any>
     } else if (type === EXPORT_TYPES.EXCEL) {
         controller = 'query';
         action = 'exportRowsXLSX.post';
-    } else if (type === EXPORT_TYPES.FASTA) {
-        controller = FASTA_EXPORT_CONTROLLER;
-        action = 'export.post';
-        form.append('format', 'FASTA');
     } else if (type === EXPORT_TYPES.GENBANK) {
         controller = GENBANK_EXPORT_CONTROLLER;
         action = 'export.post';

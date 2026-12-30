@@ -6,6 +6,7 @@ import { Map } from 'immutable';
 import { Filter } from '@labkey/api';
 
 import { SchemaQuery } from '../../../public/SchemaQuery';
+import { executeSql } from '../../query/executeSql';
 import { Row, selectRows, SelectRowsOptions, SelectRowsResponse } from '../../query/selectRows';
 
 import {
@@ -13,6 +14,7 @@ import {
     getChosenParentData,
     getFieldDisplayValue,
     getSelectedParents,
+    isDataTypeEmpty,
     sampleGenCellKey,
 } from './actions';
 import { EntityDataType, EntityIdCreationModel } from './models';
@@ -23,6 +25,8 @@ jest.mock('../../query/selectRows', () => ({
     selectRows: jest.fn().mockResolvedValue({ rows: [] }),
 }));
 
+jest.mock('../../query/executeSql', () => ({ executeSql: jest.fn() }));
+
 const mockSelectRows = selectRows as jest.MockedFunction<typeof selectRows>;
 
 const getSelectRowsOptions = (): SelectRowsOptions => mockSelectRows.mock.calls[0][0];
@@ -30,6 +34,14 @@ const getSelectRowsOptions = (): SelectRowsOptions => mockSelectRows.mock.calls[
 const mockSelectRowsResponse = (rows: Row[]): void => {
     mockSelectRows.mockResolvedValue({ rows } as SelectRowsResponse);
 };
+
+describe('isDataTypeEmpty', () => {
+    test('lsid is escaped in the SQL', async () => {
+        (executeSql as jest.Mock).mockResolvedValue({ rows: [] });
+        await isDataTypeEmpty('SampleType', "urn:lsid:Bob's");
+        expect((executeSql as jest.Mock).mock.calls[0][0].sql).toContain("WHERE SampleSet = 'urn:lsid:Bob''s'");
+    });
+});
 
 describe('extractEntityTypeOptionFromRow', () => {
     const NAME = 'Test Name';

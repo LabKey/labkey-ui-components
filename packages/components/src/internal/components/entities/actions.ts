@@ -88,6 +88,7 @@ import {
     RemappedKeyValues,
 } from './models';
 import { executeSql } from '../../query/executeSql';
+import { getLabKeySqlValue } from '../../query/filter';
 
 interface OperationConfirmationDataResponse {
     data: Record<string, any>;
@@ -1251,14 +1252,14 @@ function getDataTypeDataExistSql(dataType: FolderConfigurableDataType, lsid?: st
 
     let from = 'exp.materials ';
     // samples and assay runs reference their data type by lsid, but dataclass data reference by rowid
-    let where = "WHERE SampleSet = '" + lsid + "'";
+    let where = 'WHERE SampleSet = ' + getLabKeySqlValue(lsid, 'string');
 
     if (dataType === 'DataClass') {
         from = 'exp.data ';
         where = 'WHERE DataClass = ' + rowId;
     } else if (dataType === 'AssayDesign') {
         from = 'assay.AssayRuns ';
-        where = "WHERE protocol = '" + lsid + "'";
+        where = 'WHERE protocol = ' + getLabKeySqlValue(lsid, 'string');
     }
 
     return `SELECT count(*) as HasData FROM (SELECT 1 FROM ${from} ${where} limit 1)`;

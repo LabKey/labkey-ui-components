@@ -190,6 +190,8 @@ export const TabbedGridPanel: FC<TabbedGridPanelProps & InjectedQueryModels> = m
                 const models = [];
                 selectedTabs.forEach(selected => {
                     const selectedModel = queryModels[selected];
+                    // Export params need the QueryInfo; without it getQueryModelExportParams throws, losing every sheet.
+                    if (selectedModel?.queryInfo === undefined) return;
                     let exportOptions = { ...advancedExportOptions };
                     if (getAdvancedExportOptions) exportOptions = { ...getAdvancedExportOptions(selected) };
                     const tabForm = getQueryModelExportParams(selectedModel, EXPORT_TYPES.EXCEL, {
@@ -230,19 +232,19 @@ export const TabbedGridPanel: FC<TabbedGridPanelProps & InjectedQueryModels> = m
 
     const excelExportHandler = useCallback(
         async (modelId: string, headerType: ExportHeaderTypes) => {
-            if (Object.keys(tabOrder).length > 1) {
+            if (tabOrder.length > 1) {
                 setExportHeaderType(headerType);
                 setShowExportModal(true);
                 return;
             }
 
             try {
-                await exportTabs([internalActiveId], headerType);
+                await exportTabs([activeId], headerType);
             } catch (e) {
                 console.error(e);
             }
         },
-        [tabOrder, exportTabs, internalActiveId]
+        [tabOrder, exportTabs, activeId]
     );
 
     const exportSelectedTabs = useCallback(
@@ -319,6 +321,8 @@ export const TabbedGridPanel: FC<TabbedGridPanelProps & InjectedQueryModels> = m
             {!hasTabs && <>{gridDisplay}</>}
             {showExportModal && !!queryModels && (
                 <ExportModal
+                    actions={actions}
+                    activeModelId={activeId}
                     queryModels={queryModels}
                     tabOrder={tabOrder}
                     onClose={closeExportModal}

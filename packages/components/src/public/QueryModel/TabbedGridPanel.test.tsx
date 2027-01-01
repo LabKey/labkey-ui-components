@@ -198,8 +198,25 @@ describe('TabbedGridPanel', () => {
 
             await act(() => exportHandlers[EXPORT_TYPES.EXCEL]('mixtures', ExportHeaderTypes.ImportField));
             expect(exportTabsXlsx).not.toHaveBeenCalled();
+            // Only the active tab is checked by default, so check the other one as well.
+            await act(async () => fireEvent.click(document.querySelector('input[name="aminoAcids"]')));
             await act(async () => fireEvent.click(screen.getByText('Export')));
             expect(exportedHeaderTypes()).toEqual([ExportHeaderTypes.ImportField, ExportHeaderTypes.ImportField]);
+        });
+
+        test('active tab only by default', async () => {
+            renderWithAppContext(
+                <TabbedGridPanel
+                    actions={actions}
+                    getGridPanelDisplay={getGridPanelDisplay}
+                    queryModels={queryModels}
+                    tabOrder={tabOrder}
+                />
+            );
+
+            await act(() => exportHandlers[EXPORT_TYPES.EXCEL]('mixtures', ExportHeaderTypes.ImportField));
+            await act(async () => fireEvent.click(screen.getByText('Export')));
+            expect(exportedHeaderTypes()).toEqual([ExportHeaderTypes.ImportField]);
         });
     });
 

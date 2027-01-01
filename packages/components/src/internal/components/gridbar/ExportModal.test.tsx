@@ -116,6 +116,29 @@ describe('ExportModal', () => {
         expect(exportButton().disabled).toBe(true);
     });
 
+    test('does not request a count the caller already supplied', async () => {
+        const noCount = makeUnloadedModel(ALL, 'All Samples');
+        const actions = renderModal({ [ALL]: noCount, [BIG]: makeUnloadedModel(BIG, 'Big') }, BIG, {
+            tabRowCounts: { [ALL]: 7, [BIG]: 3 },
+        });
+
+        expect(counts()).toEqual(['7', '3']);
+        expect(actions.loadTotalCount).not.toHaveBeenCalled();
+        expect(actions.loadRows).not.toHaveBeenCalled();
+    });
+
+    test('an errored tab shows the error and does not block the export', () => {
+        const errored = makeUnloadedModel(ALL, 'All Samples').mutate({ queryInfoError: 'nope' });
+        const actions = renderModal({ [ALL]: errored, [BIG]: makeModel(BIG, 'Big', 10) }, BIG, {
+            tabRowCounts: { [ALL]: 7, [BIG]: 10 },
+        });
+
+        expect(checkbox(ALL).checked).toBe(true);
+        expect(counts()[0]).toEqual('Could not load');
+        expect(actions.loadModel).not.toHaveBeenCalled();
+        expect(exportButton().disabled).toBe(false);
+    });
+
     test('requests the total count for a checked tab that has none', async () => {
         // An includeTotalCount model gets its rowCount only from loadTotalCount, never from loadModel.
         const noCount = makeModel(ALL, 'All Samples').mutate({ includeTotalCount: true });

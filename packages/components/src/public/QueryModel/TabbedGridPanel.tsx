@@ -188,10 +188,14 @@ export const TabbedGridPanel: FC<TabbedGridPanelProps & InjectedQueryModels> = m
                 // set exporting blocker
                 setCanExport(false);
                 const models = [];
+                const skipped = [];
                 selectedTabs.forEach(selected => {
                     const selectedModel = queryModels[selected];
                     // Export params need the QueryInfo; without it getQueryModelExportParams throws, losing every sheet.
-                    if (selectedModel?.queryInfo === undefined) return;
+                    if (selectedModel?.queryInfo === undefined) {
+                        skipped.push(selectedModel?.title ?? selected);
+                        return;
+                    }
                     let exportOptions = { ...advancedExportOptions };
                     if (getAdvancedExportOptions) exportOptions = { ...getAdvancedExportOptions(selected) };
                     const tabForm = getQueryModelExportParams(selectedModel, EXPORT_TYPES.EXCEL, {
@@ -201,6 +205,14 @@ export const TabbedGridPanel: FC<TabbedGridPanelProps & InjectedQueryModels> = m
                     });
                     models.push(tabForm);
                 });
+
+                if (skipped.length > 0) {
+                    const message = `Could not export: ${skipped.join(', ')}. Try again once the data has loaded.`;
+                    const alertClass = models.length === 0 ? 'danger' : 'warning';
+                    _createNotification?.({ message, alertClass });
+                    actions.addMessage(activeModel.id, { type: alertClass, content: message }, 5000);
+                    if (models.length === 0) return;
+                }
 
                 // Issue 39332: add message about export start
                 actions.addMessage(activeModel.id, { type: 'success', content: 'Excel export started.' }, 5000);

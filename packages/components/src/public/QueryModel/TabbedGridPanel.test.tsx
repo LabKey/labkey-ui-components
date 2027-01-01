@@ -167,6 +167,9 @@ describe('TabbedGridPanel', () => {
         };
         const exportedHeaderTypes = (): string[] =>
             (exportTabsXlsx as jest.Mock).mock.lastCall[1].map(form => form.headerType);
+        // Header types alone cannot tell which tab was exported, which is what the default selection decides.
+        const exportedQueryNames = (): string[] =>
+            (exportTabsXlsx as jest.Mock).mock.lastCall[1].map(form => form['query.queryName']);
 
         beforeEach(() => {
             (exportTabsXlsx as jest.Mock).mockClear();
@@ -202,6 +205,7 @@ describe('TabbedGridPanel', () => {
             await act(async () => fireEvent.click(document.querySelector('input[name="aminoAcids"]')));
             await act(async () => fireEvent.click(screen.getByText('Export')));
             expect(exportedHeaderTypes()).toEqual([ExportHeaderTypes.ImportField, ExportHeaderTypes.ImportField]);
+            expect(exportedQueryNames()).toEqual(['mixtures', 'Runs']);
         });
 
         test('active tab only by default', async () => {
@@ -216,7 +220,7 @@ describe('TabbedGridPanel', () => {
 
             await act(() => exportHandlers[EXPORT_TYPES.EXCEL]('mixtures', ExportHeaderTypes.ImportField));
             await act(async () => fireEvent.click(screen.getByText('Export')));
-            expect(exportedHeaderTypes()).toEqual([ExportHeaderTypes.ImportField]);
+            expect(exportedQueryNames()).toEqual(['mixtures']);
         });
     });
 
